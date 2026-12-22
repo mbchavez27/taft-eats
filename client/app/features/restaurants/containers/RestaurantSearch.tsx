@@ -1,4 +1,5 @@
 import { useEffect, useRef, type FormEvent } from "react";
+import { LuSearch } from "react-icons/lu";
 import { Form, useLocation } from "react-router";
 import { useFilterParams } from "../hooks/use-filter-params";
 
@@ -23,7 +24,11 @@ export default function RestaurantSearch() {
   }
 
   return (
-    <Form role="search" aria-label="Places to eat" action="/" onSubmit={handleSubmit}>
+    <Form role="search" aria-label="Places to eat" action="/" onSubmit={handleSubmit} className="relative">
+      <LuSearch
+        aria-hidden="true"
+        className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-primary"
+      />
       <input
         ref={inputRef}
         type="search"
@@ -35,7 +40,7 @@ export default function RestaurantSearch() {
         onChange={(event) => {
           if (isOnFeed) changeFilter("search", event.target.value);
         }}
-        className="block h-11 w-full min-w-0 rounded-md bg-surface px-3 text-base text-ink placeholder:text-ink-soft md:h-9 md:text-sm [&::-webkit-search-cancel-button]:brightness-0"
+        className="block h-11 w-full min-w-0 rounded-md bg-surface pr-3 pl-10 text-base text-ink placeholder:text-ink-soft md:h-10 md:text-[0.9375rem] [&::-webkit-search-cancel-button]:brightness-0"
       />
     </Form>
   );

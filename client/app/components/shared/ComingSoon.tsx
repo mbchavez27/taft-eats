@@ -4,12 +4,12 @@ type Props = { title: string; description: string };
 
 export default function ComingSoon({ title, description }: Props) {
   return (
-    <main className="page-container pt-6 pb-12">
-      <h1 className="font-heading text-xl leading-snug font-semibold md:text-2xl">{title}</h1>
-      <p className="mt-0.5 text-sm text-ink-soft">{description}</p>
+    <main className="page-container pt-8 pb-12">
+      <h1 className="font-heading text-[1.75rem] leading-tight font-bold md:text-[2rem]">{title}</h1>
+      <p className="mt-1 text-[0.9375rem] text-ink-soft">{description}</p>
       <Link
         to="/"
-        className="mt-2 inline-flex h-11 items-center text-sm font-medium text-primary underline underline-offset-4"
+        className="mt-2 inline-flex h-11 items-center text-[0.9375rem] font-medium active:opacity-70 text-primary underline underline-offset-4"
       >
         See places to eat
       </Link>

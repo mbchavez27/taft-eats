@@ -31,12 +31,12 @@ export default function RestaurantFeed({ restaurants }: Props) {
         {summary ? (
           <FeedSummaryLine summary={summary} />
         ) : (
-          <p className="mt-0.5 text-[0.8125rem] text-ink-soft">
+          <p className="mt-1 text-[0.8125rem] text-ink-soft">
             {isFiltered ? "No places match your search." : "No places yet."}
           </p>
         )}
       </div>
-      <div className="mt-4">
+      <div className="mt-6">
         <RestaurantFilters
           filters={filters}
           cuisines={cuisines}
@@ -47,7 +47,7 @@ export default function RestaurantFeed({ restaurants }: Props) {
           <button
             type="button"
             onClick={handleClear}
-            className="mt-1 h-11 cursor-pointer rounded-md text-[0.8125rem] font-medium md:h-9 text-primary underline underline-offset-4"
+            className="mt-1 h-11 cursor-pointer rounded-md text-[0.8125rem] font-medium text-primary underline underline-offset-4 active:opacity-70 md:h-10"
           >
             Clear filters
           </button>

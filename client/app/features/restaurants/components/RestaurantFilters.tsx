@@ -22,7 +22,7 @@ export default function RestaurantFilters({ filters, cuisines, groupRef, onChang
       role="group"
       aria-label="Filters"
       tabIndex={-1}
-      className="grid grid-cols-[repeat(auto-fit,minmax(6.9rem,1fr))] gap-1.5 rounded-md md:max-w-md"
+      className="grid grid-cols-[repeat(auto-fit,minmax(6.9rem,1fr))] gap-2 rounded-md md:max-w-md"
     >
       <FilterSelect
         label="Budget"

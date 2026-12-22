@@ -11,8 +11,8 @@ type Props = {
 
 export default function FilterSelect({ label, name, value, options, onChange }: Props) {
   const color = value
-    ? "border-primary bg-primary-soft font-medium text-primary"
-    : "border-control bg-surface text-ink";
+    ? "bg-primary-soft font-medium text-primary"
+    : "bg-line/60 text-ink";
 
   return (
     <div className="relative">
@@ -21,7 +21,7 @@ export default function FilterSelect({ label, name, value, options, onChange }: 
         name={name}
         value={value ?? ""}
         onChange={(event) => onChange(event.target.value)}
-        className={`h-11 w-full appearance-none rounded-md border pr-5 pl-2.5 text-base md:h-9 md:text-sm ${color}`}
+        className={`h-11 w-full appearance-none cursor-pointer rounded-md pr-5 pl-2.5 text-base active:opacity-70 md:h-10 md:text-[0.9375rem] ${color}`}
       >
         {/* Doubles as the visible label, and turns the filter off when picked. */}
         <option value="">{label}</option>

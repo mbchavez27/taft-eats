@@ -9,7 +9,7 @@ export default function RestaurantList({ restaurants }: Props) {
   }
 
   return (
-    <ul className="grid grid-cols-1 border-t border-line md:grid-cols-2 md:gap-x-10 xl:grid-cols-3 2xl:grid-cols-4">
+    <ul className="grid grid-cols-1 md:grid-cols-2 md:gap-x-10 xl:grid-cols-3 2xl:grid-cols-4">
       {restaurants.map((restaurant) => (
         <RestaurantRow key={restaurant.id} restaurant={restaurant} />
       ))}
