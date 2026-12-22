@@ -1,6 +1,6 @@
 import type { Restaurant } from "../domain/restaurant.domain";
 
-/** Made-up places for designing the feed. Replace with API data once the backend exists. */
+/** Made-up places, at made-up spots around DLSU, for designing the feed. Replace with API data once the backend exists. */
 export const sampleRestaurants: readonly Restaurant[] = [
   {
     id: "kanto-kusina",
@@ -8,6 +8,7 @@ export const sampleRestaurants: readonly Restaurant[] = [
     cuisine: "Filipino",
     price: { min: 60, max: 120 },
     walkMinutes: 3,
+    location: { latitude: 14.5667, longitude: 120.9924 },
     isOpen: true,
     rating: { average: 4.6, reviewCount: 128 },
   },
@@ -17,6 +18,7 @@ export const sampleRestaurants: readonly Restaurant[] = [
     cuisine: "Korean",
     price: { min: 149, max: 280 },
     walkMinutes: 5,
+    location: { latitude: 14.5683, longitude: 120.9928 },
     isOpen: true,
     rating: { average: 4.3, reviewCount: 86 },
   },
@@ -26,6 +28,7 @@ export const sampleRestaurants: readonly Restaurant[] = [
     cuisine: "Filipino",
     price: { min: 75, max: 150 },
     walkMinutes: 7,
+    location: { latitude: 14.569, longitude: 120.9898 },
     isOpen: true,
     rating: { average: 4.8, reviewCount: 214 },
   },
@@ -35,6 +38,7 @@ export const sampleRestaurants: readonly Restaurant[] = [
     cuisine: "Japanese",
     price: { min: 180, max: 350 },
     walkMinutes: 4,
+    location: { latitude: 14.5625, longitude: 120.995 },
     isOpen: false,
     rating: { average: 4.1, reviewCount: 52 },
   },
@@ -44,6 +48,7 @@ export const sampleRestaurants: readonly Restaurant[] = [
     cuisine: "Chinese",
     price: { min: 99, max: 99 },
     walkMinutes: 2,
+    location: { latitude: 14.5655, longitude: 120.9942 },
     isOpen: true,
   },
   {
@@ -52,6 +57,7 @@ export const sampleRestaurants: readonly Restaurant[] = [
     cuisine: "Burgers",
     price: { min: 120, max: 220 },
     walkMinutes: 6,
+    location: { latitude: 14.5612, longitude: 120.9938 },
     isOpen: true,
     rating: { average: 3.9, reviewCount: 41 },
   },

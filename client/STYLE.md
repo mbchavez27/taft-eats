@@ -48,11 +48,11 @@ Numbers use `tabular-nums`. Titles have no full stop; only the wordmark does.
 
 ## Navbar
 
-- A slim, solid green bar that stays at the top. Everything on it is quiet: no icons on links, no filled buttons.
-- Logo and bold name on the left. Search sits right beside it, then Map and Log in on the far right, split by a thin line. On phones, search sits on its own line below.
+- A slim, solid green bar that stays at the top. Everything on it is quiet: no filled buttons.
+- Logo and bold name on the left. Search sits right beside it, then the list and map switch and the log in icon on the far right, split by a thin line. On phones, search sits on its own line below.
 - Search is a darker green box (`bg-ink/20`) with a thin light outline (`border-surface/25`), light text and a magnifier.
-- Links are 15px `font-medium`. Map is `text-surface/85`; Log in is full `surface`, so it stands out a little. Don't go lighter than 85%, or the text gets hard to read.
-- The current page's link is underlined. Focus rings on the bar use `surface`. Corners are `rounded-md`; no pill shapes.
+- Icons sit in a 44px tap area, with no visible text. A short label appears on hover and keyboard focus, and is always there for screen readers (`aria-label`). Pick icons people already know.
+- The current page's icon has a line under it. Focus rings on the bar use `surface`. Corners are `rounded-md`; no pill shapes.
 
 ## Restaurant row
 
@@ -64,6 +64,13 @@ A 64px square photo on the left. On the right: name, then cuisine and price, the
 - A place with no photo shows the first letter of its name.
 - The photo hides when very large text leaves too little room for the words.
 - One column on phones, two from `md`, three from `xl`, four from `2xl`.
+
+## Map view
+
+- A two-part switch in the navbar changes the home page between list and map. It looks like the search box, and the active half is filled with `surface` and has a `primary` icon. The fill slides across in 200ms. Search and filters apply to both.
+- Pins are `rounded-md` labels with the lowest price: `primary` when open, `ink-soft` when closed, `ink` when selected. Color is never the only sign: the card also says "Closed".
+- A selected place opens a card at the bottom with the same details as its row (`RestaurantDetails`).
+- Keep the map credit line visible. OpenStreetMap requires it.
 
 ## Form controls
 

@@ -1,12 +1,11 @@
 import type { ReactNode } from "react";
-import { Link, NavLink } from "react-router";
+import { LuCircleUser } from "react-icons/lu";
+import { Link } from "react-router";
+import NavIconLink from "./NavIconLink";
 
-type Props = { search: ReactNode };
+type Props = { search: ReactNode; viewSwitch: ReactNode };
 
-const linkClass =
-  "flex h-11 items-center rounded-md px-3 underline-offset-4 hover:text-surface active:opacity-70 aria-[current=page]:text-surface aria-[current=page]:underline";
-
-export default function Navbar({ search }: Props) {
+export default function Navbar({ search, viewSwitch }: Props) {
   return (
     // Stays put only where it is slim. With very large text it would cover too much of the screen.
     <header className="top-0 z-50 bg-primary text-surface min-[20rem]:sticky">
@@ -20,17 +19,10 @@ export default function Navbar({ search }: Props) {
         </Link>
         {/* On phones, search drops to its own line under the name and links. */}
         <div className="order-last w-full md:order-none md:w-64">{search}</div>
-        <nav
-          aria-label="Main"
-          className="-mr-3 ml-auto flex flex-wrap items-center text-[0.9375rem] font-medium whitespace-nowrap"
-        >
-          <NavLink to="/map" className={`${linkClass} text-surface/85`}>
-            Map
-          </NavLink>
-          <span aria-hidden="true" className="mx-1 h-5 w-px bg-surface/30" />
-          <NavLink to="/login" className={linkClass}>
-            Log in
-          </NavLink>
+        <nav aria-label="Main" className="-mr-2.5 ml-auto flex flex-wrap items-center justify-end">
+          {viewSwitch}
+          <span aria-hidden="true" className="mr-1 ml-3 h-5 w-px bg-surface/30" />
+          <NavIconLink to="/login" label="Log in to your account" Icon={LuCircleUser} />
         </nav>
       </div>
     </header>

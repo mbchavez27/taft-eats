@@ -14,6 +14,7 @@ function restaurant(id: string, cuisine: string, minPrice: number, walkMinutes: 
     cuisine,
     price: { min: minPrice, max: minPrice + 100 },
     walkMinutes,
+    location: { latitude: 14.565, longitude: 120.993 },
     isOpen: true,
   };
 }

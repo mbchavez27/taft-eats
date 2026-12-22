@@ -12,6 +12,7 @@ function restaurantWithPrice(min: number, max: number): Restaurant {
     cuisine: "Filipino",
     price: { min, max },
     walkMinutes: 3,
+    location: { latitude: 14.565, longitude: 120.993 },
     isOpen: true,
   };
 }

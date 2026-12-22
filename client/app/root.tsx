@@ -8,7 +8,7 @@ import {
 } from "react-router";
 
 import Navbar from "~/components/shared/Navbar";
-import { RestaurantSearch } from "~/features/restaurants";
+import { RestaurantSearch, ViewSwitch } from "~/features/restaurants";
 import type { Route } from "./+types/root";
 import "./app.css";
 
@@ -24,7 +24,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <Links />
       </head>
       <body>
-        <Navbar search={<RestaurantSearch />} />
+        <Navbar search={<RestaurantSearch />} viewSwitch={<ViewSwitch />} />
         {children}
         <ScrollRestoration />
         <Scripts />

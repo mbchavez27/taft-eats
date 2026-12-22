@@ -23,6 +23,7 @@ export function useFilterParams(): UseFilterParams {
       else next.set(param, value);
       setParams(next, options);
     },
-    clearFilters: () => setParams({}, options),
+    // Clearing filters should not close the map.
+    clearFilters: () => setParams(params.get("view") === "map" ? { view: "map" } : {}, options),
   };
 }

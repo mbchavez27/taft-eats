@@ -1,5 +1,7 @@
 export type PriceRange = Readonly<{ min: number; max: number }>;
 
+export type Location = Readonly<{ latitude: number; longitude: number }>;
+
 export type Restaurant = Readonly<{
   id: string;
   name: string;
@@ -7,6 +9,7 @@ export type Restaurant = Readonly<{
   /** Typical spend per person, in pesos. */
   price: PriceRange;
   walkMinutes: number;
+  location: Location;
   isOpen: boolean;
   /** Absent until the first review. */
   rating?: Readonly<{ average: number; reviewCount: number }>;
