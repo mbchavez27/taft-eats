@@ -2,16 +2,17 @@ import { useRef } from "react";
 import FeedSummaryLine from "../components/FeedSummaryLine";
 import RestaurantFilters from "../components/RestaurantFilters";
 import RestaurantList from "../components/RestaurantList";
-import { filterRestaurants, hasActiveFilters, listCuisines } from "../domain/restaurant-filters.domain";
+import { filterRestaurants, hasActiveFilters, listCuisines, parseFilters } from "../domain/restaurant-filters.domain";
 import { summarizeFeed, type Restaurant } from "../domain/restaurant.domain";
-import { useRestaurantFilters } from "../hooks/use-restaurant-filters";
+import { useFilterParams } from "../hooks/use-filter-params";
 
 type Props = { restaurants: readonly Restaurant[] };
 
 export default function RestaurantFeed({ restaurants }: Props) {
-  const searchRef = useRef<HTMLInputElement>(null);
+  const filtersRef = useRef<HTMLDivElement>(null);
   const cuisines = listCuisines(restaurants);
-  const { filters, changeFilter, clearFilters } = useRestaurantFilters(cuisines);
+  const { params, changeFilter, clearFilters } = useFilterParams();
+  const filters = parseFilters(params, cuisines);
 
   const matches = filterRestaurants(restaurants, filters);
   const summary = summarizeFeed(matches);
@@ -20,10 +21,7 @@ export default function RestaurantFeed({ restaurants }: Props) {
   function handleClear() {
     clearFilters();
     // The clear button disappears, so move focus somewhere useful.
-    if (searchRef.current) {
-      searchRef.current.value = "";
-      searchRef.current.focus();
-    }
+    filtersRef.current?.focus();
   }
 
   return (
@@ -33,30 +31,30 @@ export default function RestaurantFeed({ restaurants }: Props) {
         {summary ? (
           <FeedSummaryLine summary={summary} />
         ) : (
-          <p className="mt-1 text-sm text-zinc-600">
+          <p className="mt-0.5 text-[0.8125rem] text-ink-soft">
             {isFiltered ? "No places match your search." : "No places yet."}
           </p>
         )}
       </div>
-      <div className="mt-6">
+      <div className="mt-4">
         <RestaurantFilters
           filters={filters}
           cuisines={cuisines}
-          searchRef={searchRef}
+          groupRef={filtersRef}
           onChange={changeFilter}
         />
         {isFiltered && (
           <button
             type="button"
             onClick={handleClear}
-            className="mt-1 h-11 cursor-pointer rounded-md text-sm font-medium text-primary underline underline-offset-4"
+            className="mt-1 h-11 cursor-pointer rounded-md text-[0.8125rem] font-medium md:h-9 text-primary underline underline-offset-4"
           >
             Clear filters
           </button>
         )}
       </div>
       {(summary || !isFiltered) && (
-        <div className={isFiltered ? "mt-1" : "mt-6"}>
+        <div className={isFiltered ? "mt-1" : "mt-4"}>
           <RestaurantList restaurants={matches} />
         </div>
       )}

@@ -6,19 +6,19 @@ export default function RestaurantRow({ restaurant }: Props) {
   const { name, cuisine, price, rating, walkMinutes, isOpen } = restaurant;
 
   return (
-    <li className="flex gap-4 border-b border-primary/10 py-4">
+    <li className="@container flex gap-3 border-b border-line py-3">
       <PhotoFallback name={name} />
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline justify-between gap-3">
-          <h2 className="font-display text-base leading-snug font-semibold text-zinc-900">
+          <h2 className="font-heading text-[0.9375rem] leading-snug font-semibold text-ink">
             {name}
           </h2>
-          {!isOpen && <span className="shrink-0 text-xs font-medium text-zinc-600">Closed</span>}
+          {!isOpen && <span className="shrink-0 text-xs font-medium text-ink-soft">Closed</span>}
         </div>
-        <p className="mt-1 text-sm text-zinc-600 tabular-nums">
+        <p className="mt-0.5 text-[0.8125rem] text-ink-soft tabular-nums">
           {cuisine} · {formatPriceRange(price)}
         </p>
-        <p className="mt-0.5 text-sm text-zinc-600 tabular-nums">
+        <p className="text-[0.8125rem] text-ink-soft tabular-nums">
           {rating ? (
             <>
               <span className="font-medium text-primary">
@@ -39,11 +39,12 @@ export default function RestaurantRow({ restaurant }: Props) {
   );
 }
 
+/** Hidden when very large text leaves too little room, so the words get the space. */
 function PhotoFallback({ name }: { name: string }) {
   return (
     <div
       aria-hidden="true"
-      className="flex size-20 shrink-0 items-center justify-center rounded-md border border-primary/10 bg-primary/8 font-display text-2xl font-semibold text-primary"
+      className="hidden size-16 shrink-0 items-center justify-center rounded-md border border-line bg-primary-soft font-heading text-xl font-semibold text-primary @[14rem]:flex"
     >
       {name.charAt(0)}
     </div>

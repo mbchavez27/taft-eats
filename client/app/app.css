@@ -1,22 +1,26 @@
-@import "@fontsource-variable/bricolage-grotesque/wght.css";
-@import "@fontsource-variable/geist/wght.css";
+@import "@fontsource-variable/inter/wght.css";
+@import "@fontsource/poppins/600.css";
+@import "@fontsource/poppins/700.css";
 @import "tailwindcss";
 
 /* Design tokens. See STYLE.md for how to use them. */
 @theme {
+  --color-page: #fbf7ee;
+  --color-surface: #fffdf8;
+  --color-ink: #231d15;
+  --color-ink-soft: #5c5346;
   --color-primary: #326f33;
-  /* The same green, light enough to read on the black navbar. */
-  --color-primary-on-dark: #7cc47d;
+  --color-primary-soft: #e6eddb;
+  --color-line: #e5dcc9;
+  --color-control: #8a7f6e;
 
-  --font-display: "Bricolage Grotesque Variable", sans-serif;
-  --font-sans: "Geist Variable", sans-serif;
+  --font-sans: "Inter Variable", sans-serif;
+  /* The navbar, page titles and restaurant names. Only weights 600 and 700 are loaded. */
+  --font-heading: "Poppins", sans-serif;
 }
 
-/* Centered column with a responsive gutter, so every section lines up with the navbar. */
+/* Full width with a responsive gutter, so every section lines up with the navbar. */
 @utility page-container {
-  width: 100%;
-  max-width: var(--container-6xl);
-  margin-inline: auto;
   padding-inline: --spacing(5);
   @variant sm {
     padding-inline: --spacing(10);
@@ -28,15 +32,16 @@
 
 @layer base {
   body {
-    @apply bg-white text-zinc-900 antialiased;
+    @apply bg-page text-ink antialiased;
   }
 
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-primary;
   }
 
+  /* Green on the green navbar would be invisible. */
   header :focus-visible {
-    @apply outline-primary-on-dark;
+    @apply outline-surface;
   }
 }
 

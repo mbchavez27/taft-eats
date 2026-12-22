@@ -8,6 +8,7 @@ import {
 } from "react-router";
 
 import Navbar from "~/components/shared/Navbar";
+import { RestaurantSearch } from "~/features/restaurants";
 import type { Route } from "./+types/root";
 import "./app.css";
 
@@ -17,11 +18,13 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        {/* Matches --color-primary, so the phone's browser bar continues the navbar. */}
+        <meta name="theme-color" content="#326f33" />
         <Meta />
         <Links />
       </head>
       <body>
-        <Navbar />
+        <Navbar search={<RestaurantSearch />} />
         {children}
         <ScrollRestoration />
         <Scripts />
@@ -51,9 +54,10 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   }
 
   return (
-    <main className="page-container pt-8 pb-16">
-      <h1 className="font-display text-2xl font-semibold">{message}</h1>
-      <p className="mt-1 text-sm text-zinc-600">{details}</p>
+    <main className="page-container pt-6 pb-12">
+      <title>{`${message} | Taft Eats`}</title>
+      <h1 className="font-heading text-xl font-semibold">{message}</h1>
+      <p className="mt-1 text-sm text-ink-soft">{details}</p>
       {stack && (
         <pre className="w-full p-4 overflow-x-auto">
           <code>{stack}</code>

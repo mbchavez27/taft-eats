@@ -11,8 +11,8 @@ type Props = {
 
 export default function FilterSelect({ label, name, value, options, onChange }: Props) {
   const color = value
-    ? "border-primary bg-primary/8 font-medium text-primary"
-    : "border-zinc-500 bg-white text-zinc-900";
+    ? "border-primary bg-primary-soft font-medium text-primary"
+    : "border-control bg-surface text-ink";
 
   return (
     <div className="relative">
@@ -21,7 +21,7 @@ export default function FilterSelect({ label, name, value, options, onChange }: 
         name={name}
         value={value ?? ""}
         onChange={(event) => onChange(event.target.value)}
-        className={`h-11 w-full appearance-none rounded-md border pr-5 pl-2.5 text-base ${color}`}
+        className={`h-11 w-full appearance-none rounded-md border pr-5 pl-2.5 text-base md:h-9 md:text-sm ${color}`}
       >
         {/* Doubles as the visible label, and turns the filter off when picked. */}
         <option value="">{label}</option>
@@ -34,7 +34,7 @@ export default function FilterSelect({ label, name, value, options, onChange }: 
       <svg
         aria-hidden="true"
         viewBox="0 0 12 12"
-        className={`pointer-events-none absolute top-1/2 right-1.5 size-3 -translate-y-1/2 fill-none stroke-current stroke-2 ${value ? "text-primary" : "text-zinc-600"}`}
+        className={`pointer-events-none absolute top-1/2 right-1.5 size-3 -translate-y-1/2 fill-none stroke-current stroke-2 ${value ? "text-primary" : "text-ink-soft"}`}
       >
         <path d="m2 4 4 4 4-4" />
       </svg>
