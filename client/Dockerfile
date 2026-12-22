@@ -1,30 +1,22 @@
-# Stage 1: Install ALL dependencies and build
-FROM node:20-alpine AS build-env
+FROM node:24-alpine AS development-dependencies-env
+COPY . /app
 WORKDIR /app
-
-# 1. Copy ONLY package files (This layer is cached!)
-COPY package.json package-lock.json ./
-
-# 2. Install dependencies (This only runs if package.json changes)
 RUN npm ci
 
-# 3. Copy the rest of your source code
-COPY . .
-
-# 4. Build the React Router v7 app
-RUN npm run build
-
-# Stage 2: Final Production Image
-FROM node:20-alpine
+FROM node:24-alpine AS production-dependencies-env
+COPY ./package.json package-lock.json /app/
 WORKDIR /app
-
-# Copy the built app and the serve dependencies
-COPY --from=build-env /app/build ./build
-COPY --from=build-env /app/package.json /app/package-lock.json ./
-
-# Install ONLY production dependencies for the runner
 RUN npm ci --omit=dev
 
-EXPOSE 3000
+FROM node:24-alpine AS build-env
+COPY . /app/
+COPY --from=development-dependencies-env /app/node_modules /app/node_modules
+WORKDIR /app
+RUN npm run build
 
+FROM node:24-alpine
+COPY ./package.json package-lock.json /app/
+COPY --from=production-dependencies-env /app/node_modules /app/node_modules
+COPY --from=build-env /app/build /app/build
+WORKDIR /app
 CMD ["npm", "run", "start"]
