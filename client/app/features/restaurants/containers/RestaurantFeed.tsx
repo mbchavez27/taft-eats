@@ -64,7 +64,7 @@ export default function RestaurantFeed({ restaurants }: Props) {
       </div>
       {view === "map" ? (
         // Fills the screen below the filters.
-        <div className="mt-4 h-[calc(100svh-21rem)] min-h-80 md:h-[calc(100svh-17.5rem)]">
+        <div className="mt-4 h-[calc(100svh-17.5rem)] min-h-80">
           <Suspense fallback={<MapLoading />}>
             {isBrowser ? (
               <RestaurantMap restaurants={matches} listAddress={addressForView("list", params)} />

@@ -14,20 +14,25 @@
   --font-sans: "Inter Variable", sans-serif;
 }
 
-/* Full width with a responsive gutter, so every section lines up with the navbar. */
+/* Stretches with the screen and keeps about 87% of it for content. Lines every section up with the navbar. */
 @utility page-container {
   padding-inline: --spacing(5);
   @variant sm {
     padding-inline: --spacing(10);
   }
   @variant md {
-    padding-inline: --spacing(16);
+    padding-inline: 6.25%;
   }
 }
 
 @layer base {
   body {
     @apply bg-page text-ink antialiased;
+  }
+
+  /* The page behind an open sidebar stays still. */
+  html:has(dialog[open]) {
+    @apply overflow-hidden;
   }
 
   :focus-visible {

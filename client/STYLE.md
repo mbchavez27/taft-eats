@@ -41,7 +41,7 @@ Numbers use `tabular-nums`. Titles have no full stop; only the wordmark does.
 ## Layout
 
 - Wrap every section in `page-container` so it lines up with the navbar.
-- Pages are full width, with no maximum. Wider screens get more columns, not longer rows.
+- The navbar and content stretch with the screen and fill about 87% of it: 6.25% of space on each side from `md`, 40px from `sm`, and 20px on phones. Wider screens get more columns, not longer rows.
 - Page padding is `pt-8 pb-12`.
 - Space in steps of 4 and 8px: 4px from title to summary, 24px to the filters, 8px between filters, 16px to the list.
 - Anything tappable is at least 44px tall (`h-11`) on phones. From `md`, filters are 40px (`md:h-10`) and search is 36px (`md:h-9`).
@@ -49,10 +49,13 @@ Numbers use `tabular-nums`. Titles have no full stop; only the wordmark does.
 ## Navbar
 
 - A slim, solid green bar that stays at the top. Everything on it is quiet: no filled buttons.
-- Logo and bold name on the left. Search sits right beside it, then the list and map switch and the log in icon on the far right, split by a thin line. On phones, search sits on its own line below.
-- Search is a darker green box (`bg-ink/20`) with a thin light outline (`border-surface/25`), light text and a magnifier.
-- Icons sit in a 44px tap area, with no visible text. A short label appears on hover and keyboard focus, and is always there for screen readers (`aria-label`). Pick icons people already know.
-- The current page's icon has a line under it. Focus rings on the bar use `surface`. Corners are `rounded-md`; no pill shapes.
+- Logo and bold name on the left. On laptops (`lg`), the search icon, the list and map switch and the sign in link sit on the far right.
+- Phones and tablets show only search and a burger icon. The burger opens a `surface` sidebar from the right in 400ms, with List and Map as rows at the top and sign in and sign up at the bottom. It closes with the X, Escape, a tap outside or a choice.
+- Search is an icon in a small box. On hover or click, the box grows from right to left in 400ms, to 256px or to the full row on phones. A click also puts the cursor in it. After only a hover, it closes when the mouse leaves. The box is darker green (`bg-ink/20`) with a thin light outline (`border-surface/25`).
+- Enter or a click elsewhere closes the box and keeps the search. The X and Escape clear it too. While a search is on, the small box is filled with `surface`.
+- The sign in link is an icon with "Sign in" beside it. Once accounts exist, the username takes the place of those words, cut off with "…" if long.
+- Icons without words sit in a 44px tap area. A short label appears on hover and keyboard focus, and is always there for screen readers (`aria-label`). Pick icons people already know.
+- On hover, the sign in icon fills with `surface` and the person inside turns `primary`, in 200ms. No underlines or boxes on navbar links. A small `surface` card with a soft shadow opens under it: a bold "Taft Eats", then sign in and sign up, with no other text. Keep it that short. It grows out of the link in 300ms and shrinks back in 200ms. It also opens on keyboard focus and closes with Escape. Touch screens skip it: a tap opens the sign in page. The current page's link is only marked for screen readers (`aria-current`). Focus rings on the bar use `surface`. Corners are `rounded-md`; no pill shapes.
 
 ## Restaurant row
 
@@ -67,7 +70,7 @@ A 64px square photo on the left. On the right: name, then cuisine and price, the
 
 ## Map view
 
-- A two-part switch in the navbar changes the home page between list and map. It looks like the search box, and the active half is filled with `surface` and has a `primary` icon. The fill slides across in 200ms. Search and filters apply to both.
+- A two-part switch in the navbar changes the home page between list and map. It looks like the search box, and the active half is filled with `surface` and opens up to show its name in `primary`. The other half is only an icon. They move together in 300ms. Search and filters apply to both.
 - Pins are `rounded-md` labels with the lowest price: `primary` when open, `ink-soft` when closed, `ink` when selected. Color is never the only sign: the card also says "Closed".
 - A selected place opens a card at the bottom with the same details as its row (`RestaurantDetails`).
 - Keep the map credit line visible. OpenStreetMap requires it.
