@@ -11,7 +11,7 @@ export default function RestaurantRow({ restaurant }: Props) {
       {/* The divider belongs to the text, so it starts under the name and not under the photo. */}
       <div className="min-w-0 flex-1 border-b border-line py-3">
         <div className="flex items-baseline justify-between gap-3">
-          <h2 className="font-heading text-[0.9375rem] leading-snug font-semibold text-ink">
+          <h2 className="text-[0.9375rem] leading-snug font-semibold text-ink">
             {name}
           </h2>
           {!isOpen && <span className="shrink-0 text-[0.8125rem] font-medium text-ink-soft">Closed</span>}
@@ -45,7 +45,7 @@ function PhotoFallback({ name }: { name: string }) {
   return (
     <div
       aria-hidden="true"
-      className="my-3 hidden size-16 shrink-0 items-center justify-center rounded-md bg-primary-soft font-heading text-xl font-semibold text-primary @[14rem]:flex"
+      className="my-3 hidden size-16 shrink-0 items-center justify-center rounded-md bg-primary-soft text-xl font-semibold text-primary @[14rem]:flex"
     >
       {name.charAt(0)}
     </div>

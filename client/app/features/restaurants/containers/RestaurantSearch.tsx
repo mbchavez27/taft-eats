@@ -27,7 +27,7 @@ export default function RestaurantSearch() {
     <Form role="search" aria-label="Places to eat" action="/" onSubmit={handleSubmit} className="relative">
       <LuSearch
         aria-hidden="true"
-        className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-primary"
+        className="pointer-events-none absolute top-1/2 left-3 size-4.5 -translate-y-1/2 text-surface/85"
       />
       <input
         ref={inputRef}
@@ -40,7 +40,7 @@ export default function RestaurantSearch() {
         onChange={(event) => {
           if (isOnFeed) changeFilter("search", event.target.value);
         }}
-        className="block h-11 w-full min-w-0 rounded-md bg-surface pr-3 pl-10 text-base text-ink placeholder:text-ink-soft md:h-10 md:text-[0.9375rem] [&::-webkit-search-cancel-button]:brightness-0"
+        className="block h-11 w-full min-w-0 rounded-md border border-surface/25 bg-ink/20 pr-3 pl-9.5 text-base text-surface placeholder:text-surface/85 md:h-9 md:text-sm [&::-webkit-search-cancel-button]:brightness-0 [&::-webkit-search-cancel-button]:invert"
       />
     </Form>
   );

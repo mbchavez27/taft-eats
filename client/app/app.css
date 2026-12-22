@@ -1,6 +1,4 @@
 @import "@fontsource-variable/inter/wght.css";
-@import "@fontsource/poppins/600.css";
-@import "@fontsource/poppins/700.css";
 @import "tailwindcss";
 
 /* Design tokens. See STYLE.md for how to use them. */
@@ -14,8 +12,6 @@
   --color-line: #e5dcc9;
 
   --font-sans: "Inter Variable", sans-serif;
-  /* The navbar, page titles and restaurant names. Only weights 600 and 700 are loaded. */
-  --font-heading: "Poppins", sans-serif;
 }
 
 /* Full width with a responsive gutter, so every section lines up with the navbar. */

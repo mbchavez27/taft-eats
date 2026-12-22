@@ -17,7 +17,7 @@ Defined in `app/app.css`. Use these names, not raw values or Tailwind's own grey
 | Token | Value | Use |
 |---|---|---|
 | `page` | `#FBF7EE` | Page |
-| `surface` | `#FFFDF8` | Search box, Log in button, and text on the navbar |
+| `surface` | `#FFFDF8` | Text on the navbar |
 | `ink` | `#231D15` | Titles, names, typed text |
 | `ink-soft` | `#5C5346` | Details: cuisine, price, distance, status |
 | `primary` | `#326F33` | Navbar, and the accent on the page |
@@ -26,14 +26,13 @@ Defined in `app/app.css`. Use these names, not raw values or Tailwind's own grey
 
 ## Type
 
-- **Poppins** (`font-heading`) for the navbar name and links, page titles, restaurant names and the letter on photo tiles. Use only `font-semibold` or `font-bold`; no other weights are loaded.
-- **Inter** for everything else. It is the default, so it needs no class. Most of our text is short facts at small sizes, such as prices and walking times, and Inter stays clear there.
-- Keep prices in Inter. Any font used for prices must include the ₱ sign.
+- **Inter** for everything. It is the default, so it needs no class. Weight and size set titles and names apart, not a second font.
+- Any font used for prices must include the ₱ sign.
 
 | Element | Classes |
 |---|---|
-| Page title | `font-heading text-[1.75rem] md:text-[2rem] font-bold leading-tight` |
-| Restaurant name | `font-heading text-[0.9375rem] font-semibold leading-snug` |
+| Page title | `text-[1.75rem] md:text-[2rem] font-bold leading-tight tracking-tight` |
+| Restaurant name | `text-[0.9375rem] font-semibold leading-snug` |
 | Details | `text-[0.8125rem] text-ink-soft` |
 | Status, such as "Closed" | `text-[0.8125rem] font-medium text-ink-soft` |
 
@@ -45,16 +44,15 @@ Numbers use `tabular-nums`. Titles have no full stop; only the wordmark does.
 - Pages are full width, with no maximum. Wider screens get more columns, not longer rows.
 - Page padding is `pt-8 pb-12`.
 - Space in steps of 4 and 8px: 4px from title to summary, 24px to the filters, 8px between filters, 16px to the list.
-- Anything tappable is at least 44px tall (`h-11`) on phones. From `md`, form controls are 40px (`md:h-10`).
+- Anything tappable is at least 44px tall (`h-11`) on phones. From `md`, filters are 40px (`md:h-10`) and search is 36px (`md:h-9`).
 
 ## Navbar
 
-- A solid green bar that stays at the top: light logo and name on the left, search in the middle, Map and Log in on the right. On phones, search sits on its own line below.
-- Log in is the one filled button, so it stands out. Map is a plain link, and search is a light box with a magnifier inside.
-- Text and focus rings on the bar use `surface`.
-- Everything uses `rounded-md`, like the filters; no pill shapes. Search and Log in are both 40px tall from `md`, and gaps are even: `gap-2` from icon to label, `gap-3` between links.
-- The name is 17px `font-bold` and letter-spaced (`tracking-widest`) except on the smallest phones. Links are `font-semibold`, 14px on phones and 15px from `md`. Search text is 15px from `md`.
-- The current page's link is underlined. On narrow phones the Log in icon hides first, then the Map icon.
+- A slim, solid green bar that stays at the top. Everything on it is quiet: no icons on links, no filled buttons.
+- Logo and bold name on the left. Search sits right beside it, then Map and Log in on the far right, split by a thin line. On phones, search sits on its own line below.
+- Search is a darker green box (`bg-ink/20`) with a thin light outline (`border-surface/25`), light text and a magnifier.
+- Links are 15px `font-medium`. Map is `text-surface/85`; Log in is full `surface`, so it stands out a little. Don't go lighter than 85%, or the text gets hard to read.
+- The current page's link is underlined. Focus rings on the bar use `surface`. Corners are `rounded-md`; no pill shapes.
 
 ## Restaurant row
 
