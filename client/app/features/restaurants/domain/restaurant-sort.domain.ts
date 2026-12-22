@@ -5,11 +5,11 @@ type Compare = (a: Restaurant, b: Restaurant) => number;
 /** Keeps one lucky 5-star review from topping the list. */
 const minReviewsToRank = 10;
 
-export const byPrice: Compare = (a, b) => a.price.min - b.price.min;
-export const byWalk: Compare = (a, b) => a.walkMinutes - b.walkMinutes;
+const byPrice: Compare = (a, b) => a.price.min - b.price.min;
+const byWalk: Compare = (a, b) => a.walkMinutes - b.walkMinutes;
 
 /** Best first, and more reviews win a tie. Places with too few reviews to rank come last. */
-export const byRating: Compare = (a, b) => {
+const byRating: Compare = (a, b) => {
   if (!canRank(a) || !canRank(b)) return Number(canRank(b)) - Number(canRank(a));
   return b.rating.average - a.rating.average || b.rating.reviewCount - a.rating.reviewCount;
 };
@@ -39,13 +39,13 @@ export function sortRestaurants(
   );
 }
 
-export function canRank(
+function canRank(
   restaurant: Restaurant,
 ): restaurant is Restaurant & Required<Pick<Restaurant, "rating">> {
   return (restaurant.rating?.reviewCount ?? 0) >= minReviewsToRank;
 }
 
 /** Sorts a copy. `toSorted` does the same, but older phones do not have it. */
-export function sorted<T>(items: readonly T[], compare: (a: T, b: T) => number): readonly T[] {
+function sorted<T>(items: readonly T[], compare: (a: T, b: T) => number): readonly T[] {
   return [...items].sort(compare);
 }

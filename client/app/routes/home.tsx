@@ -1,4 +1,4 @@
-import { RestaurantFeed, sampleRestaurants } from "~/features/restaurants";
+import { RestaurantFeed, sampleLandmarks, sampleRestaurants } from "~/features/restaurants";
 import type { Route } from "./+types/home";
 
 export function meta({}: Route.MetaArgs) {
@@ -17,7 +17,7 @@ export default function Home() {
       <h1 className="text-4xl leading-[1.1] font-bold tracking-tighter text-ink md:text-5xl md:leading-[1.1]">
         Where to eat
       </h1>
-      <RestaurantFeed restaurants={sampleRestaurants} />
+      <RestaurantFeed restaurants={sampleRestaurants} landmarks={sampleLandmarks} />
     </main>
   );
 }

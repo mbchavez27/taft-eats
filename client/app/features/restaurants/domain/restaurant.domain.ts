@@ -10,6 +10,8 @@ export type Restaurant = Readonly<{
   price: PriceRange;
   walkMinutes: number;
   location: Location;
+  /** The building it is inside, when it is in a known one. */
+  landmarkId?: string;
   isOpen: boolean;
   /** 24-hour time, such as "21:00". */
   closesAt: string;

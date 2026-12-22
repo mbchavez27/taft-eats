@@ -46,7 +46,7 @@ Numbers use `tabular-nums`. Titles have no full stop; only the wordmark does.
 - On laptops (`lg`), a photo of Taft Avenue under a 60% black layer fills the space at the sides (`PageBackdrop`). A `page` sheet with square corners covers the middle, 4% from each edge, so all text stays on cream. The photo stays still while the page scrolls. Phones and tablets have no room for it and never download it.
 - The photo is `public/taft-avenue-*.webp`, by Judgefloro on Wikimedia Commons, public domain: https://commons.wikimedia.org/wiki/File:09702jfTaft_Avenue_United_Nations_Avenue_Ermita_City_Manilafvf_08.jpg
 - Page padding is `pt-8 pb-12`.
-- Space in steps of 4 and 8px: 16px from the home title to the filters, 20px from `md`, 4px between filters, 8 to 12px to the cards.
+- Space in steps of 4 and 8px: 16px from the home title to the filters, 24px from `md`, 12px between filters and between landmarks (8px on tablets), 16px on both sides of the divider, 12 to 16px to the cards.
 - Anything tappable is at least 44px tall (`h-11`) on phones. From `md`, filters and search are 36px.
 
 ## Navbar
@@ -62,14 +62,17 @@ Numbers use `tabular-nums`. Titles have no full stop; only the wordmark does.
 
 ## Home page sections
 
-- One line holds the filters, a thin divider, then the quick picks. Screens under 800px have no room for all six, so the picks go on a second line and the divider is hidden.
 - The home title stands alone, with no summary under it. The count is only read out to screen readers when it changes.
-- With no filters on, a row of quick picks sits above All places. Tabs choose what it shows: ₱100 and under, Quick walk or Top rated. It has only open places, 8 at most. A tab with no places does not show.
-- The row scrolls sideways. On phones and tablets the next card peeks in; laptops get arrow buttons when there is more. "See all" turns on the matching filter, from `lg` up.
+- One line holds the filters, a thin divider, then landmarks. Below 1280px the landmarks get their own line and the divider is hidden.
+- With no filters on, a row of food at the chosen landmark sits above All places. Buildings show what is inside them, schools what is within 400 m. It shows every place, open ones first. A landmark with no places does not show.
+- Each group starts with a small label on the same line, 15px semibold `ink`: "Filter by" and "Landmarks". On phones the label goes above, because the options need the full width.
+- Landmarks come 5 to a page, with small arrows and "1/2" at the end of the line. Turning the page does not change the food; picking a landmark does. Names are short, and screen readers get the full name. On phones all of them are in one line to swipe, with a fade at the edge.
+- The row of food scrolls sideways. On phones and tablets the next card peeks in; laptops get arrow buttons on the outer edges of the cards when there is more.
 - All places is a grid with a small sort at the right of its title: "Sort by", then Cheapest, Nearest or Top rated. Open places always come first.
-- With a search or filter on, the quick picks go away, Clear filters takes their place, and the title says "Matching places". The sort stays.
-- The tab and sort live in the web address (`pick`, `sort`). Clearing filters keeps them.
-- Section titles are 18px bold. Cards have 12px between them.
+- All places and Matching places show 15 per page, with the same "1/2" arrows centered 24px under the cards. They only show when there is more than one page. Turning the page goes back up to the title. A new search, filter or sort starts from page 1.
+- With a search or filter on, the landmarks go away, Clear filters takes their place, and the title says "Matching places". The sort stays.
+- The landmark and sort live in the web address (`landmark`, `sort`), and so does the page (`page`). Clearing filters keeps the landmark and sort.
+- Section titles, such as "All places", are 20px bold, 24px from `md`, with 40px above (48px from `md`) and 8 to 12px below. Cards have 12px between them.
 
 ## Restaurant card
 
@@ -93,7 +96,7 @@ A photo that fills a small card (square on phones, 4:3 from `sm`), with only the
 
 ## Form controls
 
-- Filters, quick picks and the sort share one look (`control-style.ts`): a 16px icon and 14px `ink-soft` text, `rounded-md`, with no outline and no pill. They get a sand fill on hover (`bg-line/60`) and a green one when in use (`bg-primary-soft text-primary font-medium`), in 200ms.
+- Filters, landmarks and the sort share one look (`control-style.ts`): a 16px icon (not on landmarks, where it would only repeat) and 15px `ink-soft` text, `rounded-md`, with no outline and no pill. They get a sand fill on hover (`bg-line/60`) and a green one when in use (`bg-primary-soft text-primary font-medium`), in 200ms.
 - They are 44px tall on phones, with the fill painted 4px inside, and 36px from `md`.
 - A filter in use also changes its text to the choice, so color is never the only sign.
 - Use the browser's own dropdowns, and give every control a label. The real dropdown is invisible on top of the small text and stays at 16px, so iPhones don't zoom in when tapped (`SelectMenu`).
@@ -102,3 +105,7 @@ A photo that fills a small card (square on phones, 4:3 from `sm`), with only the
 ## Motion
 
 Color transitions of 200ms at most, and none when the visitor prefers reduced motion.
+
+## App icon
+
+- The browser tab (`favicon.ico`) and phone home screen (`apple-touch-icon.png`) use the cream logo on `primary` green, so it shows on light and dark tabs.

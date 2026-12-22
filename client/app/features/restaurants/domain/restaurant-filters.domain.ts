@@ -28,11 +28,11 @@ export function parseFilters(
   };
 }
 
-/** Clears the search and filters. The map, the sort and the chosen section are not filters, so they stay. */
+/** Clears the search and filters, and goes back to the first page. The map, the sort and the chosen landmark are not filters, so they stay. */
 export function withoutFilters(params: URLSearchParams): URLSearchParams {
   const next = new URLSearchParams(params);
   const filterParams: readonly FilterParam[] = ["search", "budget", "walk", "cuisine"];
-  for (const param of filterParams) next.delete(param);
+  for (const param of [...filterParams, "page"]) next.delete(param);
   return next;
 }
 

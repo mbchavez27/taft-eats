@@ -1,4 +1,4 @@
-import type { RefObject } from "react";
+import { useId, type RefObject } from "react";
 import { LuFootprints, LuUtensils, LuWallet } from "react-icons/lu";
 import {
   budgetOptions,
@@ -8,6 +8,7 @@ import {
 } from "../domain/restaurant-filters.domain";
 import { formatPeso } from "../domain/restaurant.domain";
 import SelectMenu from "./SelectMenu";
+import { groupLabelStyle } from "./control-style";
 
 type Props = {
   filters: Filters;
@@ -17,44 +18,51 @@ type Props = {
 };
 
 export default function RestaurantFilters({ filters, cuisines, groupRef, onChange }: Props) {
+  const labelId = useId();
+
   return (
     <div
       ref={groupRef}
       role="group"
-      aria-label="Filters"
+      aria-labelledby={labelId}
       tabIndex={-1}
-      className="flex flex-wrap rounded-md md:gap-x-1"
+      className="rounded-md md:flex md:items-center md:gap-x-2"
     >
-      <SelectMenu
-        label="Budget"
-        name="budget"
-        Icon={LuWallet}
-        value={filters.maxPrice?.toString()}
-        options={budgetOptions.map((price) => ({
-          value: String(price),
-          label: `Max ${formatPeso(price)}`,
-        }))}
-        onChange={(value) => onChange("budget", value)}
-      />
-      <SelectMenu
-        label="Distance"
-        name="walk"
-        Icon={LuFootprints}
-        value={filters.maxWalkMinutes?.toString()}
-        options={walkMinuteOptions.map((minutes) => ({
-          value: String(minutes),
-          label: `Max ${minutes} min`,
-        }))}
-        onChange={(value) => onChange("walk", value)}
-      />
-      <SelectMenu
-        label="Cuisine"
-        name="cuisine"
-        Icon={LuUtensils}
-        value={filters.cuisine}
-        options={cuisines.map((cuisine) => ({ value: cuisine, label: cuisine }))}
-        onChange={(value) => onChange("cuisine", value)}
-      />
+      <p id={labelId} className={groupLabelStyle}>
+        Filter by
+      </p>
+      <div className="flex flex-wrap gap-x-1 md:gap-x-2 lg:gap-x-3">
+        <SelectMenu
+          label="Budget"
+          name="budget"
+          Icon={LuWallet}
+          value={filters.maxPrice?.toString()}
+          options={budgetOptions.map((price) => ({
+            value: String(price),
+            label: `Max ${formatPeso(price)}`,
+          }))}
+          onChange={(value) => onChange("budget", value)}
+        />
+        <SelectMenu
+          label="Distance"
+          name="walk"
+          Icon={LuFootprints}
+          value={filters.maxWalkMinutes?.toString()}
+          options={walkMinuteOptions.map((minutes) => ({
+            value: String(minutes),
+            label: `Max ${minutes} min`,
+          }))}
+          onChange={(value) => onChange("walk", value)}
+        />
+        <SelectMenu
+          label="Cuisine"
+          name="cuisine"
+          Icon={LuUtensils}
+          value={filters.cuisine}
+          options={cuisines.map((cuisine) => ({ value: cuisine, label: cuisine }))}
+          onChange={(value) => onChange("cuisine", value)}
+        />
+      </div>
     </div>
   );
 }

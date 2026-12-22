@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addressForView, addressWithFilter, parseFeedView } from "~/features/restaurants/domain/feed-view.domain";
+import { addressForView, parseFeedView } from "~/features/restaurants/domain/feed-view.domain";
 
 describe("parseFeedView", () => {
   it("shows the map when the address asks for it", () => {
@@ -26,12 +26,5 @@ describe("addressForView", () => {
 
   it("has a clean address for the plain list", () => {
     expect(addressForView("list", new URLSearchParams("view=map"))).toBe("/");
-  });
-});
-
-describe("addressWithFilter", () => {
-  it("adds the filter and keeps the sort", () => {
-    const params = new URLSearchParams("sort=price");
-    expect(addressWithFilter({ param: "budget", value: 100 }, params)).toBe("/?sort=price&budget=100");
   });
 });

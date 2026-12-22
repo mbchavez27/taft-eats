@@ -87,7 +87,7 @@ describe("hasActiveFilters", () => {
 
 describe("withoutFilters", () => {
   it("removes search and filters but keeps the view, sort and chosen row", () => {
-    const params = new URLSearchParams("search=a&budget=100&walk=5&cuisine=Thai&view=map&sort=price&pick=walk");
-    expect(withoutFilters(params).toString()).toBe("view=map&sort=price&pick=walk");
+    const params = new URLSearchParams("search=a&budget=100&walk=5&cuisine=Thai&view=map&sort=price&landmark=mall&page=2");
+    expect(withoutFilters(params).toString()).toBe("view=map&sort=price&landmark=mall");
   });
 });
