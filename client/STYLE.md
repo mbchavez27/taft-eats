@@ -57,22 +57,31 @@ Numbers use `tabular-nums`. Titles have no full stop; only the wordmark does.
 - Icons without words sit in a 44px tap area. A short label appears on hover and keyboard focus, and is always there for screen readers (`aria-label`). Pick icons people already know.
 - On hover, the sign in icon fills with `surface` and the person inside turns `primary`, in 200ms. No underlines or boxes on navbar links. A small `surface` card with a soft shadow opens under it: a bold "Taft Eats", then sign in and sign up, with no other text. Keep it that short. It grows out of the link in 300ms and shrinks back in 200ms. It also opens on keyboard focus and closes with Escape. Touch screens skip it: a tap opens the sign in page. The current page's link is only marked for screen readers (`aria-current`). Focus rings on the bar use `surface`. Corners are `rounded-md`; no pill shapes.
 
-## Restaurant row
+## Home page sections
 
-A 64px square photo on the left. On the right: name, then cuisine and price, then rating and walking time. Facts are separated by a middle dot.
+- With no filters on, the list shows short themed rows (₱100 and under, Quick walk, Top rated), then All places in a grid. The rows show only open places, 8 at most. An empty row does not show.
+- With a search or filter on, the rows go away and the matches show in one grid.
+- Rows scroll sideways. On phones and tablets the next card peeks in; laptops get arrow buttons when there is more. "See all" turns on the matching filter.
+- Section titles are 18px bold. Cards have 12px between them.
 
-- The divider starts under the name, not under the photo.
-- Long names wrap; they are never cut off.
-- Say "Closed" in words. Open places get no label.
-- A place with no photo shows the first letter of its name.
-- The photo hides when very large text leaves too little room for the words.
-- One column on phones, two from `md`, three from `xl`, four from `2xl`.
+## Restaurant card
+
+A photo that fills a small card (square on phones, 4:3 from `sm`), with only the name (15px, 16px from `sm`), price and rating on top at the bottom left.
+
+- Everything else slides up in 300ms on hover, keyboard focus or a tap: cuisine, walk, reviews, closing time and up to two tags. Screen readers always get it all. "Closed" always shows.
+- A black layer covers the photo: 40% everywhere, and about 65% or more behind the words, growing with them. Do not make it lighter there, or the words get hard to read on bright photos.
+- The photo is a plain `line` box until places have real photos.
+- Facts are separated by a middle dot. Long names wrap; they are never cut off.
+- Closed places say "Closed" in words, and their photo is darker.
+- Tags are small dark `rounded-sm` labels, not pills.
+- The grid has two columns on phones (one below 360px), three from `md`, four from `xl`, five from `2xl`.
+- When the details need more room than the card has, the card grows. Names never get cut off.
 
 ## Map view
 
-- A two-part switch in the navbar changes the home page between list and map. It looks like the search box, and the active half is filled with `surface` and opens up to show its name in `primary`. The other half is only an icon. They move together in 300ms. Search and filters apply to both.
+- A two-part switch in the navbar changes the home page between Restaurants (fork and knife) and Map. It looks like the search box, and the active half is filled with `surface` and opens up to show its name in `primary`. The other half is only an icon. They move together in 300ms. Search and filters apply to both.
 - Pins are `rounded-md` labels with the lowest price: `primary` when open, `ink-soft` when closed, `ink` when selected. Color is never the only sign: the card also says "Closed".
-- A selected place opens a card at the bottom with the same details as its row (`RestaurantDetails`).
+- A selected place opens a card at the bottom with all its facts (`RestaurantFacts`).
 - Keep the map credit line visible. OpenStreetMap requires it.
 
 ## Form controls

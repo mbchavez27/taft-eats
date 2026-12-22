@@ -1,8 +1,10 @@
 import { lazy, Suspense, useRef, useSyncExternalStore } from "react";
+import FeedSectionRow from "../components/FeedSectionRow";
 import FeedSummaryLine from "../components/FeedSummaryLine";
 import MapUnavailable from "../components/MapUnavailable";
 import RestaurantFilters from "../components/RestaurantFilters";
-import RestaurantList from "../components/RestaurantList";
+import RestaurantGrid from "../components/RestaurantGrid";
+import { buildFeedSections, openFirst } from "../domain/feed-sections.domain";
 import { addressForView, parseFeedView } from "../domain/feed-view.domain";
 import { filterRestaurants, hasActiveFilters, listCuisines, parseFilters } from "../domain/restaurant-filters.domain";
 import { summarizeFeed, type Restaurant } from "../domain/restaurant.domain";
@@ -74,11 +76,24 @@ export default function RestaurantFeed({ restaurants }: Props) {
           </Suspense>
         </div>
       ) : (
-        (summary || !isFiltered) && (
-          <div className={isFiltered ? "mt-1" : "mt-4"}>
-            <RestaurantList restaurants={matches} />
-          </div>
-        )
+        <div className={isFiltered ? "mt-3" : "mt-6 space-y-8"}>
+          {/* Themes help with browsing. Someone who filters already knows what they want. */}
+          {!isFiltered &&
+            buildFeedSections(matches).map((section) => <FeedSectionRow key={section.title} section={section} />)}
+          {summary && (
+            <section aria-labelledby="all-places">
+              <h2
+                id="all-places"
+                className={isFiltered ? "sr-only" : "flex min-h-11 items-center text-lg font-bold tracking-tight"}
+              >
+                {isFiltered ? "Matching places" : "All places"}
+              </h2>
+              <div className="mt-1">
+                <RestaurantGrid restaurants={openFirst(matches)} />
+              </div>
+            </section>
+          )}
+        </div>
       )}
     </>
   );

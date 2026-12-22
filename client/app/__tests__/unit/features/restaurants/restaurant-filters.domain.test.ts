@@ -16,6 +16,8 @@ function restaurant(id: string, cuisine: string, minPrice: number, walkMinutes: 
     walkMinutes,
     location: { latitude: 14.565, longitude: 120.993 },
     isOpen: true,
+    closesAt: "21:00",
+    tags: [],
   };
 }
 

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  formatClosingTime,
   formatPriceRange,
   summarizeFeed,
   type Restaurant,
@@ -14,6 +15,8 @@ function restaurantWithPrice(min: number, max: number): Restaurant {
     walkMinutes: 3,
     location: { latitude: 14.565, longitude: 120.993 },
     isOpen: true,
+    closesAt: "21:00",
+    tags: [],
   };
 }
 
@@ -36,4 +39,19 @@ describe("summarizeFeed", () => {
 
   it("has no summary when there are no places", () =>
     expect(summarizeFeed([])).toBeUndefined());
+});
+
+describe("formatClosingTime", () => {
+  it("leaves out the minutes on the hour", () => {
+    expect(formatClosingTime("21:00")).toBe("9 PM");
+  });
+
+  it("keeps the minutes otherwise", () => {
+    expect(formatClosingTime("20:30")).toBe("8:30 PM");
+  });
+
+  it("handles midnight and noon", () => {
+    expect(formatClosingTime("00:00")).toBe("12 AM");
+    expect(formatClosingTime("12:00")).toBe("12 PM");
+  });
 });
