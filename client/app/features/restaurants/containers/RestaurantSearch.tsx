@@ -26,7 +26,7 @@ export default function RestaurantSearch() {
   // How far the box sits from the right edge of the screen. Phones need it to fill the row.
   const [spaceOnRight, setSpaceOnRight] = useState(0);
   const isOnFeed = useLocation().pathname === "/";
-  const { params, changeFilter } = useFilterParams();
+  const { params, changeParam } = useFilterParams();
   const search = params.get("search") ?? "";
   const label = search ? `Search: ${search}` : "Search";
   const isShowingResults = !isOpen && search !== "";
@@ -61,7 +61,7 @@ export default function RestaurantSearch() {
 
   function clearAndClose() {
     if (inputRef.current) inputRef.current.value = "";
-    if (isOnFeed) changeFilter("search", "");
+    if (isOnFeed) changeParam("search", "");
     close();
   }
 
@@ -124,7 +124,7 @@ export default function RestaurantSearch() {
             defaultValue={search}
             onFocus={() => setBox("typing")}
             onChange={(event) => {
-              if (isOnFeed) changeFilter("search", event.target.value);
+              if (isOnFeed) changeParam("search", event.target.value);
             }}
             className={`block h-full w-full min-w-0 rounded-md bg-transparent text-base text-surface transition-opacity duration-200 placeholder:text-surface/85 md:text-sm [&::-webkit-search-cancel-button]:hidden ${isOpen ? "px-10" : "invisible opacity-0"}`}
           />

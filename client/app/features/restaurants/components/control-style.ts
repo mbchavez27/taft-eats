@@ -1,0 +1,10 @@
+// The fill is painted 4px inside the control on phones, so it looks small but is still easy to tap.
+const base =
+  "relative isolate min-h-11 items-center gap-1.5 rounded-md px-1.5 text-sm whitespace-nowrap transition-colors duration-200 before:absolute before:inset-x-0 before:inset-y-1 before:-z-10 before:rounded-md before:transition-colors before:duration-200 active:opacity-70 sm:px-2 md:min-h-9 md:before:inset-y-0";
+
+/** The shared look of filters, quick picks and the sort: a small icon and text, green when in use. */
+export function controlStyle(isOn: boolean): string {
+  return `${base} ${
+    isOn ? "font-medium text-primary before:bg-primary-soft" : "text-ink-soft hover:text-ink hover:before:bg-line/60"
+  }`;
+}

@@ -1,7 +1,10 @@
 import { filterRestaurants, type FilterParam } from "./restaurant-filters.domain";
+import { byPrice, byRating, byWalk, canRank, sorted } from "./restaurant-sort.domain";
 import { formatPeso, type Restaurant } from "./restaurant.domain";
 
 export type FeedSection = Readonly<{
+  /** Used in the web address to remember the chosen section. */
+  id: "budget" | "walk" | "rating";
   title: string;
   restaurants: readonly Restaurant[];
   /** The filter that shows the whole section. Absent when no filter matches it. */
@@ -11,8 +14,6 @@ export type FeedSection = Readonly<{
 const lowBudget = 100;
 const quickWalkMinutes = 5;
 const sectionSize = 8;
-/** Keeps one lucky 5-star review from topping the list. */
-const minReviewsToRank = 10;
 
 /** Short lists for quick decisions. Only open places, and no empty sections. */
 export function buildFeedSections(restaurants: readonly Restaurant[]): readonly FeedSection[] {
@@ -20,22 +21,18 @@ export function buildFeedSections(restaurants: readonly Restaurant[]): readonly 
 
   const sections: readonly FeedSection[] = [
     {
+      id: "budget",
       title: `${formatPeso(lowBudget)} and under`,
-      restaurants: sorted(
-        filterRestaurants(open, { search: "", maxPrice: lowBudget }),
-        (a, b) => a.price.min - b.price.min,
-      ),
+      restaurants: sorted(filterRestaurants(open, { search: "", maxPrice: lowBudget }), byPrice),
       filter: { param: "budget", value: lowBudget },
     },
     {
+      id: "walk",
       title: "Quick walk",
-      restaurants: sorted(
-        filterRestaurants(open, { search: "", maxWalkMinutes: quickWalkMinutes }),
-        (a, b) => a.walkMinutes - b.walkMinutes,
-      ),
+      restaurants: sorted(filterRestaurants(open, { search: "", maxWalkMinutes: quickWalkMinutes }), byWalk),
       filter: { param: "walk", value: quickWalkMinutes },
     },
-    { title: "Top rated", restaurants: rankByRating(open) },
+    { id: "rating", title: "Top rated", restaurants: sorted(open.filter(canRank), byRating) },
   ];
 
   return sections
@@ -43,23 +40,7 @@ export function buildFeedSections(restaurants: readonly Restaurant[]): readonly 
     .map((section) => ({ ...section, restaurants: section.restaurants.slice(0, sectionSize) }));
 }
 
-export function openFirst(restaurants: readonly Restaurant[]): readonly Restaurant[] {
-  return sorted(restaurants, (a, b) => Number(b.isOpen) - Number(a.isOpen));
-}
-
-function rankByRating(restaurants: readonly Restaurant[]): readonly Restaurant[] {
-  const ranked = restaurants.flatMap((restaurant) => {
-    const { rating } = restaurant;
-    return rating && rating.reviewCount >= minReviewsToRank ? [{ restaurant, rating }] : [];
-  });
-
-  return sorted(
-    ranked,
-    (a, b) => b.rating.average - a.rating.average || b.rating.reviewCount - a.rating.reviewCount,
-  ).map(({ restaurant }) => restaurant);
-}
-
-/** Sorts a copy. `toSorted` does the same, but older phones do not have it. */
-function sorted<T>(items: readonly T[], compare: (a: T, b: T) => number): readonly T[] {
-  return [...items].sort(compare);
+/** The section named in the web address, or the first one when that name does not match any. */
+export function pickSection(sections: readonly FeedSection[], id: string | null): FeedSection | undefined {
+  return sections.find((section) => section.id === id) ?? sections[0];
 }

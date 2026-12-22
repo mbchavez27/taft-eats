@@ -5,6 +5,7 @@ import {
   hasActiveFilters,
   listCuisines,
   parseFilters,
+  withoutFilters,
 } from "~/features/restaurants/domain/restaurant-filters.domain";
 
 function restaurant(id: string, cuisine: string, minPrice: number, walkMinutes: number): Restaurant {
@@ -82,4 +83,11 @@ describe("hasActiveFilters", () => {
   it("is false when nothing is set", () => expect(hasActiveFilters({ search: "" })).toBe(false));
   it("is true when one filter is set", () =>
     expect(hasActiveFilters({ search: "", maxPrice: 100 })).toBe(true));
+});
+
+describe("withoutFilters", () => {
+  it("removes search and filters but keeps the view, sort and chosen row", () => {
+    const params = new URLSearchParams("search=a&budget=100&walk=5&cuisine=Thai&view=map&sort=price&pick=walk");
+    expect(withoutFilters(params).toString()).toBe("view=map&sort=price&pick=walk");
+  });
 });

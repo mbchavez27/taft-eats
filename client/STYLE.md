@@ -32,6 +32,7 @@ Defined in `app/app.css`. Use these names, not raw values or Tailwind's own grey
 | Element | Classes |
 |---|---|
 | Page title | `text-[1.75rem] md:text-[2rem] font-bold leading-tight tracking-tight` |
+| Home title, "Where to eat" | `text-4xl md:text-5xl font-bold leading-[1.1] tracking-tighter` |
 | Restaurant name | `text-[0.9375rem] font-semibold leading-snug` |
 | Details | `text-[0.8125rem] text-ink-soft` |
 | Status, such as "Closed" | `text-[0.8125rem] font-medium text-ink-soft` |
@@ -45,8 +46,8 @@ Numbers use `tabular-nums`. Titles have no full stop; only the wordmark does.
 - On laptops (`lg`), a photo of Taft Avenue under a 60% black layer fills the space at the sides (`PageBackdrop`). A `page` sheet with square corners covers the middle, 4% from each edge, so all text stays on cream. The photo stays still while the page scrolls. Phones and tablets have no room for it and never download it.
 - The photo is `public/taft-avenue-*.webp`, by Judgefloro on Wikimedia Commons, public domain: https://commons.wikimedia.org/wiki/File:09702jfTaft_Avenue_United_Nations_Avenue_Ermita_City_Manilafvf_08.jpg
 - Page padding is `pt-8 pb-12`.
-- Space in steps of 4 and 8px: 4px from title to summary, 24px to the filters, 8px between filters, 16px to the list.
-- Anything tappable is at least 44px tall (`h-11`) on phones. From `md`, filters are 40px (`md:h-10`) and search is 36px (`md:h-9`).
+- Space in steps of 4 and 8px: 16px from the home title to the filters, 20px from `md`, 4px between filters, 8 to 12px to the cards.
+- Anything tappable is at least 44px tall (`h-11`) on phones. From `md`, filters and search are 36px.
 
 ## Navbar
 
@@ -61,9 +62,13 @@ Numbers use `tabular-nums`. Titles have no full stop; only the wordmark does.
 
 ## Home page sections
 
-- With no filters on, the list shows short themed rows (₱100 and under, Quick walk, Top rated), then All places in a grid. The rows show only open places, 8 at most. An empty row does not show.
-- With a search or filter on, the rows go away and the matches show in one grid.
-- Rows scroll sideways. On phones and tablets the next card peeks in; laptops get arrow buttons when there is more. "See all" turns on the matching filter.
+- One line holds the filters, a thin divider, then the quick picks. Screens under 800px have no room for all six, so the picks go on a second line and the divider is hidden.
+- The home title stands alone, with no summary under it. The count is only read out to screen readers when it changes.
+- With no filters on, a row of quick picks sits above All places. Tabs choose what it shows: ₱100 and under, Quick walk or Top rated. It has only open places, 8 at most. A tab with no places does not show.
+- The row scrolls sideways. On phones and tablets the next card peeks in; laptops get arrow buttons when there is more. "See all" turns on the matching filter, from `lg` up.
+- All places is a grid with a small sort at the right of its title: "Sort by", then Cheapest, Nearest or Top rated. Open places always come first.
+- With a search or filter on, the quick picks go away, Clear filters takes their place, and the title says "Matching places". The sort stays.
+- The tab and sort live in the web address (`pick`, `sort`). Clearing filters keeps them.
 - Section titles are 18px bold. Cards have 12px between them.
 
 ## Restaurant card
@@ -88,9 +93,10 @@ A photo that fills a small card (square on phones, 4:3 from `sm`), with only the
 
 ## Form controls
 
-- `h-11 rounded-md bg-line/60` with no outline, and `text-base` so iPhones don't zoom in when tapped. From `md`: `h-10 text-[0.9375rem]`.
-- A filter in use turns green: `bg-primary-soft text-primary font-medium`. Its text also changes to the choice, so color is never the only sign.
-- Use the browser's own dropdowns, and give every control a label.
+- Filters, quick picks and the sort share one look (`control-style.ts`): a 16px icon and 14px `ink-soft` text, `rounded-md`, with no outline and no pill. They get a sand fill on hover (`bg-line/60`) and a green one when in use (`bg-primary-soft text-primary font-medium`), in 200ms.
+- They are 44px tall on phones, with the fill painted 4px inside, and 36px from `md`.
+- A filter in use also changes its text to the choice, so color is never the only sign.
+- Use the browser's own dropdowns, and give every control a label. The real dropdown is invisible on top of the small text and stays at 16px, so iPhones don't zoom in when tapped (`SelectMenu`).
 - Buttons, filters and navbar links dim while pressed (`active:opacity-70`).
 
 ## Motion

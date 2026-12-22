@@ -14,7 +14,7 @@ export function meta({}: Route.MetaArgs) {
 export default function Home() {
   return (
     <main className="page-container pt-8 pb-12">
-      <h1 className="text-[1.75rem] leading-tight font-bold tracking-tight text-ink md:text-[2rem]">
+      <h1 className="text-4xl leading-[1.1] font-bold tracking-tighter text-ink md:text-5xl md:leading-[1.1]">
         Where to eat
       </h1>
       <RestaurantFeed restaurants={sampleRestaurants} />

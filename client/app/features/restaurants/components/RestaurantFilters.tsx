@@ -1,4 +1,5 @@
 import type { RefObject } from "react";
+import { LuFootprints, LuUtensils, LuWallet } from "react-icons/lu";
 import {
   budgetOptions,
   walkMinuteOptions,
@@ -6,7 +7,7 @@ import {
   type RestaurantFilters as Filters,
 } from "../domain/restaurant-filters.domain";
 import { formatPeso } from "../domain/restaurant.domain";
-import FilterSelect from "./FilterSelect";
+import SelectMenu from "./SelectMenu";
 
 type Props = {
   filters: Filters;
@@ -22,11 +23,12 @@ export default function RestaurantFilters({ filters, cuisines, groupRef, onChang
       role="group"
       aria-label="Filters"
       tabIndex={-1}
-      className="grid grid-cols-[repeat(auto-fit,minmax(6.9rem,1fr))] gap-2 rounded-md md:max-w-md"
+      className="flex flex-wrap rounded-md md:gap-x-1"
     >
-      <FilterSelect
+      <SelectMenu
         label="Budget"
         name="budget"
+        Icon={LuWallet}
         value={filters.maxPrice?.toString()}
         options={budgetOptions.map((price) => ({
           value: String(price),
@@ -34,9 +36,10 @@ export default function RestaurantFilters({ filters, cuisines, groupRef, onChang
         }))}
         onChange={(value) => onChange("budget", value)}
       />
-      <FilterSelect
+      <SelectMenu
         label="Distance"
         name="walk"
+        Icon={LuFootprints}
         value={filters.maxWalkMinutes?.toString()}
         options={walkMinuteOptions.map((minutes) => ({
           value: String(minutes),
@@ -44,9 +47,10 @@ export default function RestaurantFilters({ filters, cuisines, groupRef, onChang
         }))}
         onChange={(value) => onChange("walk", value)}
       />
-      <FilterSelect
+      <SelectMenu
         label="Cuisine"
         name="cuisine"
+        Icon={LuUtensils}
         value={filters.cuisine}
         options={cuisines.map((cuisine) => ({ value: cuisine, label: cuisine }))}
         onChange={(value) => onChange("cuisine", value)}

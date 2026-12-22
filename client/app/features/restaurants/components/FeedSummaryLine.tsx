@@ -2,12 +2,11 @@ import { formatPeso, type FeedSummary } from "../domain/restaurant.domain";
 
 type Props = { summary: FeedSummary };
 
+/** Only for screen readers, which cannot see the cards change when a filter is picked. */
 export default function FeedSummaryLine({ summary: { count, lowestPrice } }: Props) {
   return (
-    <p className="text-[0.8125rem] text-ink-soft tabular-nums">
-      <strong className="font-semibold text-primary">{count}</strong>{" "}
-      {count === 1 ? "place" : "places"} near Taft, from{" "}
-      <strong className="font-semibold text-primary">{formatPeso(lowestPrice)}</strong>
+    <p className="sr-only">
+      {count} {count === 1 ? "place" : "places"} near Taft, from {formatPeso(lowestPrice)}
     </p>
   );
 }

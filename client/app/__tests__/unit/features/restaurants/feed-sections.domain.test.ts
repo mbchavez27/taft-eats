@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildFeedSections, openFirst } from "~/features/restaurants/domain/feed-sections.domain";
+import { buildFeedSections, pickSection } from "~/features/restaurants/domain/feed-sections.domain";
 import type { Restaurant } from "~/features/restaurants/domain/restaurant.domain";
 
 function place(id: string, changes: Partial<Restaurant> = {}): Restaurant {
@@ -75,9 +75,20 @@ describe("buildFeedSections", () => {
   });
 });
 
-describe("openFirst", () => {
-  it("moves closed places to the end and keeps the rest in order", () => {
-    const places = [place("closed", { isOpen: false }), place("a"), place("b")];
-    expect(openFirst(places).map(({ id }) => id)).toEqual(["a", "b", "closed"]);
+describe("pickSection", () => {
+  const sections = buildFeedSections([place("near-and-cheap", { walkMinutes: 1, price: { min: 50, max: 90 } })]);
+
+  it("finds the chosen section", () => {
+    expect(pickSection(sections, "walk")?.title).toBe("Quick walk");
+  });
+
+  it("falls back to the first section when the choice is missing, unknown or empty", () => {
+    expect(pickSection(sections, null)?.id).toBe("budget");
+    expect(pickSection(sections, "magic")?.id).toBe("budget");
+    expect(pickSection(sections, "rating")?.id).toBe("budget");
+  });
+
+  it("finds nothing when there are no sections", () => {
+    expect(pickSection([], "walk")).toBeUndefined();
   });
 });
