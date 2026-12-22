@@ -1,0 +1,82 @@
+import { describe, expect, it } from "vitest";
+import type { Restaurant } from "~/features/restaurants/domain/restaurant.domain";
+import {
+  filterRestaurants,
+  hasActiveFilters,
+  listCuisines,
+  parseFilters,
+} from "~/features/restaurants/domain/restaurant-filters.domain";
+
+function restaurant(id: string, cuisine: string, minPrice: number, walkMinutes: number): Restaurant {
+  return {
+    id,
+    name: `${id} House`,
+    cuisine,
+    price: { min: minPrice, max: minPrice + 100 },
+    walkMinutes,
+    isOpen: true,
+  };
+}
+
+const silog = restaurant("Silog", "Filipino", 60, 7);
+const pares = restaurant("Pares", "Filipino", 100, 3);
+const ramen = restaurant("Ramen", "Japanese", 180, 5);
+const places = [silog, pares, ramen];
+
+describe("filterRestaurants", () => {
+  it("returns every place when nothing is set", () =>
+    expect(filterRestaurants(places, { search: "" })).toEqual(places));
+
+  it("searches names, ignoring capitals and extra spaces", () =>
+    expect(filterRestaurants(places, { search: "  rAMEN   house " })).toEqual([ramen]));
+
+  it("searches cuisines", () =>
+    expect(filterRestaurants(places, { search: "filip" })).toEqual([silog, pares]));
+
+  it("keeps places whose lowest price is exactly the budget", () =>
+    expect(filterRestaurants(places, { search: "", maxPrice: 100 })).toEqual([silog, pares]));
+
+  it("keeps places exactly at the walking limit", () =>
+    expect(filterRestaurants(places, { search: "", maxWalkMinutes: 5 })).toEqual([pares, ramen]));
+
+  it("filters by cuisine", () =>
+    expect(filterRestaurants(places, { search: "", cuisine: "Japanese" })).toEqual([ramen]));
+
+  it("combines filters", () =>
+    expect(
+      filterRestaurants(places, {
+        search: "house",
+        maxPrice: 100,
+        maxWalkMinutes: 3,
+        cuisine: "Filipino",
+      }),
+    ).toEqual([pares]));
+
+  it("returns nothing when no place matches", () =>
+    expect(filterRestaurants(places, { search: "pizza" })).toEqual([]));
+});
+
+describe("listCuisines", () => {
+  it("lists each cuisine once, in alphabetical order", () =>
+    expect(listCuisines([ramen, silog, pares])).toEqual(["Filipino", "Japanese"]));
+});
+
+describe("parseFilters", () => {
+  const cuisines = ["Filipino", "Japanese"];
+
+  it("reads every filter from the address", () =>
+    expect(
+      parseFilters(new URLSearchParams("search=ramen&budget=200&walk=5&cuisine=Japanese"), cuisines),
+    ).toEqual({ search: "ramen", maxPrice: 200, maxWalkMinutes: 5, cuisine: "Japanese" }));
+
+  it("ignores values that are not offered", () =>
+    expect(
+      parseFilters(new URLSearchParams("budget=7&walk=abc&cuisine=Martian"), cuisines),
+    ).toEqual({ search: "" }));
+});
+
+describe("hasActiveFilters", () => {
+  it("is false when nothing is set", () => expect(hasActiveFilters({ search: "" })).toBe(false));
+  it("is true when one filter is set", () =>
+    expect(hasActiveFilters({ search: "", maxPrice: 100 })).toBe(true));
+});

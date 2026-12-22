@@ -50,6 +50,12 @@ An 80px square photo on the left. On the right: name, then cuisine and price, th
 - A place with no photo shows the first letter of its name.
 - One column on phones, two from `md`.
 
+## Form controls
+
+- `h-11 rounded-md border border-zinc-500`, with `text-base` so iPhones don't zoom in when tapped.
+- A filter in use turns green: `border-primary bg-primary/8 text-primary font-medium`. Its text also changes to the choice, so color is never the only sign.
+- Use the browser's own dropdowns, and give every control a label.
+
 ## Motion
 
 Color transitions of 200ms at most, and none when the visitor prefers reduced motion.
