@@ -8,6 +8,7 @@ import {
 } from "react-router";
 
 import Navbar from "~/components/shared/Navbar";
+import PageBackdrop from "~/components/shared/PageBackdrop";
 import { RestaurantSearch, ViewMenu, ViewSwitch } from "~/features/restaurants";
 import type { Route } from "./+types/root";
 import "./app.css";
@@ -25,7 +26,12 @@ export function Layout({ children }: { children: React.ReactNode }) {
       </head>
       <body>
         <Navbar search={<RestaurantSearch />} viewSwitch={<ViewSwitch />} viewMenu={<ViewMenu />} />
-        {children}
+        <PageBackdrop />
+        {/* On laptops, a cream sheet a bit wider than the content covers the middle of the photo.
+            It is only painted behind, so the content keeps its own width. */}
+        <div className="relative isolate min-h-[calc(100svh-3.5rem)] before:absolute before:inset-x-[4%] before:inset-y-0 before:-z-10 before:bg-page lg:before:content-['']">
+          {children}
+        </div>
         <ScrollRestoration />
         <Scripts />
       </body>

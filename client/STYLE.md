@@ -42,6 +42,8 @@ Numbers use `tabular-nums`. Titles have no full stop; only the wordmark does.
 
 - Wrap every section in `page-container` so it lines up with the navbar.
 - The navbar and content stretch with the screen and fill about 87% of it: 6.25% of space on each side from `md`, 40px from `sm`, and 20px on phones. Wider screens get more columns, not longer rows.
+- On laptops (`lg`), a photo of Taft Avenue under a 60% black layer fills the space at the sides (`PageBackdrop`). A `page` sheet with square corners covers the middle, 4% from each edge, so all text stays on cream. The photo stays still while the page scrolls. Phones and tablets have no room for it and never download it.
+- The photo is `public/taft-avenue-*.webp`, by Judgefloro on Wikimedia Commons, public domain: https://commons.wikimedia.org/wiki/File:09702jfTaft_Avenue_United_Nations_Avenue_Ermita_City_Manilafvf_08.jpg
 - Page padding is `pt-8 pb-12`.
 - Space in steps of 4 and 8px: 4px from title to summary, 24px to the filters, 8px between filters, 16px to the list.
 - Anything tappable is at least 44px tall (`h-11`) on phones. From `md`, filters are 40px (`md:h-10`) and search is 36px (`md:h-9`).
