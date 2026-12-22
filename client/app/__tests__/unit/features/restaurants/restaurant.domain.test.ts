@@ -1,0 +1,38 @@
+import { describe, expect, it } from "vitest";
+import {
+  formatPriceRange,
+  summarizeFeed,
+  type Restaurant,
+} from "~/features/restaurants/domain/restaurant.domain";
+
+function restaurantWithPrice(min: number, max: number): Restaurant {
+  return {
+    id: `${min}-${max}`,
+    name: "Test Kitchen",
+    cuisine: "Filipino",
+    price: { min, max },
+    walkMinutes: 3,
+    isOpen: true,
+  };
+}
+
+describe("formatPriceRange", () => {
+  it("shows the lowest and highest price in pesos", () =>
+    expect(formatPriceRange({ min: 60, max: 120 })).toBe("₱60–120"));
+
+  it("shows one price when both ends are the same", () =>
+    expect(formatPriceRange({ min: 99, max: 99 })).toBe("₱99"));
+
+  it("groups thousands", () =>
+    expect(formatPriceRange({ min: 500, max: 1200 })).toBe("₱500–1,200"));
+});
+
+describe("summarizeFeed", () => {
+  it("counts places and finds the lowest price", () =>
+    expect(
+      summarizeFeed([restaurantWithPrice(150, 300), restaurantWithPrice(60, 120)]),
+    ).toEqual({ count: 2, lowestPrice: 60 }));
+
+  it("has no summary when there are no places", () =>
+    expect(summarizeFeed([])).toBeUndefined());
+});

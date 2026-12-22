@@ -1,3 +1,9 @@
+import {
+  FeedSummaryLine,
+  RestaurantList,
+  sampleRestaurants,
+  summarizeFeed,
+} from "~/features/restaurants";
 import type { Route } from "./+types/home";
 
 export function meta({}: Route.MetaArgs) {
@@ -11,9 +17,17 @@ export function meta({}: Route.MetaArgs) {
 }
 
 export default function Home() {
+  const summary = summarizeFeed(sampleRestaurants);
+
   return (
-    <main className="p-6">
-      <h1>Taft Eats</h1>
+    <main className="page-container pt-8 pb-16">
+      <h1 className="font-display text-2xl leading-snug font-semibold text-zinc-900 md:text-3xl">
+        Where to eat
+      </h1>
+      {summary && <FeedSummaryLine summary={summary} />}
+      <div className="mt-6">
+        <RestaurantList restaurants={sampleRestaurants} />
+      </div>
     </main>
   );
 }

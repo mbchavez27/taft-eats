@@ -1,1 +1,50 @@
+@import "@fontsource-variable/bricolage-grotesque/wght.css";
+@import "@fontsource-variable/geist/wght.css";
 @import "tailwindcss";
+
+/* Design tokens. See STYLE.md for how to use them. */
+@theme {
+  --color-primary: #326f33;
+  /* The same green, light enough to read on the black navbar. */
+  --color-primary-on-dark: #7cc47d;
+
+  --font-display: "Bricolage Grotesque Variable", sans-serif;
+  --font-sans: "Geist Variable", sans-serif;
+}
+
+/* Centered column with a responsive gutter, so every section lines up with the navbar. */
+@utility page-container {
+  width: 100%;
+  max-width: var(--container-6xl);
+  margin-inline: auto;
+  padding-inline: --spacing(5);
+  @variant sm {
+    padding-inline: --spacing(10);
+  }
+  @variant md {
+    padding-inline: --spacing(16);
+  }
+}
+
+@layer base {
+  body {
+    @apply bg-white text-zinc-900 antialiased;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-primary;
+  }
+
+  header :focus-visible {
+    @apply outline-primary-on-dark;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
