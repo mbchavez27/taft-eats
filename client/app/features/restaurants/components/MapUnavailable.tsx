@@ -10,7 +10,7 @@ export default function MapUnavailable({ listAddress }: Props) {
         to={listAddress}
         className="inline-flex h-11 items-center font-medium text-primary underline underline-offset-4 active:opacity-70"
       >
-        Back to the list
+        Back to restaurants
       </Link>
     </div>
   );

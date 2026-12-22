@@ -1,5 +1,5 @@
 import type { IconType } from "react-icons";
-import { LuList, LuMap } from "react-icons/lu";
+import { LuMap, LuUtensils } from "react-icons/lu";
 import { useLocation } from "react-router";
 import { addressForView, parseFeedView, type FeedView } from "../domain/feed-view.domain";
 import { useFilterParams } from "./use-filter-params";
@@ -7,7 +7,7 @@ import { useFilterParams } from "./use-filter-params";
 type ViewLink = Readonly<{ view: FeedView; label: string; Icon: IconType; to: string; isCurrent: boolean }>;
 
 const views = [
-  { view: "list", label: "List", Icon: LuList },
+  { view: "list", label: "Restaurants", Icon: LuUtensils },
   { view: "map", label: "Map", Icon: LuMap },
 ] as const;
 
