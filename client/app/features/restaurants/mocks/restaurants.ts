@@ -1,7 +1,7 @@
 import type { Restaurant } from "../domain/restaurant.domain";
+import { sampleMenus } from "./menus";
 
-/** Made-up places, at made-up spots around DLSU, for designing the feed. Replace with API data once the backend exists. */
-export const sampleRestaurants: readonly Restaurant[] = [
+const places: readonly Restaurant[] = [
   {
     id: "kanto-kusina",
     name: "Kanto Kusina",
@@ -13,7 +13,7 @@ export const sampleRestaurants: readonly Restaurant[] = [
     isOpen: true,
     closesAt: "21:00",
     tags: ["Student meals", "Quick service"],
-    rating: { average: 4.6, reviewCount: 128 },
+    rating: { average: 4.6, reviewCount: 128, starCounts: [100, 14, 8, 3, 3] },
   },
   {
     id: "seoul-bowl",
@@ -26,7 +26,7 @@ export const sampleRestaurants: readonly Restaurant[] = [
     isOpen: true,
     closesAt: "22:00",
     tags: ["Aircon", "Good for groups"],
-    rating: { average: 4.3, reviewCount: 86 },
+    rating: { average: 4.3, reviewCount: 86, starCounts: [50, 21, 8, 5, 2] },
   },
   {
     id: "aling-berta",
@@ -39,7 +39,7 @@ export const sampleRestaurants: readonly Restaurant[] = [
     isOpen: true,
     closesAt: "20:30",
     tags: ["Big servings", "Student meals"],
-    rating: { average: 4.8, reviewCount: 214 },
+    rating: { average: 4.8, reviewCount: 214, starCounts: [180, 28, 4, 1, 1] },
   },
   {
     id: "umi-corner",
@@ -52,7 +52,7 @@ export const sampleRestaurants: readonly Restaurant[] = [
     isOpen: false,
     closesAt: "21:00",
     tags: ["Aircon", "Quiet"],
-    rating: { average: 4.1, reviewCount: 52 },
+    rating: { average: 4.1, reviewCount: 52, starCounts: [25, 14, 7, 5, 1] },
   },
   {
     id: "dimsum-dash",
@@ -77,7 +77,7 @@ export const sampleRestaurants: readonly Restaurant[] = [
     isOpen: true,
     closesAt: "23:00",
     tags: ["Good for groups", "Has Wi-Fi"],
-    rating: { average: 3.9, reviewCount: 41 },
+    rating: { average: 3.9, reviewCount: 41, starCounts: [15, 14, 6, 5, 1] },
   },
   {
     id: "siopao-stop",
@@ -90,7 +90,7 @@ export const sampleRestaurants: readonly Restaurant[] = [
     isOpen: true,
     closesAt: "20:00",
     tags: ["Quick service", "Takeout"],
-    rating: { average: 4.2, reviewCount: 63 },
+    rating: { average: 4.2, reviewCount: 63, starCounts: [32, 18, 8, 4, 1] },
   },
   {
     id: "tita-nena",
@@ -103,7 +103,7 @@ export const sampleRestaurants: readonly Restaurant[] = [
     isOpen: true,
     closesAt: "21:30",
     tags: ["Big servings", "Aircon"],
-    rating: { average: 4.5, reviewCount: 97 },
+    rating: { average: 4.5, reviewCount: 97, starCounts: [65, 21, 7, 2, 2] },
   },
   {
     id: "slurp-society",
@@ -115,7 +115,7 @@ export const sampleRestaurants: readonly Restaurant[] = [
     isOpen: true,
     closesAt: "22:00",
     tags: ["Aircon", "Good for groups"],
-    rating: { average: 4.7, reviewCount: 151 },
+    rating: { average: 4.7, reviewCount: 151, starCounts: [120, 22, 6, 2, 1] },
   },
   {
     id: "wing-theory",
@@ -128,7 +128,7 @@ export const sampleRestaurants: readonly Restaurant[] = [
     isOpen: true,
     closesAt: "00:00",
     tags: ["Open late", "Good for groups"],
-    rating: { average: 4.4, reviewCount: 118 },
+    rating: { average: 4.4, reviewCount: 118, starCounts: [73, 28, 10, 5, 2] },
   },
   {
     id: "study-cup",
@@ -141,7 +141,7 @@ export const sampleRestaurants: readonly Restaurant[] = [
     isOpen: true,
     closesAt: "23:00",
     tags: ["Has Wi-Fi", "Quiet"],
-    rating: { average: 4, reviewCount: 72 },
+    rating: { average: 4, reviewCount: 72, starCounts: [30, 22, 11, 8, 1] },
   },
   {
     id: "noodle-nook",
@@ -154,7 +154,7 @@ export const sampleRestaurants: readonly Restaurant[] = [
     isOpen: false,
     closesAt: "20:00",
     tags: ["Student meals"],
-    rating: { average: 5, reviewCount: 3 },
+    rating: { average: 5, reviewCount: 3, starCounts: [3, 0, 0, 0, 0] },
   },
   {
     id: "basil-republic",
@@ -167,7 +167,7 @@ export const sampleRestaurants: readonly Restaurant[] = [
     isOpen: true,
     closesAt: "21:00",
     tags: ["Aircon", "Takeout"],
-    rating: { average: 4.4, reviewCount: 58 },
+    rating: { average: 4.4, reviewCount: 58, starCounts: [35, 15, 5, 2, 1] },
   },
   {
     id: "crust-theory",
@@ -180,7 +180,7 @@ export const sampleRestaurants: readonly Restaurant[] = [
     isOpen: true,
     closesAt: "22:00",
     tags: ["Good for groups", "Aircon"],
-    rating: { average: 4.2, reviewCount: 77 },
+    rating: { average: 4.2, reviewCount: 77, starCounts: [41, 19, 10, 5, 2] },
   },
   {
     id: "boba-bureau",
@@ -193,7 +193,7 @@ export const sampleRestaurants: readonly Restaurant[] = [
     isOpen: true,
     closesAt: "22:30",
     tags: ["Quick service", "Takeout"],
-    rating: { average: 4.5, reviewCount: 132 },
+    rating: { average: 4.5, reviewCount: 132, starCounts: [90, 27, 9, 3, 3] },
   },
   {
     id: "wrap-star",
@@ -206,7 +206,7 @@ export const sampleRestaurants: readonly Restaurant[] = [
     isOpen: true,
     closesAt: "00:00",
     tags: ["Open late", "Takeout"],
-    rating: { average: 4.3, reviewCount: 109 },
+    rating: { average: 4.3, reviewCount: 109, starCounts: [62, 28, 11, 6, 2] },
   },
   {
     id: "casa-burrito",
@@ -219,7 +219,7 @@ export const sampleRestaurants: readonly Restaurant[] = [
     isOpen: true,
     closesAt: "21:30",
     tags: ["Big servings", "Aircon"],
-    rating: { average: 4.1, reviewCount: 36 },
+    rating: { average: 4.1, reviewCount: 36, starCounts: [17, 11, 4, 3, 1] },
   },
   {
     id: "waffle-ward",
@@ -232,7 +232,7 @@ export const sampleRestaurants: readonly Restaurant[] = [
     isOpen: true,
     closesAt: "22:00",
     tags: ["Has Wi-Fi", "Aircon"],
-    rating: { average: 4.6, reviewCount: 84 },
+    rating: { average: 4.6, reviewCount: 84, starCounts: [65, 10, 5, 2, 2] },
   },
   {
     id: "curry-club",
@@ -245,7 +245,7 @@ export const sampleRestaurants: readonly Restaurant[] = [
     isOpen: true,
     closesAt: "21:00",
     tags: ["Big servings", "Quiet"],
-    rating: { average: 4.4, reviewCount: 45 },
+    rating: { average: 4.4, reviewCount: 45, starCounts: [28, 10, 5, 1, 1] },
   },
   {
     id: "leaf-logic",
@@ -257,6 +257,12 @@ export const sampleRestaurants: readonly Restaurant[] = [
     isOpen: true,
     closesAt: "20:00",
     tags: ["Takeout", "Quiet"],
-    rating: { average: 4.0, reviewCount: 22 },
+    rating: { average: 4.0, reviewCount: 22, starCounts: [8, 8, 4, 2, 0] },
   },
 ];
+
+/** Made-up places, at made-up spots around DLSU, for designing the feed. Replace with API data once the backend exists. */
+export const sampleRestaurants: readonly Restaurant[] = places.map((place) => ({
+  ...place,
+  menu: sampleMenus[place.id],
+}));

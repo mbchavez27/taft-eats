@@ -106,6 +106,17 @@ A photo that fills a small card (square on phones, 4:3 from `sm`), with only the
 
 Color transitions of 200ms at most, and none when the visitor prefers reduced motion.
 
+## Restaurant page
+
+- A click or tap anywhere on a card opens `/restaurants/<id>`. The page uses the full width: the photo touches both edges and cream covers the Taft photo at the sides (`handle.isFullWidth` on the route). Text keeps the `page-container` spacing.
+- The card's photo grows to the full width in 450ms, and shrinks back into the same card on the way back. Only the photo moves. Words fade. Nothing moves with reduced motion. The names that connect the two are in `app.css`.
+- The photo is at least half the screen tall (56% from `lg`), with the name (30px on phones to 60px on laptops) and quick facts on it.
+- Give everything room: 56px between sections on phones, 80px from `md`, 96px from `lg`. 40 to 48px between menu groups, 16px above and below each dish, 64 to 80px between columns.
+- Section titles are 24px bold, 28px from `md`. Group titles are 18px semibold `primary`, 20px from `md`. Dishes are 16px, 18px from `md`.
+- The menu shows everything, grouped by kind. Names on the left, bold prices lined up on the right, a hairline between dishes. Two columns from `md` and never more, so prices stay close. Add a description only when the name doesn't explain the food.
+- Links to Menu, Reviews and Location stay under the navbar while scrolling.
+- Directions open OpenStreetMap in a new tab with only the destination filled in. Never ask for the visitor's location.
+
 ## App icon
 
 - The browser tab (`favicon.ico`) and phone home screen (`apple-touch-icon.png`) use the cream logo on `primary` green, so it shows on light and dark tabs.

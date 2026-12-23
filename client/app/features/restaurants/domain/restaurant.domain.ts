@@ -2,6 +2,19 @@ export type PriceRange = Readonly<{ min: number; max: number }>;
 
 export type Location = Readonly<{ latitude: number; longitude: number }>;
 
+export type MenuItem = Readonly<{
+  name: string;
+  price: number;
+  /** Only when the name doesn't explain the food. */
+  description?: string;
+}>;
+
+/** Food of one kind, such as "Rice meals". */
+export type MenuGroup = Readonly<{ name: string; items: readonly MenuItem[] }>;
+
+/** How many reviews gave 5, 4, 3, 2 and 1 stars, in that order. */
+export type StarCounts = readonly [number, number, number, number, number];
+
 export type Restaurant = Readonly<{
   id: string;
   name: string;
@@ -18,7 +31,9 @@ export type Restaurant = Readonly<{
   /** Short facts such as "Aircon", most useful first. */
   tags: readonly string[];
   /** Absent until the first review. */
-  rating?: Readonly<{ average: number; reviewCount: number }>;
+  rating?: Readonly<{ average: number; reviewCount: number; starCounts: StarCounts }>;
+  /** Absent until someone adds it. */
+  menu?: readonly MenuGroup[];
 }>;
 
 export type FeedSummary = Readonly<{ count: number; lowestPrice: number }>;

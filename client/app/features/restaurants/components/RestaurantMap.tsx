@@ -6,10 +6,9 @@ import { LuX } from "react-icons/lu";
 import { areaCovering } from "../domain/map-area.domain";
 import { formatPeso, type Restaurant } from "../domain/restaurant.domain";
 import MapUnavailable from "./MapUnavailable";
+import { mapStyle, warmMapStyle } from "./map-style";
 import RestaurantDetails from "./RestaurantDetails";
 
-/** Free, with no account or key. Any other MapLibre style address works here too. */
-const mapStyle = "https://tiles.openfreemap.org/styles/positron";
 /** De La Salle University, for when there is no place to show. */
 const defaultView = { latitude: 14.5648, longitude: 120.9932, zoom: 15 };
 
@@ -48,8 +47,7 @@ export default function RestaurantMap({ restaurants, listAddress }: Props) {
       onKeyDown={(event) => {
         if (event.key === "Escape" && selected) closeCard();
       }}
-      // The slight sepia turns the map's cold grey into something closer to the cream page.
-      className="relative isolate h-full overflow-hidden rounded-md [&_.maplibregl-canvas]:sepia-[0.35]"
+      className={`relative isolate h-full overflow-hidden rounded-md ${warmMapStyle}`}
     >
       <Map
         ref={map}

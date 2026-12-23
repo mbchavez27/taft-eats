@@ -45,7 +45,54 @@
   }
 }
 
+/* Opening a restaurant: the card's photo grows to the full width, and shrinks back on the way out.
+   The words on it fade, because stretching them would look wrong. */
+::view-transition {
+  background: var(--color-page);
+}
+
+/* The old page leaves before the new one arrives, so their words never mix. */
+::view-transition-old(root) {
+  animation-duration: 120ms;
+}
+
+::view-transition-new(root) {
+  animation-duration: 300ms;
+  animation-delay: 120ms;
+}
+
+::view-transition-group(restaurant-photo) {
+  animation-duration: 450ms;
+  animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+::view-transition-old(restaurant-photo),
+::view-transition-new(restaurant-photo) {
+  height: 100%;
+  object-fit: cover;
+  /* Crops both copies of the photo to the growing box, or they stick out of each other. */
+  overflow: clip;
+  animation-duration: 450ms;
+}
+
+::view-transition-old(card-words),
+::view-transition-old(restaurant-words) {
+  animation-duration: 120ms;
+}
+
+::view-transition-new(card-words),
+::view-transition-new(restaurant-words) {
+  animation-duration: 250ms;
+  animation-delay: 250ms;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+
   *,
   *::before,
   *::after {

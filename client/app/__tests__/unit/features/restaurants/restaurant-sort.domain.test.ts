@@ -49,9 +49,9 @@ describe("sortRestaurants", () => {
   it("puts the best rated first, then places with too few reviews", () => {
     const places = [
       place("unrated"),
-      place("one-lucky-review", { rating: { average: 5, reviewCount: 1 } }),
-      place("good", { rating: { average: 4.2, reviewCount: 10 } }),
-      place("best", { rating: { average: 4.8, reviewCount: 50 } }),
+      place("one-lucky-review", { rating: { average: 5, reviewCount: 1, starCounts: [1, 0, 0, 0, 0] } }),
+      place("good", { rating: { average: 4.2, reviewCount: 10, starCounts: [4, 4, 2, 0, 0] } }),
+      place("best", { rating: { average: 4.8, reviewCount: 50, starCounts: [40, 10, 0, 0, 0] } }),
     ];
     expect(ids(sortRestaurants(places, "rating"))).toEqual(["best", "good", "unrated", "one-lucky-review"]);
   });

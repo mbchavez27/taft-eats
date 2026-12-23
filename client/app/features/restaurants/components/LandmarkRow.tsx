@@ -48,7 +48,7 @@ export default function LandmarkRow({ landmark, restaurants, panelId, scroll }: 
               key={restaurant.id}
               className="w-[75%] shrink-0 snap-start min-[22.5rem]:w-[45%] md:w-[31%] lg:w-[calc((100%-1.5rem)/3)] xl:w-[calc((100%-2.25rem)/4)] 2xl:w-[calc((100%-3rem)/5)]"
             >
-              <RestaurantCard restaurant={restaurant} />
+              <RestaurantCard restaurant={restaurant} list="landmark" />
             </li>
           ))}
         </ul>

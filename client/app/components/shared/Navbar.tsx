@@ -9,7 +9,8 @@ type Props = { search: ReactNode; viewSwitch: ReactNode; viewMenu: ReactNode };
 export default function Navbar({ search, viewSwitch, viewMenu }: Props) {
   return (
     // Stays put only where it is slim. With very large text it would cover too much of the screen.
-    <header className="@container relative top-0 z-50 bg-primary text-surface min-[20rem]:sticky">
+    // The name keeps it on top while a card's photo grows into a page.
+    <header className="[view-transition-name:navbar] @container relative top-0 z-50 bg-primary text-surface min-[20rem]:sticky">
       <div className="page-container flex flex-wrap items-center gap-x-1">
         <Link
           to="/"

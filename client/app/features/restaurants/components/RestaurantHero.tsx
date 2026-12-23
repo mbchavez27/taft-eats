@@ -1,0 +1,51 @@
+import type { ReactNode } from "react";
+import { describeHours, formatPriceRange, type Restaurant } from "../domain/restaurant.domain";
+
+type Props = { restaurant: Restaurant; backLink: ReactNode };
+
+/** The photo from edge to edge, with the name and quick facts on top. */
+export default function RestaurantHero({ restaurant, backLink }: Props) {
+  const { name, cuisine, price, rating, walkMinutes, tags, isOpen } = restaurant;
+
+  return (
+    <div className="relative isolate flex min-h-[50svh] flex-col text-surface lg:min-h-[56svh]">
+      {/* A plain box until places have real photos. It grows out of the card, so the two share a name. */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 -z-10 bg-line bg-[linear-gradient(rgb(0_0_0/0.4),rgb(0_0_0/0.4))] [view-transition-name:restaurant-photo]"
+      />
+      <div className="flex grow flex-col justify-between gap-y-16 bg-[linear-gradient(to_top,rgb(0_0_0/0.65),rgb(0_0_0/0.35)_60%,transparent)] pt-3 pb-8 [view-transition-name:restaurant-words] md:pt-5 md:pb-12">
+        <div className="page-container">{backLink}</div>
+        <div className="page-container tabular-nums">
+          <h1 className="max-w-5xl text-3xl leading-[1.1] font-bold tracking-tighter wrap-break-word sm:text-4xl sm:leading-[1.1] md:text-5xl md:leading-[1.1] lg:text-6xl lg:leading-[1.05]">
+            {name}
+          </h1>
+          <p className="mt-3 md:mt-5 md:text-lg">
+            {rating ? (
+              <span className="font-semibold">
+                <span aria-hidden="true">★ </span>
+                <span className="sr-only">Rated </span>
+                {rating.average.toFixed(1)}
+              </span>
+            ) : (
+              "No reviews yet"
+            )}{" "}
+            · {formatPriceRange(price)} · {cuisine}
+          </p>
+          <p className="mt-1 md:text-lg">
+            <span className={isOpen ? "" : "font-semibold"}>{describeHours(restaurant)}</span> · {walkMinutes} min walk
+          </p>
+          {tags.length > 0 && (
+            <ul className="mt-4 flex flex-wrap gap-2 text-sm font-medium">
+              {tags.map((tag) => (
+                <li key={tag} className="rounded-sm bg-black/50 px-2.5 py-1">
+                  {tag}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

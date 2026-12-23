@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  describePlace,
   landmarksWithFood,
   pageIndexOf,
   pagesOf,
@@ -86,5 +87,23 @@ describe("pages of landmarks", () => {
     expect(pageIndexOf(0)).toBe(0);
     expect(pageIndexOf(4)).toBe(0);
     expect(pageIndexOf(5)).toBe(1);
+  });
+});
+
+describe("describePlace", () => {
+  const building: Landmark = { id: "mall", name: "Mall", fullName: "Mall", kind: "building", location: { latitude: 14.57, longitude: 120.99 } };
+  const school: Landmark = { id: "school", name: "School", fullName: "School", kind: "school", location: { latitude: 14.56, longitude: 120.99 } };
+  const nearSchool = { latitude: 14.5601, longitude: 120.99 };
+
+  it("names the building a place is inside, even when something else is closer", () => {
+    expect(describePlace(place("a", { landmarkId: "mall", location: nearSchool }), [building, school])).toBe("Inside Mall");
+  });
+
+  it("names the closest landmark otherwise", () => {
+    expect(describePlace(place("a", { landmarkId: undefined, location: nearSchool }), [building, school])).toBe("Near School");
+  });
+
+  it("says nothing without landmarks", () => {
+    expect(describePlace(place("a"), [])).toBeUndefined();
   });
 });

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useId, useRef, useSyncExternalStore } from "react";
+import { lazy, Suspense, useId, useRef } from "react";
 import { LuArrowUpDown } from "react-icons/lu";
 import FeedSummaryLine from "../components/FeedSummaryLine";
 import LandmarkBar from "../components/LandmarkBar";
@@ -15,6 +15,7 @@ import { filterRestaurants, hasActiveFilters, listCuisines, parseFilters } from 
 import { parseSort, sortOptions, sortRestaurants } from "../domain/restaurant-sort.domain";
 import { summarizeFeed, type Restaurant } from "../domain/restaurant.domain";
 import { useFilterParams } from "../hooks/use-filter-params";
+import { useIsBrowser } from "../hooks/use-is-browser";
 import { useRowScroll } from "../hooks/use-row-scroll";
 
 // The map library is large, so it downloads only when someone opens the map.
@@ -162,16 +163,5 @@ function MapLoading() {
     <p className="flex h-full items-center justify-center rounded-md bg-line/60 text-[0.9375rem] text-ink-soft">
       Loading the map…
     </p>
-  );
-}
-
-const subscribeToNothing = () => () => {};
-
-/** False on the server and during the first render, because the map can only draw in a browser. */
-function useIsBrowser(): boolean {
-  return useSyncExternalStore(
-    subscribeToNothing,
-    () => true,
-    () => false,
   );
 }

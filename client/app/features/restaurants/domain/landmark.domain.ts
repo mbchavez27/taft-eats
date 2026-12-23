@@ -40,6 +40,19 @@ export function pickLandmark(landmarks: readonly Landmark[], id: string | null):
   return landmarks.find((landmark) => landmark.id === id) ?? landmarks[0];
 }
 
+/** Where a place is in words: "Inside SM Green" or "Near DLSU". */
+export function describePlace(
+  { landmarkId, location }: Restaurant,
+  landmarks: readonly Landmark[],
+): string | undefined {
+  const building = landmarks.find(({ id }) => id === landmarkId);
+  if (building) return `Inside ${building.name}`;
+  const [closest] = [...landmarks].sort(
+    (a, b) => metersBetween(location, a.location) - metersBetween(location, b.location),
+  );
+  return closest && `Near ${closest.name}`;
+}
+
 export function pagesOf(landmarkCount: number): number {
   return Math.ceil(landmarkCount / landmarksPerPage);
 }

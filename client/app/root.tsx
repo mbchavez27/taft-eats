@@ -5,6 +5,7 @@ import {
   Outlet,
   Scripts,
   ScrollRestoration,
+  useMatches,
 } from "react-router";
 
 import Navbar from "~/components/shared/Navbar";
@@ -14,6 +15,8 @@ import type { Route } from "./+types/root";
 import "./app.css";
 
 export function Layout({ children }: { children: React.ReactNode }) {
+  const isFullWidth = useMatches().some(({ handle }) => isFullWidthHandle(handle));
+
   return (
     <html lang="en">
       <head>
@@ -29,9 +32,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <body>
         <Navbar search={<RestaurantSearch />} viewSwitch={<ViewSwitch />} viewMenu={<ViewMenu />} />
         <PageBackdrop />
-        {/* On laptops, a cream sheet a bit wider than the content covers the middle of the photo.
-            It is only painted behind, so the content keeps its own width. */}
-        <div className="relative isolate min-h-[calc(100svh-3.5rem)] before:absolute before:inset-x-[4%] before:inset-y-0 before:-z-10 before:bg-page lg:before:content-['']">
+        {/* On laptops, a cream sheet a bit wider than the content covers the middle of the photo,
+            or all of it on full width pages. It is only painted behind, so the content keeps its own width. */}
+        <div
+          className={`relative isolate min-h-[calc(100svh-3.5rem)] before:absolute before:inset-y-0 before:-z-10 before:bg-page lg:before:content-[''] ${isFullWidth ? "before:inset-x-0" : "before:inset-x-[4%]"}`}
+        >
           {children}
         </div>
         <ScrollRestoration />
@@ -39,6 +44,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
       </body>
     </html>
   );
+}
+
+function isFullWidthHandle(handle: unknown): boolean {
+  return typeof handle === "object" && handle !== null && "isFullWidth" in handle;
 }
 
 export default function App() {

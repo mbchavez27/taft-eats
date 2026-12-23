@@ -1,33 +1,48 @@
 import { describeHours, formatPriceRange, type Restaurant } from "../domain/restaurant.domain";
+import { useOpenedCard, type CardList } from "../hooks/use-opened-card";
+import RestaurantLink from "./RestaurantLink";
 
-type Props = { restaurant: Restaurant };
+type Props = { restaurant: Restaurant; list: CardList };
 
 /** More would crowd the photo. */
 const maxTags = 2;
 
 /**
  * The photo fills the card, with only the name, price and rating on top. The rest slides up on
- * hover, on keyboard focus, or on a tap. Screen readers always get everything.
+ * hover or keyboard focus, and a click or tap opens the page, with the photo growing
+ * into it. Screen readers always get everything.
  */
-export default function RestaurantCard({ restaurant }: Props) {
-  const { name, cuisine, price, rating, walkMinutes, tags, isOpen } = restaurant;
+export default function RestaurantCard({ restaurant, list }: Props) {
+  const { id, name, cuisine, price, rating, walkMinutes, tags, isOpen } = restaurant;
+  const { cardRef, isMoving, markOpened } = useOpenedCard(id, list);
 
   return (
-    // It takes focus so people without a mouse can see the details too.
     <article
-      tabIndex={0}
-      className="group relative isolate grid w-full grid-cols-1 overflow-clip rounded-md bg-line text-[0.8125rem] text-surface -outline-offset-4 outline-surface"
+      ref={cardRef}
+      className="group relative isolate grid w-full grid-cols-1 overflow-clip rounded-md text-[0.8125rem] text-surface -outline-offset-4 outline-surface has-active:opacity-85 has-focus-visible:outline-2"
     >
       {/* Gives the card its shape. The words share its space, so the card grows if they need more. */}
       <div
         aria-hidden="true"
         className="col-start-1 row-start-1 aspect-4/3 min-[22.5rem]:aspect-square sm:aspect-4/3"
       />
-      <div aria-hidden="true" className={`absolute inset-0 -z-10 ${isOpen ? "bg-black/40" : "bg-black/60"}`} />
+      <div
+        aria-hidden="true"
+        className={`absolute inset-0 -z-10 overflow-clip rounded-md bg-line ${isMoving ? "[view-transition-name:restaurant-photo]" : ""}`}
+      >
+        <div className={`size-full ${isOpen ? "bg-black/40" : "bg-black/60"}`} />
+      </div>
       {/* The darker part belongs to the words, so they stay readable on any photo, however long the
           name is. The space above them is where it fades out. */}
-      <div className="col-start-1 row-start-1 self-end bg-[linear-gradient(to_top,rgb(0_0_0/0.6),rgb(0_0_0/0.45)_calc(100%-2rem),transparent)] px-3 pt-8 pb-3 sm:px-4 sm:pb-3.5">
-        <h3 className="text-[0.9375rem] leading-snug font-bold sm:text-base">{name}</h3>
+      <div
+        className={`col-start-1 row-start-1 self-end bg-[linear-gradient(to_top,rgb(0_0_0/0.6),rgb(0_0_0/0.45)_calc(100%-2rem),transparent)] px-3 pt-8 pb-3 sm:px-4 sm:pb-3.5 ${isMoving ? "[view-transition-name:card-words]" : ""}`}
+      >
+        <h3 className="text-[0.9375rem] leading-snug font-bold sm:text-base">
+          {/* Its click area covers the whole card. The card shows the focus outline for it. */}
+          <RestaurantLink restaurantId={id} onOpen={markOpened} className="outline-none after:absolute after:inset-0 after:z-10">
+            {name}
+          </RestaurantLink>
+        </h3>
         <p className="tabular-nums">
           {formatPriceRange(price)}
           {rating && (
@@ -40,7 +55,7 @@ export default function RestaurantCard({ restaurant }: Props) {
           )}
           {!isOpen && <span className="font-semibold"> · Closed</span>}
         </p>
-        <div className="grid grid-rows-[0fr] opacity-0 transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:grid-rows-[1fr] group-hover:opacity-100 group-focus-visible:grid-rows-[1fr] group-focus-visible:opacity-100 pointer-coarse:group-focus:grid-rows-[1fr] pointer-coarse:group-focus:opacity-100">
+        <div className="grid grid-rows-[0fr] opacity-0 transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:grid-rows-[1fr] group-hover:opacity-100 group-has-focus-visible:grid-rows-[1fr] group-has-focus-visible:opacity-100">
           <div className="min-h-0 overflow-hidden tabular-nums">
             <p>
               {cuisine} · {walkMinutes} min walk
