@@ -5,3 +5,7 @@
 # React Router
 /.react-router/
 /build/
+
+# Browser tests
+/playwright-report/
+/test-results/

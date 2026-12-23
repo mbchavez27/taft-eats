@@ -1,0 +1,46 @@
+import type { Page } from "@playwright/test";
+import { expect, test } from "./fixtures";
+
+const places = (page: Page) => page.getByRole("region", { name: /All places|Matching places/ });
+const cards = (page: Page) => places(page).getByRole("article");
+
+test.beforeEach(async ({ page }) => {
+  await page.goto("/", { waitUntil: "networkidle" });
+});
+
+test("filters by cuisine and clears again", async ({ page }) => {
+  await page.getByLabel("Cuisine", { exact: true }).selectOption("Filipino");
+  await expect(cards(page)).toHaveCount(3);
+  await expect(page).toHaveURL(/cuisine=Filipino/);
+
+  await page.getByRole("button", { name: "Clear filters" }).click();
+  await expect(cards(page)).toHaveCount(15);
+});
+
+test("searches by name", async ({ page }) => {
+  await page.getByRole("button", { name: "Search", exact: true }).click();
+  await page.getByRole("searchbox").fill("kanto");
+
+  await expect(cards(page)).toHaveCount(1);
+  await expect(cards(page)).toContainText("Kanto Kusina");
+});
+
+test("sorts by price", async ({ page }) => {
+  await page.getByLabel("Sort by").selectOption("price");
+
+  await expect(cards(page).first()).toContainText("Siopao Stop");
+});
+
+test("shows the rest on the next page and goes back up", async ({ page }) => {
+  await page.getByRole("button", { name: "Next page of places" }).click();
+
+  await expect(cards(page)).toHaveCount(5);
+  await expect(page.getByRole("heading", { name: "All places" })).toBeInViewport();
+});
+
+test("shows the food at a landmark", async ({ page }) => {
+  await page.getByRole("tab", { name: "Agno Food Court" }).click();
+
+  await expect(page.getByRole("tabpanel")).toContainText("Kanto Kusina");
+  await expect(page.getByRole("tabpanel")).not.toContainText("Dimsum Dash");
+});

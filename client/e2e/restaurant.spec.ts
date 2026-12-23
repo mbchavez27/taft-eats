@@ -1,0 +1,49 @@
+import { expect, test } from "./fixtures";
+
+test("opens from a card and returns to the same spot with the filters kept", async ({ page }) => {
+  const address = /\/\?budget=150&sort=price$/;
+  await page.goto("/?budget=150&sort=price", { waitUntil: "networkidle" });
+  const card = page.getByRole("link", { name: "Wing Theory" });
+  await card.scrollIntoViewIfNeeded();
+  await card.click();
+
+  await expect(page).toHaveURL(/\/restaurants\/wing-theory$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Wing Theory" })).toBeInViewport();
+
+  await page.getByRole("link", { name: "Back", exact: true }).click();
+  await expect(page).toHaveURL(address);
+  await expect(card).toBeInViewport();
+});
+
+test("shows the whole menu, reviews and location from a shared link", async ({ page }) => {
+  await page.goto("/restaurants/kanto-kusina");
+
+  await expect(page).toHaveTitle("Kanto Kusina | Taft Eats");
+  for (const group of ["Rice meals", "Ulam only", "Snacks", "Drinks"]) {
+    await expect(page.getByRole("heading", { name: group })).toBeVisible();
+  }
+  await expect(page.getByRole("listitem").filter({ hasText: "Tapsilog" })).toContainText("₱85");
+  await expect(page.getByText("128 reviews")).toBeVisible();
+  await expect(page.getByRole("link", { name: /^Directions/ })).toHaveAttribute("href", /openstreetmap\.org/);
+});
+
+test("jumps to the reviews", async ({ page }) => {
+  await page.goto("/restaurants/kanto-kusina");
+  const reviews = page.getByRole("heading", { name: "Reviews", exact: true });
+  await expect(reviews).not.toBeInViewport();
+
+  // The button only works once the page's scripts are running, so try until it does.
+  await expect(async () => {
+    await page.getByRole("button", { name: "Reviews" }).click();
+    await expect(reviews).toBeInViewport({ timeout: 1000 });
+  }).toPass();
+});
+
+test("says so when a restaurant doesn't exist", async ({ page }) => {
+  const response = await page.goto("/restaurants/nope");
+
+  expect(response?.status()).toBe(404);
+  await expect(page.getByRole("heading", { name: "We couldn't find this place" })).toBeVisible();
+  await page.getByRole("link", { name: "See all restaurants" }).click();
+  await expect(page.getByRole("heading", { name: "Where to eat" })).toBeVisible();
+});
