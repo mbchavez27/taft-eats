@@ -2,24 +2,11 @@
 
 Helps students around Taft quickly decide where to eat, using honest reviews from other students.
 
-## Who it's for
+It started as school work for CCAPDEV last year, and is now being rebuilt from scratch.
 
-- **Guest:** browse, search, filter, use the map, read reviews
-- **Student:** also write reviews, like or dislike them, bookmark places, and manage a profile
-- **Owner:** manage their restaurant and reply to reviews
-- **Admin:** manage users, restaurants, and reviews
+**Now:** browse restaurants by landmark, budget, distance or cuisine, see them on a map, and open a page with the menu, reviews and directions. The data is made up until the backend exists.
 
-## Planned features
-
-- Restaurant feed with search and filters (food, cuisine, tags, price, rating)
-- Map of places near campus landmarks
-- Star ratings and written reviews
-- Bookmarks and profiles
-- Owner replies and admin moderation
-
-## Status
-
-Building the frontend first, one step at a time. The backend comes after.
+**Next:** real reviews, accounts and the backend.
 
 ## Run it
 
@@ -29,6 +16,4 @@ npm install
 npm run dev
 ```
 
-## Credits
-
-The original version was built by Andronicus E. Alegre, Max Benedict B. Chavez, and Alexandra Gayle C. Gonzales. It is still on the `main` branch.
+Then open http://localhost:5173
