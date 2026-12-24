@@ -18,7 +18,8 @@ defaults:
   run:
     working-directory: client
 
-# The protection on `main` looks for these two job names. Rename them there too.
+# The protection on `main` looks for these job names. Rename them there too.
+# A deploy job must list every one of them under `needs`, so nothing broken goes live.
 jobs:
   tests:
     name: Types and tests
@@ -37,6 +38,55 @@ jobs:
       - run: npm run typecheck
       - run: npm test
 
+  quality:
+    name: Code quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+      - run: npm ci
+      # The code checker reads the types of the routes, which this creates.
+      - run: npx react-router typegen
+      - run: npm run lint
+      - run: npm run unused
+        if: ${{ !cancelled() }}
+
+  packages:
+    name: Safe packages
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      # Only serious holes stop the work. Dependabot reports the rest.
+      - run: npm audit --audit-level=high
+
+  docker:
+    name: Docker build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: docker build --tag taft-eats .
+      - run: docker run --detach --name taft-eats --publish 3000:3000 taft-eats
+      - name: Open the home page
+        run: curl --fail --silent --show-error --output /dev/null --retry 15 --retry-delay 1 --retry-all-errors http://localhost:3000/
+      - run: docker logs taft-eats
+        if: failure()
+
   browser:
     name: Browser tests
     runs-on: ubuntu-latest
@@ -54,6 +104,7 @@ jobs:
       - run: npx playwright install --with-deps chromium webkit
       # Builds the site first, so a broken build fails here.
       - run: npm run test:e2e
+      - run: npm run size
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
