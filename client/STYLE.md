@@ -64,7 +64,9 @@ Numbers use `tabular-nums`. Titles have no full stop; only the wordmark does.
 
 - The home title stands alone, with no summary under it. The count is only read out to screen readers when it changes.
 - One line holds the filters, a thin divider, then landmarks. Below 1280px the landmarks get their own line and the divider is hidden.
-- With no filters on, a row of food at the chosen landmark sits above All places. Buildings show what is inside them, schools what is within 400 m. It shows every place, open ones first. A landmark with no places does not show.
+- With no filters on, a titled row sits above All places. Its title says what it holds: "Inside UMall" or "Near DLSU" for the chosen landmark, or else "Nearest to you" or "Closest to campus", 10 places at most. Pressing the chosen landmark again lets go of it.
+- "Use my location" ("Near me" on phones), a sand button, sits at the right of "Closest to campus". The browser asks for permission only after someone presses it. The location stays on their device: never send, save or put it in the web address. Farther than 3 km from Taft, the row stays on campus and says why.
+- At a landmark, buildings show what is inside them, schools what is within 400 m. The row shows every place there, open ones first. A landmark with no places does not show.
 - Each group starts with a small label on the same line, 15px semibold `ink`: "Filter by" and "Landmarks". On phones the label goes above, because the options need the full width.
 - Landmarks come 5 to a page, with small arrows and "1/2" at the end of the line. Turning the page does not change the food; picking a landmark does. Names are short, and screen readers get the full name. On phones all of them are in one line to swipe, with a fade at the edge.
 - The row of food scrolls sideways. On phones and tablets the next card peeks in; laptops get arrow buttons on the outer edges of the cards when there is more.
@@ -123,7 +125,7 @@ Color transitions of 200ms at most, and none when the visitor prefers reduced mo
 - Section titles are 24px bold, 28px from `md`. Group titles are 18px semibold `primary`, 20px from `md`. Dishes are 16px, 18px from `md`.
 - The menu shows everything, grouped by kind. Names on the left, bold prices lined up on the right, a hairline between dishes. Two columns from `md` and never more, so prices stay close. Add a description only when the name doesn't explain the food.
 - Links to Menu, Reviews and Location stay under the navbar while scrolling.
-- Directions open OpenStreetMap in a new tab with only the destination filled in. Never ask for the visitor's location.
+- Directions open OpenStreetMap in a new tab with only the destination filled in. Never add the visitor's location.
 
 ## App icon
 

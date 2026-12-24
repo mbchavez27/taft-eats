@@ -1,9 +1,10 @@
-import { lazy, Suspense, useId, useRef } from "react";
+import { lazy, Suspense, useRef } from "react";
 import { LuArrowUpDown, LuX } from "react-icons/lu";
 import { sandButtonStyle } from "~/components/shared/button-style";
+import FeaturedRow from "../components/FeaturedRow";
 import FeedSummaryLine from "../components/FeedSummaryLine";
 import LandmarkBar from "../components/LandmarkBar";
-import LandmarkRow from "../components/LandmarkRow";
+import LocationButton, { type LocationHelp } from "../components/LocationButton";
 import MapUnavailable from "../components/MapUnavailable";
 import PageArrows from "../components/PageArrows";
 import RestaurantFilters from "../components/RestaurantFilters";
@@ -11,13 +12,23 @@ import RestaurantGrid from "../components/RestaurantGrid";
 import SelectMenu from "../components/SelectMenu";
 import { pageOfPlaces } from "../domain/feed-pages.domain";
 import { addressForView, parseFeedView } from "../domain/feed-view.domain";
-import { landmarksWithFood, pickLandmark, restaurantsAt, type Landmark } from "../domain/landmark.domain";
+import {
+  closestToCampus,
+  isAroundTaft,
+  landmarksWithFood,
+  nearestTo,
+  pickLandmark,
+  restaurantsAt,
+  titleOfLandmark,
+  type Landmark,
+} from "../domain/landmark.domain";
 import { filterRestaurants, hasActiveFilters, listCuisines, parseFilters } from "../domain/restaurant-filters.domain";
 import { parseSort, sortOptions, sortRestaurants } from "../domain/restaurant-sort.domain";
 import { summarizeFeed, type Restaurant } from "../domain/restaurant.domain";
 import { useFilterParams } from "../hooks/use-filter-params";
 import { useIsBrowser } from "../hooks/use-is-browser";
 import { useRowScroll } from "../hooks/use-row-scroll";
+import { useVisitorLocation, type VisitorLocation } from "../hooks/use-visitor-location";
 
 // The map library is large, so it downloads only when someone opens the map.
 const RestaurantMap = lazy(() =>
@@ -41,10 +52,11 @@ export default function RestaurantFeed({ restaurants, landmarks }: Props) {
   const { items: places, page, pageCount } = pageOfPlaces(sortRestaurants(matches, sort), params);
   const shownLandmarks = landmarksWithFood(landmarks, restaurants);
   // Landmarks help with browsing. Someone who filters already knows what they want.
-  const landmark =
-    view === "list" && !isFiltered ? pickLandmark(shownLandmarks, params.get("landmark")) : undefined;
-  const panelId = useId();
-  const scroll = useRowScroll(landmark?.id);
+  const isBrowsing = view === "list" && !isFiltered && shownLandmarks.length > 0;
+  const landmark = pickLandmark(shownLandmarks, params.get("landmark"));
+  const { visitor, ask } = useVisitorLocation();
+  const featured = pickFeatured(restaurants, landmarks, landmark, visitor);
+  const scroll = useRowScroll(isBrowsing ? featured.title : undefined);
   const isBrowser = useIsBrowser();
 
   function handleClear() {
@@ -71,17 +83,16 @@ export default function RestaurantFeed({ restaurants, landmarks }: Props) {
           groupRef={filtersRef}
           onChange={changeParam}
         />
-        {(landmark || isFiltered) && (
+        {(isBrowsing || isFiltered) && (
           <span
             aria-hidden="true"
-            className={`mb-2 hidden h-5 w-px bg-ink/20 ${landmark ? "xl:block" : "md:block"}`}
+            className={`mb-2 hidden h-5 w-px bg-ink/20 ${isBrowsing ? "xl:block" : "md:block"}`}
           />
         )}
-        {landmark && (
+        {isBrowsing && (
           <LandmarkBar
             landmarks={shownLandmarks}
             chosen={landmark}
-            panelId={panelId}
             onChoose={(id) => changeParam("landmark", id)}
           />
         )}
@@ -118,13 +129,13 @@ export default function RestaurantFeed({ restaurants, landmarks }: Props) {
           </Suspense>
         </div>
       ) : (
-        <div className={isFiltered ? "mt-6" : "mt-3 space-y-10 md:mt-4 md:space-y-12"}>
-          {landmark && (
-            <LandmarkRow
-              landmark={landmark}
-              restaurants={restaurantsAt(landmark, restaurants)}
-              panelId={panelId}
+        <div className={isFiltered ? "mt-6" : "mt-4 space-y-10 md:mt-6 md:space-y-12"}>
+          {isBrowsing && (
+            <FeaturedRow
+              title={featured.title}
+              restaurants={featured.places}
               scroll={scroll}
+              action={featured.help && <LocationButton help={featured.help} onAsk={ask} />}
             />
           )}
           {summary && (
@@ -158,6 +169,23 @@ export default function RestaurantFeed({ restaurants, landmarks }: Props) {
       )}
     </>
   );
+}
+
+type Featured = Readonly<{ title: string; places: readonly Restaurant[]; help?: LocationHelp }>;
+
+/** The row above All places: the chosen landmark, or else what is nearest to the visitor or to campus. */
+function pickFeatured(
+  restaurants: readonly Restaurant[],
+  landmarks: readonly Landmark[],
+  landmark: Landmark | undefined,
+  visitor: VisitorLocation,
+): Featured {
+  if (landmark) return { title: titleOfLandmark(landmark), places: restaurantsAt(landmark, restaurants) };
+  if (visitor.status === "found" && isAroundTaft(visitor.location, landmarks)) {
+    return { title: "Nearest to you", places: nearestTo(visitor.location, restaurants) };
+  }
+  const help = ({ off: "ask", asking: "asking", failed: "failed", found: "far" } as const)[visitor.status];
+  return { title: "Closest to campus", places: closestToCampus(restaurants), help };
 }
 
 function MapLoading() {

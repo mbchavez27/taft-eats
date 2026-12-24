@@ -39,8 +39,14 @@ test("shows the rest on the next page and goes back up", async ({ page }) => {
 });
 
 test("shows the food at a landmark", async ({ page }) => {
-  await page.getByRole("tab", { name: "Agno Food Court" }).click();
+  const landmark = page.getByRole("button", { name: "Agno Food Court" });
+  await expect(page.getByRole("region", { name: "Closest to campus" })).toBeVisible();
+  await landmark.click();
 
-  await expect(page.getByRole("tabpanel")).toContainText("Kanto Kusina");
-  await expect(page.getByRole("tabpanel")).not.toContainText("Dimsum Dash");
+  const row = page.getByRole("region", { name: "Inside Agno" });
+  await expect(row).toContainText("Kanto Kusina");
+  await expect(row).not.toContainText("Dimsum Dash");
+
+  await landmark.click();
+  await expect(page.getByRole("region", { name: "Closest to campus" })).toBeVisible();
 });
