@@ -23,7 +23,7 @@ export default function ReviewQuote({ review, isFeatured = false }: Props) {
       <div className={isFeatured ? undefined : "md:col-start-2"}>
         <Stars stars={stars} className={isFeatured ? "size-5" : "size-4"} />
         <p
-          className={`mt-3 text-pretty wrap-break-word ${isFeatured ? featuredStyle : "max-w-prose text-base leading-relaxed md:text-lg md:leading-relaxed"}`}
+          className={`mt-3 text-pretty wrap-break-word whitespace-pre-line ${isFeatured ? featuredStyle : "max-w-prose text-base leading-relaxed md:text-lg md:leading-relaxed"}`}
         >
           {text}
         </p>

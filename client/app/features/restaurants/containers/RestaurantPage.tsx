@@ -8,14 +8,16 @@ import MenuPhotos from "../components/MenuPhotos";
 import RestaurantHero from "../components/RestaurantHero";
 import ReviewList from "../components/ReviewList";
 import SectionLinks from "../components/SectionLinks";
+import WriteReview from "../components/WriteReview";
 import { describePlace, type Landmark } from "../domain/landmark.domain";
 import { addressOfRestaurant } from "../domain/restaurant-page.domain";
 import { shownMenuPhotos, type Restaurant } from "../domain/restaurant.domain";
-import { reviewsOf, type Review } from "../domain/review.domain";
+import type { Review } from "../domain/review.domain";
 import { useCurrentSection } from "../hooks/use-current-section";
 import { useHasArrived } from "../hooks/use-has-arrived";
 import { useIsBrowser } from "../hooks/use-is-browser";
 import { useMenu } from "../hooks/use-menu";
+import { useReviews } from "../hooks/use-reviews";
 
 // The map library is large, so it stays out of the page's own code. Without it, the words still help.
 const PlaceMap = lazy(() => import("../components/PlaceMap").catch(() => ({ default: () => null })));
@@ -31,12 +33,13 @@ type Props = {
 };
 
 /** Everything about one place, using the full width of the screen. */
-export default function RestaurantPage({ restaurant, reviews, landmarks }: Props) {
+export default function RestaurantPage({ restaurant, reviews: savedReviews, landmarks }: Props) {
   const pageRef = useRef<HTMLDivElement>(null);
   const { current, choose } = useCurrentSection(pageRef, sections);
   const isBrowser = useIsBrowser();
   const hasArrived = useHasArrived(addressOfRestaurant(restaurant.id));
   const { menu, addItem } = useMenu(restaurant);
+  const { rating, reviews, posted, post } = useReviews(restaurant, savedReviews);
   const whereabouts = describePlace(restaurant, landmarks);
 
   function jumpTo(section: (typeof sections)[number]) {
@@ -49,7 +52,7 @@ export default function RestaurantPage({ restaurant, reviews, landmarks }: Props
 
   return (
     <div ref={pageRef}>
-      <RestaurantHero restaurant={restaurant} backLink={<BackLink />} />
+      <RestaurantHero restaurant={{ ...restaurant, rating }} backLink={<BackLink />} />
       <div className="[view-transition-name:restaurant-body]">
         <SectionLinks sections={sections} current={current} onJump={jumpTo} />
         <PageSection title="Menu">
@@ -59,7 +62,12 @@ export default function RestaurantPage({ restaurant, reviews, landmarks }: Props
           </div>
         </PageSection>
         <PageSection title="Reviews">
-          <ReviewList rating={restaurant.rating} reviews={reviewsOf(restaurant.id, reviews)} />
+          <ReviewList
+            rating={rating}
+            reviews={reviews}
+            postedId={posted?.id}
+            writing={<WriteReview key={restaurant.id} restaurant={restaurant} isFirst={!rating} posted={posted} onPost={post} />}
+          />
         </PageSection>
         <PageSection title="Location">
           <div className="grid grid-cols-1 gap-x-16 gap-y-6 lg:grid-cols-[1fr_2fr] xl:gap-x-20">

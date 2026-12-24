@@ -1,12 +1,17 @@
 import type { ReactNode } from "react";
-import AccountLink from "./AccountLink";
 import PageLink from "./PageLink";
 import SideMenu from "./SideMenu";
 
-type Props = { search: ReactNode; viewSwitch: ReactNode; viewMenu: ReactNode };
+type Props = {
+  search: ReactNode;
+  viewSwitch: ReactNode;
+  viewMenu: ReactNode;
+  accountLink: ReactNode;
+  sideAccount: ReactNode;
+};
 
 /** Laptops show every link. Phones and tablets show search and a burger icon with the rest. */
-export default function Navbar({ search, viewSwitch, viewMenu }: Props) {
+export default function Navbar({ search, viewSwitch, viewMenu, accountLink, sideAccount }: Props) {
   return (
     // Stays put only where it is slim. With very large text it would cover too much of the screen.
     // The name keeps it on top while a card's photo grows into a page.
@@ -24,10 +29,10 @@ export default function Navbar({ search, viewSwitch, viewMenu }: Props) {
           <nav aria-label="Main" className="hidden items-center lg:flex">
             {viewSwitch}
             <span aria-hidden="true" className="mr-1 ml-3 h-5 w-px bg-surface/30" />
-            <AccountLink />
+            {accountLink}
           </nav>
           <div className="lg:hidden">
-            <SideMenu>{viewMenu}</SideMenu>
+            <SideMenu account={sideAccount}>{viewMenu}</SideMenu>
           </div>
         </div>
       </div>

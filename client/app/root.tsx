@@ -9,6 +9,7 @@ import {
 
 import Navbar from "~/components/shared/Navbar";
 import PageBackdrop from "~/components/shared/PageBackdrop";
+import { AccountLink, SideAccount } from "~/features/account";
 import { RestaurantSearch, ViewMenu, ViewSwitch } from "~/features/restaurants";
 import { useIsFullWidth } from "~/hooks/use-is-full-width";
 import { useSwipeBack } from "~/hooks/use-swipe-back";
@@ -34,7 +35,13 @@ export function Layout({ children }: { children: React.ReactNode }) {
         {/* Chrome can start before the styles arrive, then animates the navbar from its unstyled look.
             A script always waits for the styles, so nothing after this one shows too early. */}
         <script>{"0"}</script>
-        <Navbar search={<RestaurantSearch />} viewSwitch={<ViewSwitch />} viewMenu={<ViewMenu />} />
+        <Navbar
+          search={<RestaurantSearch />}
+          viewSwitch={<ViewSwitch />}
+          viewMenu={<ViewMenu />}
+          accountLink={<AccountLink />}
+          sideAccount={<SideAccount />}
+        />
         <PageBackdrop />
         {/* On laptops, a cream sheet a bit wider than the content covers the middle of the photo,
             or all of it on full width pages. It is only painted behind, so the content keeps its own width. */}

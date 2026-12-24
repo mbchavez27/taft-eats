@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { LuPlus } from "react-icons/lu";
 import { sandButtonStyle } from "~/components/shared/button-style";
+import { finishErrand, SignInDialog, useAccount, useErrand } from "~/features/account";
 import { formatPeso, type MenuGroup, type MenuItem } from "../domain/restaurant.domain";
 import AddItemDialog from "./AddItemDialog";
 import { partTitleStyle } from "./part-title-style";
@@ -14,8 +15,20 @@ type Props = {
 /** Everything a place serves, like a printed menu. Each group reads straight down, with prices lined up on the right. */
 export default function MenuList({ menu, onAdd }: Props) {
   const addButtonRef = useRef<HTMLButtonElement>(null);
+  const account = useAccount();
+  const errand = useErrand("item");
   const [isAdding, setIsAdding] = useState(false);
   const [news, setNews] = useState("");
+  // After signing in, it goes on by itself.
+  const isOpen = isAdding || (account !== undefined && errand !== undefined);
+
+  function handleClose() {
+    setIsAdding(false);
+    finishErrand();
+    // Safari doesn't return to a button that was tapped.
+    addButtonRef.current?.focus({ preventScroll: true });
+  }
+
   const emptyText = <p className="text-ink-soft">The prices are only in the pictures for now.</p>;
   if (menu.length === 0 && !onAdd) return emptyText;
 
@@ -44,18 +57,22 @@ export default function MenuList({ menu, onAdd }: Props) {
           {news}
         </p>
       )}
-      {isAdding && onAdd && (
+      {isOpen && onAdd && !account && (
+        <SignInDialog
+          title="Sign in to add an item"
+          reason="Help others see what this place serves."
+          errand={{ action: "item" }}
+          onClose={handleClose}
+        />
+      )}
+      {isOpen && onAdd && account && (
         <AddItemDialog
           menu={menu}
           onAdd={(groupName, item) => {
             onAdd(groupName, item);
             setNews(`Added ${item.name} to ${groupName}.`);
           }}
-          onClose={() => {
-            setIsAdding(false);
-            // Safari doesn't return to a button that was tapped.
-            addButtonRef.current?.focus({ preventScroll: true });
-          }}
+          onClose={handleClose}
         />
       )}
       {menu.length === 0 && <div className="mt-6 md:mt-8">{emptyText}</div>}

@@ -1,4 +1,4 @@
-import { test as base, expect } from "@playwright/test";
+import { test as base, expect, type Page } from "@playwright/test";
 
 export { expect } from "@playwright/test";
 
@@ -9,7 +9,10 @@ export { expect } from "@playwright/test";
 export const test = base.extend({
   page: async ({ page, baseURL }, use) => {
     const problems: string[] = [];
-    page.on("pageerror", (error) => problems.push(`Error: ${error.message}`));
+    page.on("pageerror", (error) => {
+      // Playwright checks its own clicks inside the page, and that check sometimes fails in WebKit. Not our code.
+      if (!error.stack?.includes("expectHitTarget")) problems.push(`Error: ${error.message}`);
+    });
     page.on("console", (message) => {
       // Files that don't load are checked below, where the address is known.
       if (message.type() === "error" && !/Failed to load resource|openfreemap/.test(message.text())) problems.push(`Console: ${message.text()}`);
@@ -26,3 +29,15 @@ export const test = base.extend({
     expect(problems, "Hidden problems on the page").toEqual([]);
   },
 });
+
+/** Taps a button that asks to sign in, signs in as the sample student, and returns to what they wanted. */
+export async function signInThrough(page: Page, button: string | RegExp) {
+  const blocker = page.getByRole("dialog", { name: /^Sign in to/ });
+  // The button only works once the page's scripts are running, so try until it does.
+  await expect(async () => {
+    await page.getByRole("button", { name: button }).click();
+    await expect(blocker).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  await blocker.getByRole("link", { name: "Sign in" }).click();
+  await page.getByRole("button", { name: "Try it as a sample student" }).click();
+}

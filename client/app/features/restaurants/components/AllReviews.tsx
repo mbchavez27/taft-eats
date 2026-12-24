@@ -1,7 +1,9 @@
-import { useId, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
+import { useId, useRef, useState, type MouseEvent } from "react";
 import { flushSync } from "react-dom";
 import { LuArrowUpDown, LuStar, LuX } from "react-icons/lu";
 import { tallSandButtonStyle } from "~/components/shared/button-style";
+import { closeButtonStyle, windowStyle } from "~/components/shared/window-style";
+import { useModal } from "~/hooks/use-modal";
 import type { StarCounts } from "../domain/restaurant.domain";
 import { starShares, viewReviews, type Review, type ReviewSort } from "../domain/review.domain";
 import { partTitleStyle } from "./part-title-style";
@@ -36,7 +38,7 @@ function describeStars(stars: number): string {
  */
 export default function AllReviews({ reviews, counts, firstStars, onClose }: Props) {
   const titleId = useId();
-  const dialogRef = useRef<HTMLDialogElement>(null);
+  const dialogRef = useModal();
   const listRef = useRef<HTMLUListElement>(null);
   const [stars, setStars] = useState(firstStars);
   const [sort, setSort] = useState<ReviewSort>();
@@ -45,10 +47,6 @@ export default function AllReviews({ reviews, counts, firstStars, onClose }: Pro
   const found = viewReviews(reviews, { stars, sort });
   const shown = found.slice(0, shownCount);
   const nextCount = Math.min(pageSize, found.length - shown.length);
-
-  useLayoutEffect(() => {
-    if (!dialogRef.current?.open) dialogRef.current?.showModal();
-  }, []);
 
   function startOver() {
     setShownCount(pageSize);
@@ -73,7 +71,7 @@ export default function AllReviews({ reviews, counts, firstStars, onClose }: Pro
       aria-labelledby={titleId}
       onClick={handleClick}
       onClose={onClose}
-      className="m-auto h-dvh max-h-none w-full max-w-none overflow-y-auto overscroll-contain bg-page text-base text-ink opacity-0 shadow-xl transition-[opacity,translate,scale,display,overlay] transition-discrete duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] [scale:0.98] [translate:0_1rem] backdrop:bg-ink/0 backdrop:transition-[background-color,display,overlay] backdrop:transition-discrete backdrop:duration-300 motion-reduce:transition-none motion-reduce:backdrop:transition-none open:opacity-100 open:[scale:1] open:[translate:0_0] open:backdrop:bg-ink/40 md:h-[calc(100dvh-min(6rem,10dvh))] md:w-[calc(100%-6rem)] md:max-w-5xl md:rounded-md starting:open:opacity-0 starting:open:[scale:0.98] starting:open:[translate:0_1rem] starting:open:backdrop:bg-ink/0"
+      className={`h-dvh max-h-none w-full max-w-none bg-page md:h-[calc(100dvh-min(6rem,10dvh))] md:w-[calc(100%-6rem)] md:max-w-5xl md:rounded-md ${windowStyle}`}
     >
       <div className="min-h-full">
         {/* Stays on top, unless large text or a sideways phone needs the space. */}
@@ -92,7 +90,7 @@ export default function AllReviews({ reviews, counts, firstStars, onClose }: Pro
               type="button"
               aria-label="Close"
               onClick={() => dialogRef.current?.close()}
-              className="-mt-2 -mr-3 flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-md transition-colors hover:bg-line/60 active:opacity-70"
+              className={closeButtonStyle}
             >
               <LuX aria-hidden="true" className="size-6" />
             </button>

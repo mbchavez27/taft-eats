@@ -84,6 +84,24 @@
   }
 }
 
+/* A star that gets chosen, or pointed at. */
+@keyframes star-pop {
+  from {
+    fill: transparent;
+  }
+  50% {
+    scale: 1.2;
+  }
+}
+
+/* The stars that start a review light up once, one after another. */
+@keyframes star-hello {
+  45% {
+    fill: currentColor;
+    scale: 1.15;
+  }
+}
+
 @keyframes rise {
   from {
     opacity: 0;

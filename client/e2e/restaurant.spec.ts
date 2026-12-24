@@ -1,4 +1,4 @@
-import { expect, test } from "./fixtures";
+import { expect, signInThrough, test } from "./fixtures";
 
 test("opens from a card and returns to the same spot with the filters kept", async ({ page }) => {
   const address = /\/\?budget=150&sort=price$/;
@@ -19,7 +19,7 @@ test("shows the whole menu, reviews and location from a shared link", async ({ p
   await page.goto("/restaurants/kanto-kusina");
 
   await expect(page).toHaveTitle("Kanto Kusina | Taft Eats");
-  const parts = ["Pictures", "Dishes and prices", "Ratings", "Latest reviews"];
+  const parts = ["Pictures", "Dishes and prices", "Ratings", "Been here?", "Latest reviews"];
   await expect(page.getByRole("heading", { level: 3 })).toHaveText(parts);
   for (const group of ["Rice meals", "Ulam only", "Snacks", "Drinks"]) {
     await expect(page.getByRole("heading", { name: group })).toBeVisible();
@@ -160,17 +160,15 @@ test("a place claimed by its owner says so, and only the owner adds to its menu"
   await expect(page.getByRole("button", { name: "Add an item" })).toHaveCount(0);
 });
 
-test("anyone can add an item to the menu of a place not claimed yet", async ({ page }) => {
+test("anyone signed in can add an item to the menu of a place not claimed yet", async ({ page }) => {
   await page.goto("/restaurants/aling-berta");
   await expect(page.getByText("Not claimed yet")).toBeVisible();
   const open = page.getByRole("button", { name: "Add an item" });
   const form = page.getByRole("dialog", { name: "Add an item" });
 
-  // The button only works once the page's scripts are running, so try until it does.
-  await expect(async () => {
-    await open.click();
-    await expect(form).toBeVisible({ timeout: 1000 });
-  }).toPass();
+  await signInThrough(page, "Add an item");
+  await expect(page).toHaveURL(/aling-berta$/);
+  await expect(form).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(form).toBeHidden();
   await expect(open).toBeFocused();
