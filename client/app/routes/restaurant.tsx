@@ -1,4 +1,6 @@
+import { LuArrowRight } from "react-icons/lu";
 import { data, isRouteErrorResponse, Link } from "react-router";
+import { solidButtonStyle } from "~/components/shared/button-style";
 import {
   findRestaurant,
   RestaurantPage,
@@ -47,9 +49,10 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
       </p>
       <Link
         to="/"
-        className="mt-2 inline-flex h-11 items-center rounded-md font-medium text-primary underline underline-offset-4 active:opacity-70"
+        className={`mt-5 text-[0.9375rem] ${solidButtonStyle}`}
       >
         See all restaurants
+        <LuArrowRight aria-hidden="true" className="size-4 shrink-0" />
       </Link>
     </main>
   );

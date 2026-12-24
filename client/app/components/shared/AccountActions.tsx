@@ -1,4 +1,5 @@
 import PageLink from "./PageLink";
+import { solidButtonStyle } from "./button-style";
 
 type Props = { onChoose?: () => void };
 
@@ -9,7 +10,7 @@ export default function AccountActions({ onChoose }: Props) {
       <PageLink
         to="/sign-in"
         onClick={onChoose}
-        className="flex min-h-11 items-center justify-center rounded-md bg-primary font-medium text-surface outline-primary transition-opacity hover:opacity-90 active:opacity-70"
+        className={`w-full ${solidButtonStyle}`}
       >
         Sign in
       </PageLink>

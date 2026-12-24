@@ -94,6 +94,14 @@ A photo that fills a small card (square on phones, 4:3 from `sm`), with only the
 - A selected place opens a card at the bottom with all its facts (`RestaurantFacts`).
 - Keep the map credit line visible. OpenStreetMap requires it.
 
+## Buttons
+
+Two looks, from `button-style.ts`, for buttons and for links that act like one. Never green underlined text.
+
+- **Solid**: `primary` with cream text, for the main next step, such as See details and Directions. 44px tall, at least 20px below the text above it, or 8px in the small map card.
+- **Sand**: `line` at 60% with `ink` text, full `line` on hover, for small helpers beside something else, such as Clear filters. As tall as the filters. Never green, because green means a filter is on.
+- Text is 15px medium. A 16px icon helps: an arrow for where it leads, an ✕ to clear. Corners are `rounded-md`.
+
 ## Form controls
 
 - Filters, landmarks and the sort share one look (`control-style.ts`): a 16px icon (not on landmarks, where it would only repeat) and 15px `ink-soft` text, `rounded-md`, with no outline and no pill. They get a sand fill on hover (`bg-line/60`) and a green one when in use (`bg-primary-soft text-primary font-medium`), in 200ms.

@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
+import { LuArrowRight } from "react-icons/lu";
 import { Link } from "react-router";
+import { solidButtonStyle } from "./button-style";
 
 type Props = { title: string; description: string; children?: ReactNode };
 
@@ -11,9 +13,10 @@ export default function ComingSoon({ title, description, children }: Props) {
       {children}
       <Link
         to="/"
-        className="mt-2 inline-flex h-11 items-center text-[0.9375rem] font-medium active:opacity-70 text-primary underline underline-offset-4"
+        className={`mt-5 text-[0.9375rem] ${solidButtonStyle}`}
       >
         See places to eat
+        <LuArrowRight aria-hidden="true" className="size-4 shrink-0" />
       </Link>
     </main>
   );

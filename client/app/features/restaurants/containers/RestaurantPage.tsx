@@ -1,6 +1,7 @@
 import { lazy, Suspense, useRef, type MouseEvent, type ReactNode } from "react";
 import { LuArrowLeft, LuExternalLink } from "react-icons/lu";
 import { useLocation, useNavigate } from "react-router";
+import { solidButtonStyle } from "~/components/shared/button-style";
 import PageLink from "~/components/shared/PageLink";
 import MenuList from "../components/MenuList";
 import RestaurantHero from "../components/RestaurantHero";
@@ -61,7 +62,7 @@ export default function RestaurantPage({ restaurant, reviews, landmarks }: Props
                   href={directionsAddress(restaurant.location)}
                   target="_blank"
                   rel="noreferrer"
-                  className="mt-2 inline-flex min-h-11 max-w-full items-center gap-2 rounded-md font-medium text-primary underline underline-offset-4 active:opacity-70"
+                  className={`mt-5 text-[0.9375rem] ${solidButtonStyle}`}
                 >
                   <span className="min-w-0 wrap-anywhere">Directions on OpenStreetMap</span>
                   <LuExternalLink aria-hidden="true" className="size-4 shrink-0" />

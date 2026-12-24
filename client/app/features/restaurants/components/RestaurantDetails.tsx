@@ -1,3 +1,5 @@
+import { LuArrowRight } from "react-icons/lu";
+import { solidButtonStyle } from "~/components/shared/button-style";
 import type { Restaurant } from "../domain/restaurant.domain";
 import PlacePhoto from "./PlacePhoto";
 import RestaurantFacts from "./RestaurantFacts";
@@ -18,11 +20,13 @@ export default function RestaurantDetails({ restaurant }: Props) {
         <div className="mt-0.5 text-[0.8125rem] text-ink-soft">
           <RestaurantFacts restaurant={restaurant} />
         </div>
+        {/* With very large text, it uses the space under the close button and drops its arrow. */}
         <RestaurantLink
           restaurantId={restaurant.id}
-          className="inline-flex min-h-11 items-center rounded-md text-[0.9375rem] font-medium text-primary underline underline-offset-4 active:opacity-70"
+          className={`my-2 text-[0.9375rem] @max-[14rem]:w-[calc(100%+3rem)] @max-[14rem]:max-w-none @max-[14rem]:px-2 ${solidButtonStyle}`}
         >
           See details
+          <LuArrowRight aria-hidden="true" className="size-4 shrink-0 @max-[14rem]:hidden" />
         </RestaurantLink>
       </div>
     </>
