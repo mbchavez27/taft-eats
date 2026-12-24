@@ -26,12 +26,13 @@ export default function RestaurantFilters({ filters, cuisines, groupRef, onChang
       role="group"
       aria-labelledby={labelId}
       tabIndex={-1}
-      className="rounded-md md:flex md:items-center md:gap-x-2"
+      className="-mr-1.5 rounded-md md:mr-0 md:flex md:items-center md:gap-x-2"
     >
       <p id={labelId} className={groupLabelStyle}>
         Filter by
       </p>
-      <div className="flex flex-wrap gap-x-1 md:gap-x-2 lg:gap-x-3">
+      {/* Narrow phones sit a little closer, or Cuisine drops to a second line and pushes the page down. */}
+      <div className="flex flex-wrap gap-x-1 max-[23.4rem]:gap-x-0 max-[23.4rem]:*:gap-1 md:gap-x-2 lg:gap-x-3">
         <SelectMenu
           label="Budget"
           name="budget"

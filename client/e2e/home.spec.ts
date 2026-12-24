@@ -50,3 +50,15 @@ test("shows the food at a landmark", async ({ page }) => {
   await landmark.click();
   await expect(page.getByRole("region", { name: "Closest to campus" })).toBeVisible();
 });
+
+for (const width of [344, 360]) {
+  test(`keeps the filters on one line on a ${width}px wide phone`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 780 });
+    await page.goto("/", { waitUntil: "networkidle" });
+    await page.evaluate(() => document.fonts.ready);
+
+    const budget = await page.getByRole("combobox", { name: "Budget" }).boundingBox();
+    const cuisine = await page.getByRole("combobox", { name: "Cuisine" }).boundingBox();
+    expect(cuisine?.y).toBe(budget?.y);
+  });
+}
