@@ -50,32 +50,30 @@ export default function RestaurantPage({ restaurant, reviews, landmarks }: Props
       <RestaurantHero restaurant={restaurant} backLink={<BackLink />} />
       <div className="[view-transition-name:restaurant-body]">
         <SectionLinks sections={sections} current={current} onJump={jumpTo} />
-        <div className="page-container space-y-14 pt-10 pb-16 md:space-y-20 md:pt-14 md:pb-24 lg:space-y-24">
-          <PageSection title="Menu">
-            <div className="space-y-10 md:space-y-12">
-              <MenuPhotos photos={shownMenuPhotos(restaurant)} />
-              <MenuList menu={restaurant.menu ?? []} />
+        <PageSection title="Menu">
+          <div className="space-y-10 md:space-y-12">
+            <MenuPhotos photos={shownMenuPhotos(restaurant)} />
+            <MenuList menu={restaurant.menu ?? []} />
+          </div>
+        </PageSection>
+        <PageSection title="Reviews">
+          <ReviewList rating={restaurant.rating} reviews={reviewsOf(restaurant.id, reviews)} />
+        </PageSection>
+        <PageSection title="Location">
+          <div className="grid grid-cols-1 gap-x-16 gap-y-6 lg:grid-cols-[1fr_2fr] xl:gap-x-20">
+            <div className="md:text-lg">
+              {whereabouts && <p className="font-semibold">{whereabouts}</p>}
+              <p className="text-ink-soft">{restaurant.walkMinutes} min walk</p>
+              <DirectionsLinks location={restaurant.location} />
             </div>
-          </PageSection>
-          <PageSection title="Reviews">
-            <ReviewList rating={restaurant.rating} reviews={reviewsOf(restaurant.id, reviews)} />
-          </PageSection>
-          <PageSection title="Location">
-            <div className="grid grid-cols-1 gap-x-16 gap-y-6 lg:grid-cols-[1fr_2fr] xl:gap-x-20">
-              <div className="md:text-lg">
-                {whereabouts && <p className="font-semibold">{whereabouts}</p>}
-                <p className="text-ink-soft">{restaurant.walkMinutes} min walk</p>
-                <DirectionsLinks location={restaurant.location} />
-              </div>
-              {/* Drawing a map is heavy enough to make the opening animation stutter, so it comes after. */}
-              {isBrowser && (
-                <Suspense fallback={mapSpace}>
-                  {hasArrived ? <PlaceMap location={restaurant.location} /> : mapSpace}
-                </Suspense>
-              )}
-            </div>
-          </PageSection>
-        </div>
+            {/* Drawing a map is heavy enough to make the opening animation stutter, so it comes after. */}
+            {isBrowser && (
+              <Suspense fallback={mapSpace}>
+                {hasArrived ? <PlaceMap location={restaurant.location} /> : mapSpace}
+              </Suspense>
+            )}
+          </div>
+        </PageSection>
       </div>
     </div>
   );
@@ -107,7 +105,8 @@ function BackLink() {
 
 function PageSection({ title, children }: { title: (typeof sections)[number]; children: ReactNode }) {
   return (
-    <section>
+    // The line runs from edge to edge, while the lines inside a section stop at the text.
+    <section className="page-container border-line py-12 not-first-of-type:border-t first-of-type:pt-10 md:py-16 md:first-of-type:pt-14 lg:py-20">
       {/* The margin keeps the title clear of the navbar and the links that stay on top. */}
       <h2
         data-section={title}
