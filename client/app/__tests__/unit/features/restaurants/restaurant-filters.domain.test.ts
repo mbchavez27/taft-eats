@@ -19,6 +19,7 @@ function restaurant(id: string, cuisine: string, minPrice: number, walkMinutes: 
     isOpen: true,
     closesAt: "21:00",
     tags: [],
+    menuPhotos: [{ small: "s.webp", medium: "m.webp", large: "l.webp" }],
   };
 }
 

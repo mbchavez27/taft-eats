@@ -4,12 +4,13 @@ import { useLocation, useNavigate } from "react-router";
 import PageLink from "~/components/shared/PageLink";
 import DirectionsLinks from "../components/DirectionsLinks";
 import MenuList from "../components/MenuList";
+import MenuPhotos from "../components/MenuPhotos";
 import RestaurantHero from "../components/RestaurantHero";
 import ReviewList from "../components/ReviewList";
 import SectionLinks from "../components/SectionLinks";
 import { describePlace, type Landmark } from "../domain/landmark.domain";
 import { addressOfRestaurant } from "../domain/restaurant-page.domain";
-import type { Restaurant } from "../domain/restaurant.domain";
+import { shownMenuPhotos, type Restaurant } from "../domain/restaurant.domain";
 import { reviewsOf, type Review } from "../domain/review.domain";
 import { useCurrentSection } from "../hooks/use-current-section";
 import { useHasArrived } from "../hooks/use-has-arrived";
@@ -51,7 +52,10 @@ export default function RestaurantPage({ restaurant, reviews, landmarks }: Props
         <SectionLinks sections={sections} current={current} onJump={jumpTo} />
         <div className="page-container space-y-14 pt-10 pb-16 md:space-y-20 md:pt-14 md:pb-24 lg:space-y-24">
           <PageSection title="Menu">
-            <MenuList menu={restaurant.menu ?? []} />
+            <div className="space-y-10 md:space-y-12">
+              <MenuPhotos photos={shownMenuPhotos(restaurant)} />
+              <MenuList menu={restaurant.menu ?? []} />
+            </div>
           </PageSection>
           <PageSection title="Reviews">
             <ReviewList rating={restaurant.rating} reviews={reviewsOf(restaurant.id, reviews)} />

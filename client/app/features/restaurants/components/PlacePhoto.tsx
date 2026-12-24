@@ -1,4 +1,5 @@
 import type { Photo } from "../domain/restaurant.domain";
+import { sourcesOf } from "./photo-sources";
 
 type Props = {
   photo?: Photo;
@@ -15,8 +16,7 @@ export default function PlacePhoto({ photo, sizes, load, alt = "" }: Props) {
   if (!photo) return null;
   return (
     <img
-      src={photo.small}
-      srcSet={`${photo.small} 640w, ${photo.medium} 1280w, ${photo.large} 2560w`}
+      {...sourcesOf(photo)}
       sizes={sizes}
       alt={alt}
       loading={load ? "eager" : "lazy"}

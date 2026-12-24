@@ -1,7 +1,7 @@
 import type { Photo, Restaurant } from "../domain/restaurant.domain";
 import { sampleMenus } from "./menus";
 
-const places: readonly Restaurant[] = [
+const places: readonly Omit<Restaurant, "menuPhotos">[] = [
   {
     id: "kanto-kusina",
     name: "Kanto Kusina",
@@ -271,9 +271,27 @@ const samplePhotos: readonly Photo[] = ["", "-dim-sum", "-dumplings"].map((name)
 /** Places with fewer photos than the rest, to see how those look too. */
 const photoCounts: Readonly<Record<string, number>> = { "seoul-bowl": 1, "siopao-stop": 2 };
 
+function menuPage(name: string): Photo {
+  return {
+    small: `/sample-menu-${name}-640.webp`,
+    medium: `/sample-menu-${name}-1280.webp`,
+    large: `/sample-menu-${name}-2560.webp`,
+  };
+}
+
+/** The same drawn menu for every place. */
+const sampleMenuPhotos: Restaurant["menuPhotos"] = [menuPage("board"), menuPage("paper"), menuPage("green")];
+
+/** Places with the fewest and the most pictures, to see how those look too. */
+const menuPhotosOf: Readonly<Record<string, Restaurant["menuPhotos"]>> = {
+  "seoul-bowl": [menuPage("board")],
+  "siopao-stop": [...sampleMenuPhotos, ...sampleMenuPhotos, ...sampleMenuPhotos, menuPage("board")],
+};
+
 /** Made-up places, at made-up spots around DLSU, for designing the feed. Replace with API data once the backend exists. */
 export const sampleRestaurants: readonly Restaurant[] = places.map((place) => ({
   ...place,
   menu: sampleMenus[place.id],
+  menuPhotos: menuPhotosOf[place.id] ?? sampleMenuPhotos,
   photos: samplePhotos.slice(0, photoCounts[place.id]),
 }));

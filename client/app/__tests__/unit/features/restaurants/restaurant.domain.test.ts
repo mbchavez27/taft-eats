@@ -3,6 +3,7 @@ import {
   bannerPhotos,
   formatClosingTime,
   formatPriceRange,
+  shownMenuPhotos,
   summarizeFeed,
   type Restaurant,
 } from "~/features/restaurants/domain/restaurant.domain";
@@ -18,6 +19,7 @@ function restaurantWithPrice(min: number, max: number): Restaurant {
     isOpen: true,
     closesAt: "21:00",
     tags: [],
+    menuPhotos: [{ small: "s.webp", medium: "m.webp", large: "l.webp" }],
   };
 }
 
@@ -67,5 +69,19 @@ describe("bannerPhotos", () => {
 
   it("is empty when nobody added photos", () => {
     expect(bannerPhotos({})).toEqual([]);
+  });
+});
+
+describe("shownMenuPhotos", () => {
+  const photo = (name: number) => ({ small: `${name}-s`, medium: `${name}-m`, large: `${name}-l` });
+
+  it("keeps the first 10, in order", () => {
+    const rest = Array.from({ length: 11 }, (_, index) => photo(index + 2));
+    const shown = shownMenuPhotos({ menuPhotos: [photo(1), ...rest] });
+    expect(shown).toEqual([photo(1), ...rest.slice(0, 9)]);
+  });
+
+  it("shows a single one", () => {
+    expect(shownMenuPhotos({ menuPhotos: [photo(1)] })).toEqual([photo(1)]);
   });
 });

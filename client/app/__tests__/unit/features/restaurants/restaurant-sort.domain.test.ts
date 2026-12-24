@@ -13,6 +13,7 @@ function place(id: string, changes: Partial<Restaurant> = {}): Restaurant {
     isOpen: true,
     closesAt: "21:00",
     tags: [],
+    menuPhotos: [{ small: "s.webp", medium: "m.webp", large: "l.webp" }],
     ...changes,
   };
 }

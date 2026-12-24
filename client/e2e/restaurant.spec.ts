@@ -68,6 +68,27 @@ test("has no arrows for a place with one photo", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Next photo" })).toBeHidden();
 });
 
+test("opens a menu picture full screen, zooms in and returns to the last one", async ({ page }) => {
+  await page.goto("/restaurants/kanto-kusina");
+  const viewer = page.getByRole("dialog", { name: "Menu pictures" });
+  // The button only works once the page's scripts are running, so try until it does.
+  await expect(async () => {
+    await page.getByRole("button", { name: "Open menu page 2 of 3" }).click({ timeout: 1000 });
+    await expect(viewer).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  await expect(viewer.getByRole("button", { name: "Zoom in on page 2" })).toBeInViewport({ ratio: 0.9 });
+
+  await viewer.getByRole("button", { name: "Zoom in on page 2" }).click();
+  await viewer.getByRole("button", { name: "Zoom out of page 2" }).click();
+  await expect(viewer.getByRole("button", { name: "Zoom in on page 2" })).toBeVisible();
+
+  await viewer.getByRole("button", { name: "Next menu page" }).click();
+  await expect(viewer.getByRole("button", { name: "Zoom in on page 3" })).toBeInViewport({ ratio: 0.9 });
+  await page.keyboard.press("Escape");
+  await expect(viewer).toBeHidden();
+  await expect(page.getByRole("button", { name: "Open menu page 3 of 3" })).toBeFocused();
+});
+
 test("shows which section is being read", async ({ page }) => {
   await page.goto("/restaurants/kanto-kusina");
   const current = page.getByRole("navigation", { name: "On this page" }).locator("[aria-current]");

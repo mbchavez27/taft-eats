@@ -37,6 +37,8 @@ export type Restaurant = Readonly<{
   rating?: Readonly<{ average: number; reviewCount: number; starCounts: StarCounts }>;
   /** Absent until someone adds it. */
   menu?: readonly MenuGroup[];
+  /** Pictures of the printed menu or the board. Every place has at least one. */
+  menuPhotos: readonly [Photo, ...Photo[]];
   /** The first one is the cover, which cards show. Absent until someone adds them. */
   photos?: readonly Photo[];
 }>;
@@ -46,6 +48,12 @@ const maxBannerPhotos = 3;
 
 export function bannerPhotos({ photos = [] }: Pick<Restaurant, "photos">): readonly Photo[] {
   return photos.slice(0, maxBannerPhotos);
+}
+
+const maxMenuPhotos = 10;
+
+export function shownMenuPhotos({ menuPhotos }: Pick<Restaurant, "menuPhotos">): readonly Photo[] {
+  return menuPhotos.slice(0, maxMenuPhotos);
 }
 
 export type FeedSummary = Readonly<{ count: number; lowestPrice: number }>;
