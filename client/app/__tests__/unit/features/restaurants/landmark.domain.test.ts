@@ -1,11 +1,15 @@
 import { describe, expect, it } from "vitest";
 import {
+  closestToCampus,
   describePlace,
+  isAroundTaft,
   landmarksWithFood,
+  nearestTo,
   pageIndexOf,
   pagesOf,
   pickLandmark,
   restaurantsAt,
+  titleOfLandmark,
   type Landmark,
 } from "~/features/restaurants/domain/landmark.domain";
 import type { Restaurant } from "~/features/restaurants/domain/restaurant.domain";
@@ -29,7 +33,9 @@ function place(id: string, changes: Partial<Restaurant> = {}): Restaurant {
     location: { latitude: 14.6, longitude: 121 },
     isOpen: true,
     closesAt: "21:00",
+    isClaimed: false,
     tags: [],
+    menuPhotos: [{ small: "s.webp", medium: "m.webp", large: "l.webp" }],
     ...changes,
   };
 }
@@ -66,13 +72,49 @@ describe("pickLandmark", () => {
     expect(pickLandmark([mall, school], "school")).toBe(school);
   });
 
-  it("falls back to the first one when the choice is missing or unknown", () => {
-    expect(pickLandmark([mall, school], null)).toBe(mall);
-    expect(pickLandmark([mall, school], "moon")).toBe(mall);
+  it("finds nothing when the choice is missing or unknown", () => {
+    expect(pickLandmark([mall, school], null)).toBeUndefined();
+    expect(pickLandmark([mall, school], "moon")).toBeUndefined();
+  });
+});
+
+describe("titleOfLandmark", () => {
+  it("says inside for a building and near for a school", () => {
+    expect(titleOfLandmark(mall)).toBe("Inside Mall");
+    expect(titleOfLandmark(school)).toBe("Near School");
+  });
+});
+
+describe("closestToCampus", () => {
+  it("puts the shortest walk first, with closed places last", () => {
+    const places = [place("closed", { walkMinutes: 1, isOpen: false }), place("far", { walkMinutes: 9 }), place("near", { walkMinutes: 2 })];
+    expect(ids(closestToCampus(places))).toEqual(["near", "far", "closed"]);
   });
 
-  it("finds nothing when there are no landmarks", () => {
-    expect(pickLandmark([], "mall")).toBeUndefined();
+  it("shows 10 at most", () => {
+    expect(closestToCampus(Array.from({ length: 11 }, (_, index) => place(`${index}`)))).toHaveLength(10);
+  });
+});
+
+describe("nearestTo", () => {
+  it("puts the nearest first, with closed places last", () => {
+    const places = [
+      place("closed", { location: metersNorth(0), isOpen: false }),
+      place("far", { location: metersNorth(500) }),
+      place("near", { location: metersNorth(100) }),
+    ];
+    expect(ids(nearestTo(metersNorth(0), places))).toEqual(["near", "far", "closed"]);
+  });
+
+  it("shows 10 at most", () => {
+    expect(nearestTo(metersNorth(0), Array.from({ length: 11 }, (_, index) => place(`${index}`)))).toHaveLength(10);
+  });
+});
+
+describe("isAroundTaft", () => {
+  it("means within 3 km of a landmark", () => {
+    expect(isAroundTaft(metersNorth(2999), [mall])).toBe(true);
+    expect(isAroundTaft(metersNorth(3001), [mall])).toBe(false);
   });
 });
 

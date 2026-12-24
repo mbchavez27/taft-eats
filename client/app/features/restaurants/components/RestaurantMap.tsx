@@ -43,6 +43,7 @@ export default function RestaurantMap({ restaurants, listAddress }: Props) {
   if (hasFailed) return <MapUnavailable listAddress={listAddress} />;
 
   return (
+    // eslint-disable-next-line jsx-a11y/no-static-element-interactions -- Escape works from any pin or button inside.
     <div
       onKeyDown={(event) => {
         if (event.key === "Escape" && selected) closeCard();

@@ -19,7 +19,7 @@ export default function ArrowButton({ label, Icon, isEnabled, className, onPress
       onClick={() => {
         if (isEnabled) onPress();
       }}
-      className={`size-11 md:size-9 cursor-pointer items-center justify-center rounded-md text-ink active:opacity-70 aria-disabled:cursor-default ${className}`}
+      className={`size-11 md:size-9 cursor-pointer items-center justify-center rounded-md active:opacity-70 aria-disabled:cursor-default ${className}`}
     >
       <Icon aria-hidden="true" className="size-5" />
     </button>

@@ -23,6 +23,7 @@ Defined in `app/app.css`. Use these names, not raw values or Tailwind's own grey
 | `primary` | `#326F33` | Navbar, and the accent on the page |
 | `primary-soft` | `#E6EDDB` | Active filters, and tiles with no photo |
 | `line` | `#E5DCC9` | Dividers. At 60% (`bg-line/60`), the fill of unused filters |
+| `claim` | `#8A2B35` | Only the "Not claimed yet" badge |
 
 ## Type
 
@@ -64,7 +65,9 @@ Numbers use `tabular-nums`. Titles have no full stop; only the wordmark does.
 
 - The home title stands alone, with no summary under it. The count is only read out to screen readers when it changes.
 - One line holds the filters, a thin divider, then landmarks. Below 1280px the landmarks get their own line and the divider is hidden.
-- With no filters on, a row of food at the chosen landmark sits above All places. Buildings show what is inside them, schools what is within 400 m. It shows every place, open ones first. A landmark with no places does not show.
+- With no filters on, a titled row sits above All places. Its title says what it holds: "Inside UMall" or "Near DLSU" for the chosen landmark, or else "Nearest to you" or "Closest to campus", 10 places at most. Pressing the chosen landmark again lets go of it.
+- "Use my location" ("Near me" on phones), a sand button, sits at the right of "Closest to campus". The browser asks for permission by itself on every visit until they allow it. The button says "Finding you…" ("Finding…" on phones) meanwhile, and stays for anyone who said no. The location stays on their device: never send, save or put it in the web address. Farther than 3 km from Taft, the row stays on campus and says why.
+- At a landmark, buildings show what is inside them, schools what is within 400 m. The row shows every place there, open ones first. A landmark with no places does not show.
 - Each group starts with a small label on the same line, 15px semibold `ink`: "Filter by" and "Landmarks". On phones the label goes above, because the options need the full width.
 - Landmarks come 5 to a page, with small arrows and "1/2" at the end of the line. Turning the page does not change the food; picking a landmark does. Names are short, and screen readers get the full name. On phones all of them are in one line to swipe, with a fade at the edge.
 - The row of food scrolls sideways. On phones and tablets the next card peeks in; laptops get arrow buttons on the outer edges of the cards when there is more.
@@ -78,9 +81,10 @@ Numbers use `tabular-nums`. Titles have no full stop; only the wordmark does.
 
 A photo that fills a small card (square on phones, 4:3 from `sm`), with only the name (15px, 16px from `sm`), price and rating on top at the bottom left.
 
+- The same badge, smaller, fades in at the top right with the details, and never shows before that.
 - Everything else slides up in 300ms on hover, keyboard focus or a tap: cuisine, walk, reviews, closing time and up to two tags. Screen readers always get it all. "Closed" always shows.
 - A black layer covers the photo: 40% everywhere, and about 65% or more behind the words, growing with them. Do not make it lighter there, or the words get hard to read on bright photos.
-- The photo is a plain `line` box until places have real photos.
+- Places without a photo show a plain `line` box. For now the sample places share three test photos, `public/sample-restaurant-*.webp`, from Unsplash on Wikimedia Commons, all CC0: https://commons.wikimedia.org/wiki/File:Pho_for_Dinner_(Unsplash).jpg, https://commons.wikimedia.org/wiki/File:Dim_Sum_Dinner_(Unsplash).jpg and https://commons.wikimedia.org/wiki/File:Dumplings_(Unsplash).jpg
 - Facts are separated by a middle dot. Long names wrap; they are never cut off.
 - Closed places say "Closed" in words, and their photo is darker.
 - Tags are small dark `rounded-sm` labels, not pills.
@@ -94,12 +98,21 @@ A photo that fills a small card (square on phones, 4:3 from `sm`), with only the
 - A selected place opens a card at the bottom with all its facts (`RestaurantFacts`).
 - Keep the map credit line visible. OpenStreetMap requires it.
 
+## Buttons
+
+Two looks, from `button-style.ts`, for buttons and for links that act like one. Never green underlined text.
+
+- **Solid**: `primary` with cream text, for the main next step, such as See details and Directions. 44px tall, at least 20px below the text above it, or 8px in the small map card.
+- **Sand**: `line` at 60% with `ink` text, full `line` on hover, for small helpers beside something else, such as Clear filters. As tall as the filters. Never green, because green means a filter is on. Beside a solid button, use the tall one (`tallSandButtonStyle`), so both are the same size.
+- Text is 15px medium. A 16px icon helps: an arrow for where it leads, an ✕ to clear. Corners are `rounded-md`.
+
 ## Form controls
 
 - Filters, landmarks and the sort share one look (`control-style.ts`): a 16px icon (not on landmarks, where it would only repeat) and 15px `ink-soft` text, `rounded-md`, with no outline and no pill. They get a sand fill on hover (`bg-line/60`) and a green one when in use (`bg-primary-soft text-primary font-medium`), in 200ms.
 - They are 44px tall on phones, with the fill painted 4px inside, and 36px from `md`.
 - A filter in use also changes its text to the choice, so color is never the only sign.
 - Use the browser's own dropdowns, and give every control a label. The real dropdown is invisible on top of the small text and stays at 16px, so iPhones don't zoom in when tapped (`SelectMenu`).
+- Boxes to type in are 44px tall with 16px text, a 1px `ink-soft` border at 70% and the label above. A mistake is told in words under its box, with an icon and a thicker `ink` border, and the first wrong box gets the focus.
 - Buttons, filters and navbar links dim while pressed (`active:opacity-70`).
 
 ## Motion
@@ -109,13 +122,19 @@ Color transitions of 200ms at most, and none when the visitor prefers reduced mo
 ## Restaurant page
 
 - A click or tap anywhere on a card opens `/restaurants/<id>`. The page uses the full width: the photo touches both edges and cream covers the Taft photo at the sides (`handle.isFullWidth` on the route). Text keeps the `page-container` spacing.
-- The card's photo grows to the full width in 450ms, and shrinks back into the same card on the way back. Only the photo moves. Words fade. Nothing moves with reduced motion. The names that connect the two are in `app.css`.
+- The card becomes the page: its photo and name move and grow as one piece, 500ms to open and 350ms to go back. The other words leave in 70ms and arrive late, and the menu rises 24px. The page being left stays underneath, so the screen is never empty. On laptops the cream sheet widens to the edges together with the photo, and narrows with it on the way back. Names longer than one line fade instead. Nothing moves with reduced motion, or after a swipe back that the phone already animated. Every way out plays it: Back, the logo, the list and map switch, search, sign in and the sidebar (`PageLink`). If the next page has no such card, the photo shrinks a little and fades. The timings are in `app.css`.
 - The photo is at least half the screen tall (56% from `lg`), with the name (30px on phones to 60px on laptops) and quick facts on it.
-- Give everything room: 56px between sections on phones, 80px from `md`, 96px from `lg`. 40 to 48px between menu groups, 16px above and below each dish, 64 to 80px between columns.
-- Section titles are 24px bold, 28px from `md`. Group titles are 18px semibold `primary`, 20px from `md`. Dishes are 16px, 18px from `md`.
-- The menu shows everything, grouped by kind. Names on the left, bold prices lined up on the right, a hairline between dishes. Two columns from `md` and never more, so prices stay close. Add a description only when the name doesn't explain the food.
-- Links to Menu, Reviews and Location stay under the navbar while scrolling.
-- Directions open OpenStreetMap in a new tab with only the destination filled in. Never ask for the visitor's location.
+- The banner holds up to 3 photos, and the first is the one on the card. People swipe them, or use the arrows with the number between them (`‹ 1/3 ›`) at the top right, across from Back. It never moves by itself. With one photo there are no arrows.
+- Give everything room: 48px above and below the line between sections on phones, 64px from `md`, 80px from `lg`. 40 to 48px between menu groups, 24px between dishes, 28px from `md`, 64 to 80px between columns.
+- Section titles are 24px bold, 28px from `md`. Group titles are 18px bold `primary`, 20px from `md`. Dishes are 16px, 18px from `md`.
+- Pictures of the menu come first: 1 to 10, upright (3:4), in a row that scrolls sideways like the one on the home page (`SidewaysRow`). A click opens one full screen on `ink`, never cropped, with Close at the left and `‹ 2/10 ›` at the right. A tap on it zooms in 2.5 times on that spot, and another zooms out. The typed list always stays below, because nobody can search or listen to a picture. The test pictures, `public/sample-menu-*.webp`, are drawn by us.
+- Lines stay subtle: a 1px `line`, never a thick band or a background color. Only names of dish groups get a stronger one. Between Menu, Reviews and Location it runs edge to edge. Inside a section it stops at the text.
+- A section with two parts gives each a title: 20px bold `ink`, 22px from `md` (`partTitleStyle`). Menu has "Pictures" and "Dishes and prices", and Reviews has "Ratings" and "Latest reviews". A line sits between them when they stack, 40px from each, 48px from `md`. Side by side they need none. Without a typed list, only the pictures and a short sentence stay.
+- The typed menu shows everything, grouped by kind. Names on the left, semibold prices lined up on the right, and faint dots leading from one to the other on the same baseline (hidden from screen readers, and left out where the menu is under 12rem wide, so large text fits; there a price may drop below its dish). Each group name has its number of items across from it ("6 items") and a 2px line of 30% `primary` below, the one line stronger than the rest. No lines between dishes. Dish names are medium weight, and descriptions are `ink-soft`, 4px below, never under the price. Two columns from `md` and never more, so prices stay close. Like a printed menu, a group stays in one column and reads straight down. Only a lone group splits over both. Add a description only when the name doesn't explain the food.
+- The label at the top right of the banner says who looks after the page (`ClaimBadge`): "Claimed by owner" with a check, on `primary`, or "Not claimed yet" with a store icon, on `claim` maroon. Both have `surface` words and a thin `surface` edge, so they show on dark photos. It sits before the photo arrows, and under them on phones.
+- Until a place is claimed, "Add an item", a sand button with a plus, sits across from "Dishes and prices". It opens a small `surface` dialog with one column of boxes. A claimed place has no button, because its owner looks after the menu. For now, added items last until a reload, and the form says so. With the backend it needs an account, and the server checks that the place is still unclaimed.
+- Links to Menu, Reviews and Location stay under the navbar while scrolling. The one being read has the same soft green fill as a filter in use, and it is Location at the very bottom. A tapped one turns on right away, without lighting up the ones it passes.
+- "Directions on" offers Google Maps (solid) and OpenStreetMap (tall sand), side by side. Both are plain links that open walking directions in a new tab with only the destination filled in, so they need no key or payment. Never add the visitor's location.
 
 ## App icon
 

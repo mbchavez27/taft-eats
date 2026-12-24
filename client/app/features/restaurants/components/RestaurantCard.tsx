@@ -1,5 +1,7 @@
 import { describeHours, formatPriceRange, type Restaurant } from "../domain/restaurant.domain";
 import { useOpenedCard, type CardList } from "../hooks/use-opened-card";
+import ClaimBadge from "./ClaimBadge";
+import PlacePhoto from "./PlacePhoto";
 import RestaurantLink from "./RestaurantLink";
 
 type Props = { restaurant: Restaurant; list: CardList };
@@ -13,8 +15,8 @@ const maxTags = 2;
  * into it. Screen readers always get everything.
  */
 export default function RestaurantCard({ restaurant, list }: Props) {
-  const { id, name, cuisine, price, rating, walkMinutes, tags, isOpen } = restaurant;
-  const { cardRef, isMoving, markOpened } = useOpenedCard(id, list);
+  const { id, name, cuisine, price, rating, walkMinutes, tags, isOpen, isClaimed, photos } = restaurant;
+  const { cardRef, nameRef, isMoving, isNameMoving, markOpened } = useOpenedCard(id, list);
 
   return (
     <article
@@ -28,19 +30,25 @@ export default function RestaurantCard({ restaurant, list }: Props) {
       />
       <div
         aria-hidden="true"
-        className={`absolute inset-0 -z-10 overflow-clip rounded-md bg-line ${isMoving ? "[view-transition-name:restaurant-photo]" : ""}`}
+        className={`absolute inset-0 -z-10 bg-line ${isMoving ? "[view-transition-name:restaurant-photo]" : ""}`}
       >
-        <div className={`size-full ${isOpen ? "bg-black/40" : "bg-black/60"}`} />
+        <PlacePhoto photo={photos?.[0]} sizes="(min-width: 80rem) 22vw, (min-width: 48rem) 30vw, 50vw" />
+        <div className={`relative size-full ${isOpen ? "bg-black/40" : "bg-black/60"}`} />
       </div>
       {/* The darker part belongs to the words, so they stay readable on any photo, however long the
           name is. The space above them is where it fades out. */}
       <div
-        className={`col-start-1 row-start-1 self-end bg-[linear-gradient(to_top,rgb(0_0_0/0.6),rgb(0_0_0/0.45)_calc(100%-2rem),transparent)] px-3 pt-8 pb-3 sm:px-4 sm:pb-3.5 ${isMoving ? "[view-transition-name:card-words]" : ""}`}
+        className={`col-start-1 row-start-1 self-end bg-[linear-gradient(to_top,rgb(0_0_0/0.6),rgb(0_0_0/0.45)_calc(100%-2.5rem),transparent)] px-3 pt-10 pb-3 sm:px-4 sm:pb-3.5 ${isMoving ? "[view-transition-name:card-words]" : ""}`}
       >
         <h3 className="text-[0.9375rem] leading-snug font-bold sm:text-base">
           {/* Its click area covers the whole card. The card shows the focus outline for it. */}
           <RestaurantLink restaurantId={id} onOpen={markOpened} className="outline-none after:absolute after:inset-0 after:z-10">
-            {name}
+            <span
+              ref={nameRef}
+              className={`block w-fit ${isNameMoving ? "[view-transition-name:restaurant-title]" : ""}`}
+            >
+              {name}
+            </span>
           </RestaurantLink>
         </h3>
         <p className="tabular-nums">
@@ -76,6 +84,10 @@ export default function RestaurantCard({ restaurant, list }: Props) {
           </div>
         </div>
       </div>
+      {/* Fits in the space above the words, so the two never touch. */}
+      <p className={`absolute top-2 right-2 flex ${isMoving ? "[view-transition-name:card-badge]" : ""}`}>
+        <ClaimBadge isClaimed={isClaimed} isOnCard />
+      </p>
     </article>
   );
 }

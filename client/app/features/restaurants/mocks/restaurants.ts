@@ -1,7 +1,7 @@
-import type { Restaurant } from "../domain/restaurant.domain";
+import type { Photo, Restaurant } from "../domain/restaurant.domain";
 import { sampleMenus } from "./menus";
 
-const places: readonly Restaurant[] = [
+const places: readonly Omit<Restaurant, "menuPhotos" | "isClaimed">[] = [
   {
     id: "kanto-kusina",
     name: "Kanto Kusina",
@@ -261,8 +261,41 @@ const places: readonly Restaurant[] = [
   },
 ];
 
+/** The same photos for every place, only to see how the app looks with photos. */
+const samplePhotos: readonly Photo[] = ["", "-dim-sum", "-dumplings"].map((name) => ({
+  small: `/sample-restaurant${name}-640.webp`,
+  medium: `/sample-restaurant${name}-1280.webp`,
+  large: `/sample-restaurant${name}-2560.webp`,
+}));
+
+/** Places with fewer photos than the rest, to see how those look too. */
+const photoCounts: Readonly<Record<string, number>> = { "seoul-bowl": 1, "siopao-stop": 2 };
+
+function menuPage(name: string): Photo {
+  return {
+    small: `/sample-menu-${name}-640.webp`,
+    medium: `/sample-menu-${name}-1280.webp`,
+    large: `/sample-menu-${name}-2560.webp`,
+  };
+}
+
+/** The same drawn menu for every place. */
+const sampleMenuPhotos: Restaurant["menuPhotos"] = [menuPage("board"), menuPage("paper"), menuPage("green")];
+
+/** Places with the fewest and the most pictures, to see how those look too. */
+const menuPhotosOf: Readonly<Record<string, Restaurant["menuPhotos"]>> = {
+  "seoul-bowl": [menuPage("board")],
+  "siopao-stop": [...sampleMenuPhotos, ...sampleMenuPhotos, ...sampleMenuPhotos, menuPage("board")],
+};
+
+/** Places whose owner looks after the page. */
+const claimedIds: ReadonlySet<string> = new Set(["kanto-kusina", "umi-corner", "siopao-stop", "study-cup", "basil-republic", "curry-club"]);
+
 /** Made-up places, at made-up spots around DLSU, for designing the feed. Replace with API data once the backend exists. */
 export const sampleRestaurants: readonly Restaurant[] = places.map((place) => ({
   ...place,
+  isClaimed: claimedIds.has(place.id),
   menu: sampleMenus[place.id],
+  menuPhotos: menuPhotosOf[place.id] ?? sampleMenuPhotos,
+  photos: samplePhotos.slice(0, photoCounts[place.id]),
 }));

@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import { sandButtonStyle } from "~/components/shared/button-style";
 import ComingSoon from "~/components/shared/ComingSoon";
 
 export function meta() {
@@ -12,7 +13,7 @@ export default function SignIn() {
         New here?{" "}
         <Link
           to="/sign-up"
-          className="inline-flex h-11 items-center font-medium text-primary underline underline-offset-4 active:opacity-70"
+          className={`ml-1.5 ${sandButtonStyle}`}
         >
           Sign up
         </Link>

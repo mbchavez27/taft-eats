@@ -13,6 +13,19 @@ updates:
       # One pull request for everything small. Big version jumps come on their own.
       small-updates:
         update-types: [minor, patch]
+    # Big jumps that can't work yet. Take a line out once its reason is gone.
+    ignore:
+      # Has to match the Node version in ci.yml and the Dockerfile.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+      # typescript-eslint doesn't support TypeScript 7.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
+      # eslint-plugin-jsx-a11y doesn't support ESLint 10.
+      - dependency-name: eslint
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@eslint/js"
+        update-types: ["version-update:semver-major"]
     commit-message:
       prefix: chore
       include: scope

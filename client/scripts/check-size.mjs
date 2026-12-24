@@ -1,0 +1,28 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { gzipSync } from "node:zlib";
+
+/**
+ * Keeps the site light on mobile data. Run it after a build. Sizes are compressed, the way phones
+ * download them. Raise a limit only for something visitors are happy to wait for.
+ */
+const folder = new URL("../build/client/assets/", import.meta.url);
+const limits = [
+  { name: "Code of every page", limitKb: 180, counts: (file) => /\.m?js$/.test(file) && !file.startsWith("maplibre-gl") },
+  { name: "Styles", limitKb: 25, counts: (file) => file.endsWith(".css") },
+  { name: "Map, only when one shows", limitKb: 460, counts: (file) => /^maplibre-gl.*js$/.test(file) },
+];
+
+const files = readdirSync(folder);
+let isTooHeavy = false;
+
+for (const { name, limitKb, counts } of limits) {
+  const matches = files.filter(counts);
+  // A limit that counts nothing would pass forever.
+  if (matches.length === 0) throw new Error(`Found no files for "${name}" in ${folder.pathname}`);
+  const kb = matches.reduce((sum, file) => sum + gzipSync(readFileSync(new URL(file, folder))).length, 0) / 1024;
+  const isOver = kb > limitKb;
+  isTooHeavy ||= isOver;
+  console.log(`${isOver ? "TOO HEAVY" : "ok"}  ${name}: ${kb.toFixed(1)} KB of ${limitKb} KB`);
+}
+
+process.exitCode = isTooHeavy ? 1 : 0;

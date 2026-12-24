@@ -1,7 +1,6 @@
 import { RestaurantFeed, sampleLandmarks, sampleRestaurants } from "~/features/restaurants";
-import type { Route } from "./+types/home";
 
-export function meta({}: Route.MetaArgs) {
+export function meta() {
   return [
     { title: "Taft Eats" },
     {

@@ -10,6 +10,8 @@
   --color-primary: #326f33;
   --color-primary-soft: #e6eddb;
   --color-line: #e5dcc9;
+  /* Only for places no owner has claimed yet. */
+  --color-claim: #8a2b35;
 
   --font-sans: "Inter Variable", sans-serif;
 }
@@ -45,49 +47,282 @@
   }
 }
 
-/* Opening a restaurant: the card's photo grows to the full width, and shrinks back on the way out.
-   The words on it fade, because stretching them would look wrong. */
+/* Turning a card into a restaurant's page, and back.
+   The photo and name move as one piece. Everything else fades around them.
+   The root layout marks full width pages. The mark is there while opening and already gone while
+   going back, which is how the rules below tell the two apart.
+   Each fade must belong to one direction only. Safari remembers a finished animation, so one shared
+   by both would not play again on the way back. */
+:root {
+  --page-turn: 350ms;
+  --page-ease: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+:root[data-full-width] {
+  --page-turn: 500ms;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The same fade under its own name, for the page someone returns to. See the note on Safari above. */
+@keyframes reappear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes disappear {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 1.5rem;
+  }
+}
+
+@keyframes round-to-square {
+  from {
+    border-radius: var(--radius-md);
+  }
+}
+
+@keyframes square-to-round {
+  to {
+    border-radius: var(--radius-md);
+  }
+}
+
+/* Lets clicks through, so nobody has to wait for the animation. */
 ::view-transition {
+  pointer-events: none;
   background: var(--color-page);
 }
 
-/* The old page leaves before the new one arrives, so their words never mix. */
+/* The page being left stays put underneath, so the screen is never empty. */
 ::view-transition-old(root) {
-  animation-duration: 120ms;
+  animation: none;
+  mix-blend-mode: normal;
 }
 
 ::view-transition-new(root) {
-  animation-duration: 300ms;
-  animation-delay: 120ms;
+  animation: reappear 200ms ease-out both;
+  mix-blend-mode: normal;
 }
 
+:root[data-full-width]::view-transition-new(root) {
+  animation: appear 200ms 60ms ease-out both;
+}
+
+/* On laptops the cream sheet widens along with the photo until it covers the sides, and narrows on the
+   way back. `--side` is how much of the Taft photo still shows at each edge. The gap between it and the
+   sheet (4% from the edge, as in the root layout) is cut out, so the cream behind fills it. */
+@property --side {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+
+@property --middle {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+
+@keyframes widen-sheet {
+  from {
+    --side: 4%;
+  }
+}
+
+@keyframes narrow-sheet {
+  from {
+    --side: 0%;
+  }
+}
+
+@keyframes show-middle {
+  from {
+    --middle: 0;
+  }
+}
+
+@media (width >= 64rem) {
+  :root[data-full-width]::view-transition-old(root),
+  :root:not([data-full-width])::view-transition-new(root) {
+    mask-image: linear-gradient(
+      to right,
+      #000 var(--side),
+      transparent var(--side) 4%,
+      rgb(0 0 0 / var(--middle)) 4% 96%,
+      transparent 96% calc(100% - var(--side)),
+      #000 calc(100% - var(--side))
+    );
+  }
+
+  :root[data-full-width]::view-transition-old(root) {
+    animation: widen-sheet var(--page-turn) var(--page-ease) both;
+  }
+
+  :root[data-full-width]::view-transition-new(root) {
+    clip-path: inset(0 var(--side));
+    animation:
+      widen-sheet var(--page-turn) var(--page-ease) both,
+      appear 200ms 60ms ease-out both;
+  }
+
+  :root:not([data-full-width])::view-transition-new(root) {
+    --side: 4%;
+    animation:
+      narrow-sheet var(--page-turn) var(--page-ease) both,
+      show-middle 200ms ease-out both;
+  }
+}
+
+/* Photo. Above both pages, with the words above it. */
 ::view-transition-group(restaurant-photo) {
-  animation-duration: 450ms;
-  animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+  z-index: 1;
+  animation-duration: var(--page-turn);
+  animation-timing-function: var(--page-ease);
+}
+
+/* Crops both copies of the photo to the moving box, and eases its corners. */
+::view-transition-image-pair(restaurant-photo) {
+  overflow: clip;
+  animation: square-to-round var(--page-turn) var(--page-ease) both;
+}
+
+:root[data-full-width]::view-transition-image-pair(restaurant-photo) {
+  animation-name: round-to-square;
 }
 
 ::view-transition-old(restaurant-photo),
 ::view-transition-new(restaurant-photo) {
   height: 100%;
   object-fit: cover;
-  /* Crops both copies of the photo to the growing box, or they stick out of each other. */
-  overflow: clip;
-  animation-duration: 450ms;
+  animation-duration: var(--page-turn);
 }
 
-::view-transition-old(card-words),
-::view-transition-old(restaurant-words) {
-  animation-duration: 120ms;
+/* Leaving for a page without this card, such as the map: it shrinks a little and fades. */
+@keyframes step-back {
+  to {
+    opacity: 0;
+    scale: 0.92;
+  }
 }
 
-::view-transition-new(card-words),
-::view-transition-new(restaurant-words) {
-  animation-duration: 250ms;
-  animation-delay: 250ms;
+:root:not([data-full-width])::view-transition-old(restaurant-photo):only-child {
+  animation: step-back 250ms var(--page-ease) both;
+}
+
+/* Name. Only the page's large copy shows, both ways: it stays sharp, and two copies would blur. */
+::view-transition-group(card-words),
+::view-transition-group(card-badge),
+::view-transition-group(restaurant-back),
+::view-transition-group(restaurant-facts) {
+  z-index: 2;
+}
+
+::view-transition-group(restaurant-title) {
+  z-index: 3;
+  animation-duration: var(--page-turn);
+  animation-timing-function: var(--page-ease);
+}
+
+::view-transition-old(restaurant-title),
+::view-transition-new(restaurant-title) {
+  top: 50%;
+  translate: 0 -50%;
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(restaurant-title),
+:root[data-full-width]::view-transition-old(restaurant-title) {
+  opacity: 0;
+}
+
+:root[data-full-width]::view-transition-new(restaurant-title) {
+  opacity: 1;
+}
+
+/* No card to move from or to, such as from the map or with a long name. */
+:root[data-full-width]::view-transition-new(restaurant-title):only-child {
+  animation: appear 250ms 200ms ease-out both;
+}
+
+:root:not([data-full-width])::view-transition-old(restaurant-title):only-child {
+  animation: disappear 100ms ease-out both;
+}
+
+/* The words around them leave at once and arrive late. */
+:root[data-full-width]::view-transition-old(card-words),
+:root[data-full-width]::view-transition-old(card-badge),
+:root:not([data-full-width])::view-transition-old(restaurant-back),
+:root:not([data-full-width])::view-transition-old(restaurant-facts),
+:root:not([data-full-width])::view-transition-old(restaurant-body) {
+  animation: disappear 70ms ease-out both;
+}
+
+:root[data-full-width]::view-transition-new(restaurant-back),
+:root[data-full-width]::view-transition-new(restaurant-facts) {
+  animation: appear 250ms 250ms ease-out both;
+}
+
+:root:not([data-full-width])::view-transition-new(card-words),
+:root:not([data-full-width])::view-transition-new(card-badge) {
+  animation: appear 200ms 130ms ease-out both;
+}
+
+:root[data-full-width]::view-transition-new(restaurant-body) {
+  animation: rise 320ms 180ms var(--page-ease) both;
+}
+
+/* The navbar stays on top and just switches, or its icons would show twice. */
+::view-transition-group(navbar) {
+  z-index: 4;
+}
+
+::view-transition-old(navbar) {
+  display: none;
+}
+
+::view-transition-new(navbar) {
+  animation: none;
+}
+
+/* The sidebar stays above everything while it slides away. */
+::view-transition-group(side-menu) {
+  z-index: 5;
+  animation: none;
+}
+
+::view-transition-old(side-menu) {
+  display: none;
+}
+
+::view-transition-new(side-menu) {
+  animation: none;
+}
+
+/* The phone already played its own swipe back. */
+:root[data-swiped-back]::view-transition-group(*),
+:root[data-swiped-back]::view-transition-image-pair(*),
+:root[data-swiped-back]::view-transition-old(*),
+:root[data-swiped-back]::view-transition-new(*) {
+  animation: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*),
+  ::view-transition-image-pair(*),
   ::view-transition-old(*),
   ::view-transition-new(*) {
     animation: none !important;

@@ -1,5 +1,5 @@
-import { Link } from "react-router";
 import NavTooltip from "~/components/shared/NavTooltip";
+import PageLink from "~/components/shared/PageLink";
 import { useViewLinks } from "../hooks/use-view-links";
 
 // The fill, the halves and the words must move together, so they share one timing.
@@ -27,7 +27,7 @@ export default function ViewSwitch() {
         />
       )}
       {links.map(({ view, label, Icon, to, isCurrent }) => (
-        <Link
+        <PageLink
           key={view}
           to={to}
           aria-label={label}
@@ -42,7 +42,7 @@ export default function ViewSwitch() {
             {label}
           </span>
           {!isCurrent && <NavTooltip label={label} />}
-        </Link>
+        </PageLink>
       ))}
     </div>
   );

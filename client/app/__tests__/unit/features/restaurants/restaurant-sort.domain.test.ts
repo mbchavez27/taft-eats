@@ -12,7 +12,9 @@ function place(id: string, changes: Partial<Restaurant> = {}): Restaurant {
     location: { latitude: 14.565, longitude: 120.993 },
     isOpen: true,
     closesAt: "21:00",
+    isClaimed: false,
     tags: [],
+    menuPhotos: [{ small: "s.webp", medium: "m.webp", large: "l.webp" }],
     ...changes,
   };
 }

@@ -22,3 +22,16 @@ npm run dev
 ```
 
 Then open http://localhost:5173
+
+## Check it
+
+```bash
+npm run typecheck   # types
+npm test            # rules, such as filters and prices
+npm run lint        # common mistakes in the code
+npm run unused      # leftover files, code and packages
+npm run test:e2e    # the real build, in phone and laptop browsers
+npm run size        # how heavy the site is, after test:e2e or a build
+```
+
+GitHub runs all of these on every push to `dev` and every pull request. It also looks for unsafe code and packages, and builds the Docker image.

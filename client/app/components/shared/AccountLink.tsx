@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { LuCircleUser } from "react-icons/lu";
-import { Link, useLocation } from "react-router";
+import { useLocation } from "react-router";
 import AccountCard from "./AccountCard";
+import PageLink from "./PageLink";
 
 const accountPages = ["/sign-in", "/sign-up"];
 
@@ -57,7 +58,7 @@ export default function AccountLink() {
         if (!event.currentTarget.contains(event.relatedTarget)) close();
       }}
     >
-      <Link
+      <PageLink
         ref={link}
         to="/sign-in"
         aria-current={isCurrentPage ? "page" : undefined}
@@ -78,7 +79,7 @@ export default function AccountLink() {
         <span className="max-w-40 truncate">
           Sign in
         </span>
-      </Link>
+      </PageLink>
       {/* Grows out of the link and shrinks back into it. `invisible` keeps the closed card away from
           the mouse, keyboard and screen readers. The padding joins the card to the link, so the
           mouse can cross without closing it. */}

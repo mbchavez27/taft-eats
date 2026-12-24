@@ -15,6 +15,9 @@ export type MenuGroup = Readonly<{ name: string; items: readonly MenuItem[] }>;
 /** How many reviews gave 5, 4, 3, 2 and 1 stars, in that order. */
 export type StarCounts = readonly [number, number, number, number, number];
 
+/** Addresses of the same photo, 640, 1280 and 2560 pixels wide. */
+export type Photo = Readonly<{ small: string; medium: string; large: string }>;
+
 export type Restaurant = Readonly<{
   id: string;
   name: string;
@@ -28,13 +31,32 @@ export type Restaurant = Readonly<{
   isOpen: boolean;
   /** 24-hour time, such as "21:00". */
   closesAt: string;
+  /** Whether the owner looks after this page. Until then, anyone can add to the menu. */
+  isClaimed: boolean;
   /** Short facts such as "Aircon", most useful first. */
   tags: readonly string[];
   /** Absent until the first review. */
   rating?: Readonly<{ average: number; reviewCount: number; starCounts: StarCounts }>;
   /** Absent until someone adds it. */
   menu?: readonly MenuGroup[];
+  /** Pictures of the printed menu or the board. Every place has at least one. */
+  menuPhotos: readonly [Photo, ...Photo[]];
+  /** The first one is the cover, which cards show. Absent until someone adds them. */
+  photos?: readonly Photo[];
 }>;
+
+/** More would make people swipe instead of read. */
+const maxBannerPhotos = 3;
+
+export function bannerPhotos({ photos = [] }: Pick<Restaurant, "photos">): readonly Photo[] {
+  return photos.slice(0, maxBannerPhotos);
+}
+
+const maxMenuPhotos = 10;
+
+export function shownMenuPhotos({ menuPhotos }: Pick<Restaurant, "menuPhotos">): readonly Photo[] {
+  return menuPhotos.slice(0, maxMenuPhotos);
+}
 
 export type FeedSummary = Readonly<{ count: number; lowestPrice: number }>;
 

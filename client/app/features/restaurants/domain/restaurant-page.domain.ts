@@ -8,11 +8,30 @@ export function addressOfRestaurant(id: string): string {
   return `/restaurants/${id}`;
 }
 
-/** Walking directions on OpenStreetMap. The start stays empty, so visitors fill in their own. */
-export function directionsAddress({ latitude, longitude }: Location): string {
-  const query = new URLSearchParams({
-    engine: "fossgis_osrm_foot",
-    route: `;${latitude},${longitude}`,
-  });
-  return `https://www.openstreetmap.org/directions?${query}`;
+export type DirectionsLink = Readonly<{ name: string; address: string }>;
+
+/** Walking directions, on the map most people use first. Neither gets a start, so visitors use their own. */
+export function directionsTo({ latitude, longitude }: Location): readonly [DirectionsLink, DirectionsLink] {
+  const place = `${latitude},${longitude}`;
+  const google = new URLSearchParams({ api: "1", destination: place, travelmode: "walking" });
+  const openStreetMap = new URLSearchParams({ engine: "fossgis_osrm_foot", route: `;${place}` });
+  return [
+    { name: "Google Maps", address: `https://www.google.com/maps/dir/?${google}` },
+    { name: "OpenStreetMap", address: `https://www.openstreetmap.org/directions?${openStreetMap}` },
+  ];
+}
+
+type SectionTitle<Section extends string> = Readonly<{ section: Section; top: number }>;
+
+/**
+ * The part of the page someone is reading: the last title that went past the line near the top.
+ * The last part can be too short to get that far, so it also counts at the bottom of the page.
+ */
+export function currentSection<Section extends string>(
+  titles: readonly SectionTitle<Section>[],
+  line: number,
+  isAtBottom: boolean,
+): Section | undefined {
+  const reached = isAtBottom ? titles.at(-1) : titles.filter(({ top }) => top <= line).at(-1);
+  return (reached ?? titles[0])?.section;
 }

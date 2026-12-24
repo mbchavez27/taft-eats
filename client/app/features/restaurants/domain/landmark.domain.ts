@@ -11,9 +11,13 @@ export type Landmark = Readonly<{
   location: Location;
 }>;
 
-export const landmarksPerPage = 5;
+const landmarksPerPage = 5;
 /** About a 5 minute walk. */
 const nearbyMeters = 400;
+/** Farther than this, "nearest to you" would not help anyone choose. */
+const aroundTaftMeters = 3000;
+/** The rest are in All places. */
+const maxFeatured = 10;
 
 /** What to eat at a landmark, open places first. */
 export function restaurantsAt(
@@ -35,9 +39,29 @@ export function landmarksWithFood(
   return landmarks.filter((landmark) => restaurantsAt(landmark, restaurants).length > 0);
 }
 
-/** The landmark named in the web address, or the first one when that name does not match any. */
+/** The landmark named in the web address, if any. */
 export function pickLandmark(landmarks: readonly Landmark[], id: string | null): Landmark | undefined {
-  return landmarks.find((landmark) => landmark.id === id) ?? landmarks[0];
+  return landmarks.find((landmark) => landmark.id === id);
+}
+
+/** What the food at a landmark is called: "Inside UMall" or "Near DLSU". */
+export function titleOfLandmark({ kind, name }: Landmark): string {
+  return `${kind === "building" ? "Inside" : "Near"} ${name}`;
+}
+
+export function closestToCampus(restaurants: readonly Restaurant[]): readonly Restaurant[] {
+  return sortRestaurants(restaurants, "walk").slice(0, maxFeatured);
+}
+
+export function nearestTo(location: Location, restaurants: readonly Restaurant[]): readonly Restaurant[] {
+  const byDistance = [...restaurants].sort(
+    (a, b) => metersBetween(a.location, location) - metersBetween(b.location, location),
+  );
+  return sortRestaurants(byDistance, undefined).slice(0, maxFeatured);
+}
+
+export function isAroundTaft(location: Location, landmarks: readonly Landmark[]): boolean {
+  return landmarks.some((landmark) => metersBetween(landmark.location, location) <= aroundTaftMeters);
 }
 
 /** Where a place is in words: "Inside SM Green" or "Near DLSU". */

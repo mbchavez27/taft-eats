@@ -1,7 +1,12 @@
-type Props = { sections: readonly string[]; onJump: (section: string) => void };
+type Props<Section extends string> = {
+  sections: readonly Section[];
+  /** The one being read. */
+  current?: Section;
+  onJump: (section: Section) => void;
+};
 
-/** Jumps to a part of the page. Buttons, so the web address and back button stay as they are. */
-export default function SectionLinks({ sections, onJump }: Props) {
+/** Shows which part of the page is being read, and jumps to the others. Buttons, so the web address and back button stay as they are. */
+export default function SectionLinks<Section extends string>({ sections, current, onJump }: Props<Section>) {
   return (
     // Sticks right under the navbar, on the same screens where the navbar itself stays put.
     <nav aria-label="On this page" className="top-14 z-10 border-b border-line bg-page min-[20rem]:sticky">
@@ -12,7 +17,10 @@ export default function SectionLinks({ sections, onJump }: Props) {
               key={section}
               type="button"
               onClick={() => onJump(section)}
-              className="h-11 cursor-pointer rounded-md px-2 font-medium text-ink-soft transition-colors hover:bg-line/60 hover:text-ink active:opacity-70 md:text-lg"
+              aria-current={section === current ? "location" : undefined}
+              className={`h-11 cursor-pointer rounded-md px-2 font-medium transition-colors duration-200 motion-reduce:transition-none active:opacity-70 md:text-lg ${
+                section === current ? "bg-primary-soft text-primary" : "text-ink-soft hover:bg-line/60 hover:text-ink"
+              }`}
             >
               {section}
             </button>

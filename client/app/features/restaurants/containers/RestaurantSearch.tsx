@@ -3,6 +3,7 @@ import { flushSync } from "react-dom";
 import { LuSearch, LuX } from "react-icons/lu";
 import { Form, useLocation } from "react-router";
 import NavTooltip from "~/components/shared/NavTooltip";
+import { useIsFullWidth } from "~/hooks/use-is-full-width";
 import { useFilterParams } from "../hooks/use-filter-params";
 
 /** Peeking is open under the mouse, before anyone clicks to type. */
@@ -26,6 +27,7 @@ export default function RestaurantSearch() {
   // How far the box sits from the right edge of the screen. Phones need it to fill the row.
   const [spaceOnRight, setSpaceOnRight] = useState(0);
   const isOnFeed = useLocation().pathname === "/";
+  const isFullWidth = useIsFullWidth();
   const { params, changeParam } = useFilterParams();
   const search = params.get("search") ?? "";
   const label = search ? `Search: ${search}` : "Search";
@@ -86,6 +88,7 @@ export default function RestaurantSearch() {
         role="search"
         aria-label="Places to eat"
         action="/"
+        viewTransition={isFullWidth}
         onSubmit={handleSubmit}
         onBlur={handleBlur}
         onPointerEnter={(event) => {
