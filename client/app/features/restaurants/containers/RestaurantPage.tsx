@@ -11,6 +11,7 @@ import { describePlace, type Landmark } from "../domain/landmark.domain";
 import { addressOfRestaurant } from "../domain/restaurant-page.domain";
 import type { Restaurant } from "../domain/restaurant.domain";
 import { reviewsOf, type Review } from "../domain/review.domain";
+import { useCurrentSection } from "../hooks/use-current-section";
 import { useHasArrived } from "../hooks/use-has-arrived";
 import { useIsBrowser } from "../hooks/use-is-browser";
 
@@ -30,11 +31,13 @@ type Props = {
 /** Everything about one place, using the full width of the screen. */
 export default function RestaurantPage({ restaurant, reviews, landmarks }: Props) {
   const pageRef = useRef<HTMLDivElement>(null);
+  const { current, choose } = useCurrentSection(pageRef, sections);
   const isBrowser = useIsBrowser();
   const hasArrived = useHasArrived(addressOfRestaurant(restaurant.id));
   const whereabouts = describePlace(restaurant, landmarks);
 
-  function jumpTo(section: string) {
+  function jumpTo(section: (typeof sections)[number]) {
+    choose(section);
     const title = pageRef.current?.querySelector<HTMLElement>(`[data-section="${section}"]`);
     const isCalm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     title?.focus({ preventScroll: true });
@@ -45,7 +48,7 @@ export default function RestaurantPage({ restaurant, reviews, landmarks }: Props
     <div ref={pageRef}>
       <RestaurantHero restaurant={restaurant} backLink={<BackLink />} />
       <div className="[view-transition-name:restaurant-body]">
-        <SectionLinks sections={sections} onJump={jumpTo} />
+        <SectionLinks sections={sections} current={current} onJump={jumpTo} />
         <div className="page-container space-y-14 pt-10 pb-16 md:space-y-20 md:pt-14 md:pb-24 lg:space-y-24">
           <PageSection title="Menu">
             <MenuList menu={restaurant.menu ?? []} />

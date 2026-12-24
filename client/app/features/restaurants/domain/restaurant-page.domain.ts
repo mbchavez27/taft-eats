@@ -20,3 +20,18 @@ export function directionsTo({ latitude, longitude }: Location): readonly [Direc
     { name: "OpenStreetMap", address: `https://www.openstreetmap.org/directions?${openStreetMap}` },
   ];
 }
+
+type SectionTitle<Section extends string> = Readonly<{ section: Section; top: number }>;
+
+/**
+ * The part of the page someone is reading: the last title that went past the line near the top.
+ * The last part can be too short to get that far, so it also counts at the bottom of the page.
+ */
+export function currentSection<Section extends string>(
+  titles: readonly SectionTitle<Section>[],
+  line: number,
+  isAtBottom: boolean,
+): Section | undefined {
+  const reached = isAtBottom ? titles.at(-1) : titles.filter(({ top }) => top <= line).at(-1);
+  return (reached ?? titles[0])?.section;
+}

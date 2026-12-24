@@ -124,7 +124,7 @@ Color transitions of 200ms at most, and none when the visitor prefers reduced mo
 - Give everything room: 56px between sections on phones, 80px from `md`, 96px from `lg`. 40 to 48px between menu groups, 16px above and below each dish, 64 to 80px between columns.
 - Section titles are 24px bold, 28px from `md`. Group titles are 18px semibold `primary`, 20px from `md`. Dishes are 16px, 18px from `md`.
 - The menu shows everything, grouped by kind. Names on the left, bold prices lined up on the right, a hairline between dishes. Two columns from `md` and never more, so prices stay close. Add a description only when the name doesn't explain the food.
-- Links to Menu, Reviews and Location stay under the navbar while scrolling.
+- Links to Menu, Reviews and Location stay under the navbar while scrolling. The one being read has the same soft green fill as a filter in use, and it is Location at the very bottom. A tapped one turns on right away, without lighting up the ones it passes.
 - "Directions on" offers Google Maps (solid) and OpenStreetMap (tall sand), side by side. Both are plain links that open walking directions in a new tab with only the destination filled in, so they need no key or payment. Never add the visitor's location.
 
 ## App icon

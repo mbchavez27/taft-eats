@@ -40,6 +40,42 @@ test("jumps to the reviews", async ({ page }) => {
   }).toPass();
 });
 
+test("shows which section is being read", async ({ page }) => {
+  await page.goto("/restaurants/kanto-kusina");
+  const current = page.getByRole("navigation", { name: "On this page" }).locator("[aria-current]");
+  const scrollTo = (section: string) =>
+    page.getByRole("heading", { name: section, exact: true }).evaluate((title) => title.scrollIntoView());
+
+  await expect(current).toHaveText("Menu");
+  await scrollTo("Reviews");
+  await expect(current).toHaveText("Reviews");
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await expect(current).toHaveText("Location");
+  await scrollTo("Menu");
+  await expect(current).toHaveText("Menu");
+});
+
+test("a tapped section turns on without lighting up the ones it passes", async ({ page }) => {
+  await page.goto("/restaurants/kanto-kusina");
+  const links = page.getByRole("navigation", { name: "On this page" });
+  // Following the scroll shows that the page's scripts are running.
+  await page.getByRole("heading", { name: "Reviews", exact: true }).evaluate((title) => title.scrollIntoView());
+  await expect(links.locator("[aria-current]")).toHaveText("Reviews");
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect(links.locator("[aria-current]")).toHaveText("Menu");
+  await links.evaluate((nav) => {
+    new MutationObserver(() => {
+      const now = nav.querySelector("[aria-current]")?.textContent ?? "";
+      nav.setAttribute("data-seen", `${nav.getAttribute("data-seen") ?? ""} ${now}`);
+    }).observe(nav, { subtree: true, attributeFilter: ["aria-current"] });
+  });
+
+  await links.getByRole("button", { name: "Location" }).click();
+  await expect(page.getByRole("heading", { name: "Location" })).toBeInViewport();
+  await expect(links.locator("[aria-current]")).toHaveText("Location");
+  await expect(links).toHaveAttribute("data-seen", " Location");
+});
+
 test("says so when a restaurant doesn't exist", async ({ page }) => {
   const response = await page.goto("/restaurants/nope");
 
