@@ -37,9 +37,16 @@ export type Restaurant = Readonly<{
   rating?: Readonly<{ average: number; reviewCount: number; starCounts: StarCounts }>;
   /** Absent until someone adds it. */
   menu?: readonly MenuGroup[];
-  /** Absent until someone adds it. */
-  photo?: Photo;
+  /** The first one is the cover, which cards show. Absent until someone adds them. */
+  photos?: readonly Photo[];
 }>;
+
+/** More would make people swipe instead of read. */
+const maxBannerPhotos = 3;
+
+export function bannerPhotos({ photos = [] }: Pick<Restaurant, "photos">): readonly Photo[] {
+  return photos.slice(0, maxBannerPhotos);
+}
 
 export type FeedSummary = Readonly<{ count: number; lowestPrice: number }>;
 

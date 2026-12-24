@@ -82,7 +82,7 @@ A photo that fills a small card (square on phones, 4:3 from `sm`), with only the
 
 - Everything else slides up in 300ms on hover, keyboard focus or a tap: cuisine, walk, reviews, closing time and up to two tags. Screen readers always get it all. "Closed" always shows.
 - A black layer covers the photo: 40% everywhere, and about 65% or more behind the words, growing with them. Do not make it lighter there, or the words get hard to read on bright photos.
-- Places without a photo show a plain `line` box. For now every sample place shares one test photo, `public/sample-restaurant-*.webp`, from Unsplash on Wikimedia Commons, CC0: https://commons.wikimedia.org/wiki/File:Pho_for_Dinner_(Unsplash).jpg
+- Places without a photo show a plain `line` box. For now the sample places share three test photos, `public/sample-restaurant-*.webp`, from Unsplash on Wikimedia Commons, all CC0: https://commons.wikimedia.org/wiki/File:Pho_for_Dinner_(Unsplash).jpg, https://commons.wikimedia.org/wiki/File:Dim_Sum_Dinner_(Unsplash).jpg and https://commons.wikimedia.org/wiki/File:Dumplings_(Unsplash).jpg
 - Facts are separated by a middle dot. Long names wrap; they are never cut off.
 - Closed places say "Closed" in words, and their photo is darker.
 - Tags are small dark `rounded-sm` labels, not pills.
@@ -121,6 +121,7 @@ Color transitions of 200ms at most, and none when the visitor prefers reduced mo
 - A click or tap anywhere on a card opens `/restaurants/<id>`. The page uses the full width: the photo touches both edges and cream covers the Taft photo at the sides (`handle.isFullWidth` on the route). Text keeps the `page-container` spacing.
 - The card becomes the page: its photo and name move and grow as one piece, 500ms to open and 350ms to go back. The other words leave in 70ms and arrive late, and the menu rises 24px. The page being left stays underneath, so the screen is never empty. On laptops the cream sheet widens to the edges together with the photo, and narrows with it on the way back. Names longer than one line fade instead. Nothing moves with reduced motion, or after a swipe back that the phone already animated. Every way out plays it: Back, the logo, the list and map switch, search, sign in and the sidebar (`PageLink`). If the next page has no such card, the photo shrinks a little and fades. The timings are in `app.css`.
 - The photo is at least half the screen tall (56% from `lg`), with the name (30px on phones to 60px on laptops) and quick facts on it.
+- The banner holds up to 3 photos, and the first is the one on the card. People swipe them, or use the arrows with the number between them (`‹ 1/3 ›`) at the top right, across from Back. It never moves by itself. With one photo there are no arrows.
 - Give everything room: 56px between sections on phones, 80px from `md`, 96px from `lg`. 40 to 48px between menu groups, 16px above and below each dish, 64 to 80px between columns.
 - Section titles are 24px bold, 28px from `md`. Group titles are 18px semibold `primary`, 20px from `md`. Dishes are 16px, 18px from `md`.
 - The menu shows everything, grouped by kind. Names on the left, bold prices lined up on the right, a hairline between dishes. Two columns from `md` and never more, so prices stay close. Add a description only when the name doesn't explain the food.

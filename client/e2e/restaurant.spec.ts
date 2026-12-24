@@ -40,6 +40,34 @@ test("jumps to the reviews", async ({ page }) => {
   }).toPass();
 });
 
+test("goes through the photos with the arrows and by swiping", async ({ page }) => {
+  await page.goto("/restaurants/kanto-kusina");
+  const photo = (number: number) => page.getByRole("img", { name: `Photo ${number} of 3` });
+  const next = page.getByRole("button", { name: "Next photo" });
+
+  await expect(photo(1)).toBeInViewport();
+  await expect(photo(2)).not.toBeInViewport();
+  // The arrow only works once the page's scripts are running, so try until it does.
+  await expect(async () => {
+    await next.click();
+    await expect(photo(2)).toBeInViewport({ ratio: 0.9, timeout: 1000 });
+  }).toPass();
+
+  await page.getByRole("group", { name: "Photos of Kanto Kusina" }).evaluate((strip) => strip.scrollTo({ left: strip.scrollWidth }));
+  await expect(photo(3)).toBeInViewport({ ratio: 0.9 });
+  await expect(next).toHaveAttribute("aria-disabled", "true");
+  await page.getByRole("button", { name: "Previous photo" }).click();
+  await expect(photo(2)).toBeInViewport({ ratio: 0.9 });
+  await expect(next).toHaveAttribute("aria-disabled", "false");
+});
+
+test("has no arrows for a place with one photo", async ({ page }) => {
+  await page.goto("/restaurants/seoul-bowl");
+
+  await expect(page.getByRole("heading", { name: "Seoul Bowl" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Next photo" })).toBeHidden();
+});
+
 test("shows which section is being read", async ({ page }) => {
   await page.goto("/restaurants/kanto-kusina");
   const current = page.getByRole("navigation", { name: "On this page" }).locator("[aria-current]");

@@ -14,7 +14,7 @@ const maxTags = 2;
  * into it. Screen readers always get everything.
  */
 export default function RestaurantCard({ restaurant, list }: Props) {
-  const { id, name, cuisine, price, rating, walkMinutes, tags, isOpen, photo } = restaurant;
+  const { id, name, cuisine, price, rating, walkMinutes, tags, isOpen, photos } = restaurant;
   const { cardRef, nameRef, isMoving, isNameMoving, markOpened } = useOpenedCard(id, list);
 
   return (
@@ -31,7 +31,7 @@ export default function RestaurantCard({ restaurant, list }: Props) {
         aria-hidden="true"
         className={`absolute inset-0 -z-10 bg-line ${isMoving ? "[view-transition-name:restaurant-photo]" : ""}`}
       >
-        <PlacePhoto photo={photo} sizes="(min-width: 80rem) 22vw, (min-width: 48rem) 30vw, 50vw" />
+        <PlacePhoto photo={photos?.[0]} sizes="(min-width: 80rem) 22vw, (min-width: 48rem) 30vw, 50vw" />
         <div className={`relative size-full ${isOpen ? "bg-black/40" : "bg-black/60"}`} />
       </div>
       {/* The darker part belongs to the words, so they stay readable on any photo, however long the

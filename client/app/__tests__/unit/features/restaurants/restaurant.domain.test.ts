@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  bannerPhotos,
   formatClosingTime,
   formatPriceRange,
   summarizeFeed,
@@ -53,5 +54,18 @@ describe("formatClosingTime", () => {
   it("handles midnight and noon", () => {
     expect(formatClosingTime("00:00")).toBe("12 AM");
     expect(formatClosingTime("12:00")).toBe("12 PM");
+  });
+});
+
+describe("bannerPhotos", () => {
+  const photo = (name: string) => ({ small: `${name}-s`, medium: `${name}-m`, large: `${name}-l` });
+
+  it("keeps the first 3, in order", () => {
+    const photos = ["a", "b", "c", "d"].map(photo);
+    expect(bannerPhotos({ photos })).toEqual(photos.slice(0, 3));
+  });
+
+  it("is empty when nobody added photos", () => {
+    expect(bannerPhotos({})).toEqual([]);
   });
 });

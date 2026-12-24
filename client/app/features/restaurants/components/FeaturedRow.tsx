@@ -15,7 +15,7 @@ type Props = {
 
 // Mostly outside the cards, so they never cover the words. Hidden at the ends unless focused.
 const arrowStyle =
-  "absolute top-1/2 z-10 hidden -translate-y-1/2 bg-surface shadow-md ring-1 ring-ink/10 transition-opacity aria-disabled:not-focus:opacity-0 aria-disabled:not-focus:pointer-events-none lg:flex";
+  "absolute top-1/2 z-10 hidden -translate-y-1/2 bg-surface text-ink shadow-md ring-1 ring-ink/10 transition-opacity aria-disabled:not-focus:opacity-0 aria-disabled:not-focus:pointer-events-none lg:flex";
 
 /** The first places to look at, in a row that scrolls sideways: swipe on touch screens, arrows on laptops. */
 export default function FeaturedRow({ title, restaurants, scroll, action }: Props) {

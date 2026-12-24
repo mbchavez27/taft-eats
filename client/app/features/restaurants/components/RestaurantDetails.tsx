@@ -13,7 +13,7 @@ export default function RestaurantDetails({ restaurant }: Props) {
     <>
       {/* Hidden when very large text needs the space. */}
       <div aria-hidden="true" className="relative my-3 hidden size-16 shrink-0 overflow-clip rounded-md bg-line @[14rem]:block">
-        <PlacePhoto photo={restaurant.photo} sizes="4rem" />
+        <PlacePhoto photo={restaurant.photos?.[0]} sizes="4rem" />
       </div>
       <div className="min-w-0 flex-1 pt-3 pb-1">
         <h2 className="text-[0.9375rem] leading-snug font-semibold text-ink">{restaurant.name}</h2>

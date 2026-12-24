@@ -261,16 +261,19 @@ const places: readonly Restaurant[] = [
   },
 ];
 
-/** One photo for every place, only to see how the app looks with photos. */
-const samplePhoto: Photo = {
-  small: "/sample-restaurant-640.webp",
-  medium: "/sample-restaurant-1280.webp",
-  large: "/sample-restaurant-2560.webp",
-};
+/** The same photos for every place, only to see how the app looks with photos. */
+const samplePhotos: readonly Photo[] = ["", "-dim-sum", "-dumplings"].map((name) => ({
+  small: `/sample-restaurant${name}-640.webp`,
+  medium: `/sample-restaurant${name}-1280.webp`,
+  large: `/sample-restaurant${name}-2560.webp`,
+}));
+
+/** Places with fewer photos than the rest, to see how those look too. */
+const photoCounts: Readonly<Record<string, number>> = { "seoul-bowl": 1, "siopao-stop": 2 };
 
 /** Made-up places, at made-up spots around DLSU, for designing the feed. Replace with API data once the backend exists. */
 export const sampleRestaurants: readonly Restaurant[] = places.map((place) => ({
   ...place,
   menu: sampleMenus[place.id],
-  photo: samplePhoto,
+  photos: samplePhotos.slice(0, photoCounts[place.id]),
 }));
