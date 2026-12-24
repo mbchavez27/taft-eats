@@ -51,6 +51,8 @@ test("the panel with all reviews is accessible", async ({ page }) => {
     await page.getByRole("button", { name: "See all 128" }).click();
     await expect(panel).toBeVisible({ timeout: 1000 });
   }).toPass();
+  // Colors only count once everything has faded in.
+  await panel.evaluate((window) => Promise.all(window.getAnimations({ subtree: true }).map(({ finished }) => finished)));
 
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations).toEqual([]);

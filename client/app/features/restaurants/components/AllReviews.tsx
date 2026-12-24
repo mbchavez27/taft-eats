@@ -30,8 +30,9 @@ function describeStars(stars: number): string {
 }
 
 /**
- * Every review of a place, in a panel from the right, or the full screen on phones. The browser's
- * own dialog keeps the keyboard inside and closes on Escape. It opens as soon as it is there.
+ * Every review of a place, in a wide window in the middle, or the full screen on phones. Its size
+ * never depends on how many reviews are left. The browser's own dialog keeps the keyboard inside and closes
+ * on Escape. It opens as soon as it is there.
  */
 export default function AllReviews({ reviews, counts, firstStars, onClose }: Props) {
   const titleId = useId();
@@ -72,11 +73,11 @@ export default function AllReviews({ reviews, counts, firstStars, onClose }: Pro
       aria-labelledby={titleId}
       onClick={handleClick}
       onClose={onClose}
-      className="mr-0 ml-auto h-dvh max-h-none w-full max-w-none translate-x-full overflow-y-auto overscroll-contain bg-page text-base text-ink shadow-xl transition-[translate,display,overlay] transition-discrete duration-400 ease-[cubic-bezier(0.32,0.72,0,1)] backdrop:bg-ink/0 backdrop:transition-[background-color,display,overlay] backdrop:transition-discrete backdrop:duration-400 open:translate-x-0 open:backdrop:bg-ink/40 md:max-w-xl starting:open:translate-x-full starting:open:backdrop:bg-ink/0"
+      className="m-auto h-dvh max-h-none w-full max-w-none overflow-y-auto overscroll-contain bg-page text-base text-ink opacity-0 shadow-xl transition-[opacity,translate,scale,display,overlay] transition-discrete duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] [scale:0.98] [translate:0_1rem] backdrop:bg-ink/0 backdrop:transition-[background-color,display,overlay] backdrop:transition-discrete backdrop:duration-300 motion-reduce:transition-none motion-reduce:backdrop:transition-none open:opacity-100 open:[scale:1] open:[translate:0_0] open:backdrop:bg-ink/40 md:h-[calc(100dvh-min(6rem,10dvh))] md:w-[calc(100%-6rem)] md:max-w-5xl md:rounded-md starting:open:opacity-0 starting:open:[scale:0.98] starting:open:[translate:0_1rem] starting:open:backdrop:bg-ink/0"
     >
       <div className="min-h-full">
         {/* Stays on top, unless large text or a sideways phone needs the space. */}
-        <div className="z-10 border-b border-line bg-page px-5 pt-4 pb-3 md:px-8 md:pt-6 [@media(min-height:32rem)]:sticky [@media(min-height:32rem)]:top-0">
+        <div className="z-10 border-b border-line bg-page px-5 pt-4 pb-3 md:px-8 md:pt-6 lg:px-12 lg:pt-8 [@media(min-height:32rem)]:sticky [@media(min-height:32rem)]:top-0">
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
               <h2 id={titleId} className={partTitleStyle}>
@@ -123,10 +124,15 @@ export default function AllReviews({ reviews, counts, firstStars, onClose }: Pro
             />
           </div>
         </div>
-        <div className="px-5 pb-10 md:px-8">
+        <div className="px-5 pb-10 md:px-8 lg:px-12">
           <ul ref={listRef} className="divide-y divide-line">
-            {shown.map((review) => (
-              <li key={review.id} tabIndex={-1} className="py-7 outline-primary">
+            {shown.map((review, index) => (
+              <li
+                key={review.id}
+                tabIndex={-1}
+                style={{ transitionDelay: `${(index % pageSize) * 30}ms` }}
+                className="py-7 outline-primary transition-[opacity,translate] duration-400 ease-out motion-reduce:transition-none md:py-9 starting:[translate:0_0.75rem] starting:opacity-0"
+              >
                 <ReviewQuote review={review} />
               </li>
             ))}

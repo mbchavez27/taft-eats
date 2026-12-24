@@ -240,3 +240,32 @@ test("a bar opens only the reviews with that many stars", async ({ page }) => {
   await expect(panel).toBeHidden();
   await expect(bar).toBeFocused();
 });
+
+test("all reviews open in the middle, or fill a phone, and stay the same size", async ({ page }) => {
+  await page.goto("/restaurants/kanto-kusina");
+  const reviews = page.getByRole("dialog", { name: "All reviews" });
+  const screen = await page.evaluate(() => ({ width: window.innerWidth, height: window.innerHeight }));
+  const width = screen.width < 768 ? screen.width : Math.min(screen.width - 96, 1024);
+  const height = screen.width < 768 ? screen.height : screen.height - Math.min(96, screen.height * 0.1);
+
+  async function expectInTheMiddle() {
+    // It moves a little while it opens.
+    await expect(async () => {
+      const box = await reviews.boundingBox();
+      expect(box?.width).toBeCloseTo(width, 0);
+      expect(box?.height).toBeCloseTo(height, 0);
+      expect(box?.x).toBeCloseTo((screen.width - width) / 2, 0);
+      expect(box?.y).toBeCloseTo((screen.height - height) / 2, 0);
+    }).toPass();
+  }
+
+  await expect(async () => {
+    await page.getByRole("button", { name: "See all 128" }).click();
+    await expect(reviews).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  await expectInTheMiddle();
+
+  await reviews.getByLabel("Stars").selectOption("1 star");
+  await expect(reviews.getByRole("article")).toHaveCount(3);
+  await expectInTheMiddle();
+});
