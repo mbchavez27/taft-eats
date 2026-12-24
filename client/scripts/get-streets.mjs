@@ -1,8 +1,8 @@
-import { writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 
 /**
- * Gets the streets people can walk on around Taft, for showing the way to a restaurant. Run it by
- * hand with `npm run streets` when the streets change. The data is from OpenStreetMap contributors,
+ * Gets the streets people can walk on around Taft, for showing the way to a restaurant. GitHub
+ * runs it every month (`.github/workflows/streets.yml`), or run `npm run streets` by hand. The data is from OpenStreetMap contributors,
  * under the Open Database License, which is why the map always shows the credit line.
  */
 
@@ -37,18 +37,25 @@ const response = await fetch("https://overpass-api.de/api/interpreter", {
   body: new URLSearchParams({ data: query }),
 });
 if (!response.ok) throw new Error(`OpenStreetMap answered ${response.status} ${response.statusText}`);
-const { elements } = await response.json();
+const { elements, remark } = await response.json();
+// It answers "OK" even when it ran out of time halfway, and only says so here.
+if (remark) throw new Error(`OpenStreetMap only sent a part: ${remark}`);
 
 // Someone's driveway is closed, unless the map says that people on foot may pass.
 const open = elements.filter(({ tags }) => tags.foot || !/^(no|private)$/.test(tags.access ?? ""));
 
 const files = sizes.map(({ name, meters }) => {
   const streets = biggestNetwork(open.filter(({ geometry }) => geometry.some((point) => isWithin(meters, point))));
-  if (streets.length < 5000) throw new Error(`Only got ${streets.length} streets for "${name}", so the old files stay`);
-  return { name, count: streets.length, text: `${JSON.stringify(pack(streets))}\n` };
+  const file = new URL(`streets-${name}.json`, folder);
+  const before = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")).ways.length : 0;
+  // Cities don't lose this many streets. If one really did, delete the old files first.
+  if (streets.length < Math.max(5000, before * 0.9)) {
+    throw new Error(`Got ${streets.length} streets for "${name}" instead of about ${before}, so the old files stay`);
+  }
+  return { file, name, count: streets.length, text: `${JSON.stringify(pack(streets))}\n` };
 });
-for (const { name, count, text } of files) {
-  writeFileSync(new URL(`streets-${name}.json`, folder), text);
+for (const { file, name, count, text } of files) {
+  writeFileSync(file, text);
   console.log(`Saved ${count} streets for "${name}"`);
 }
 
