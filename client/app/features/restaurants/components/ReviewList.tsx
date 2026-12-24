@@ -1,47 +1,98 @@
+import { useRef, useState, type ReactNode } from "react";
+import { LuArrowRight } from "react-icons/lu";
+import { sandButtonStyle } from "~/components/shared/button-style";
 import type { Restaurant } from "../domain/restaurant.domain";
-import { formatReviewDate, type Review } from "../domain/review.domain";
+import { happyPercent, type Review } from "../domain/review.domain";
+import AllReviews from "./AllReviews";
+import { columnsStyle, columnStyle } from "./column-style";
 import { partTitleStyle } from "./part-title-style";
+import ReviewQuote from "./ReviewQuote";
 import StarBars from "./StarBars";
+import Stars from "./Stars";
 
-type Props = { rating: Restaurant["rating"]; reviews: readonly Review[] };
+type Props = {
+  rating: Restaurant["rating"];
+  /** Newest first. */
+  reviews: readonly Review[];
+  /** The one written since the page was loaded. It fades in. */
+  postedId?: string;
+  /** The way to write one, between the rating and the reviews. */
+  writing: ReactNode;
+};
 
-export default function ReviewList({ rating, reviews }: Props) {
-  if (!rating) return <p className="text-ink-soft">No reviews yet.</p>;
+const latestCount = 3;
+
+/** The rating, a way to write a review, the newest few, and a window with all of them. */
+export default function ReviewList({ rating, reviews, postedId, writing }: Props) {
+  /** A new number each time, so the window starts fresh. It stays after closing, so it can fade out. */
+  const [opened, setOpened] = useState<Readonly<{ visit: number; stars?: number }>>();
+  const openerRef = useRef<HTMLButtonElement>(null);
+
+  function openAll(button: HTMLButtonElement, stars?: number) {
+    openerRef.current = button;
+    setOpened({ visit: (opened?.visit ?? 0) + 1, stars });
+  }
 
   return (
-    // Side by side when both fit. Otherwise one under the other, with a line between them.
-    <div className="@container md:text-lg">
-      <div className="flex flex-col gap-10 md:gap-12 @min-[44rem]:flex-row @min-[44rem]:gap-16 xl:@min-[44rem]:gap-20">
-        <div className="min-w-0 @min-[44rem]:grow @min-[44rem]:basis-72">
-          <h3 className={`mb-4 md:mb-5 ${partTitleStyle}`}>Ratings</h3>
-          <p className="mb-4 flex items-baseline gap-2 tabular-nums">
-            <span className="text-4xl font-bold md:text-5xl tracking-tight">{rating.average.toFixed(1)}</span>
-            <span className="text-ink-soft">
-              out of 5, {rating.reviewCount} reviews
-            </span>
-          </p>
-          <StarBars counts={rating.starCounts} />
-        </div>
-        <div className="min-w-0 border-t border-line pt-10 md:pt-12 @min-[44rem]:grow-3 @min-[44rem]:basis-88 @min-[44rem]:border-t-0 @min-[44rem]:pt-0">
-          <h3 className={partTitleStyle}>Latest reviews</h3>
-          <ul>
-            {reviews.map((review) => (
-              <li key={review.id} className="border-b border-line py-5 last:border-b-0">
-                <p className="flex flex-wrap items-baseline gap-x-3 text-sm text-ink-soft tabular-nums md:text-base">
-                  <span className="font-semibold text-ink">{review.author}</span>
-                  <span>
-                    <span aria-hidden="true">★ </span>
-                    {review.stars}
-                    <span className="sr-only"> out of 5 stars</span>
-                  </span>
-                  <time dateTime={review.date}>{formatReviewDate(review.date)}</time>
+    <div className="space-y-10 md:space-y-12">
+      {rating ? (
+        <div>
+          <h3 className={partTitleStyle}>Ratings</h3>
+          <div className="mt-5 grid grid-cols-1 items-center gap-x-16 gap-y-5 md:mt-6 lg:grid-cols-2 xl:gap-x-20">
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-4 md:gap-x-8">
+              <p aria-hidden="true" className="text-7xl leading-none font-bold tracking-tighter text-primary tabular-nums md:text-8xl">
+                {rating.average.toFixed(1)}
+              </p>
+              <div className="text-[0.9375rem] tabular-nums">
+                <Stars stars={rating.average} className="size-6" />
+                <p className="mt-2 font-bold">
+                  {rating.reviewCount} {rating.reviewCount === 1 ? "review" : "reviews"}
                 </p>
-                <p className="mt-1.5 leading-relaxed">{review.text}</p>
+                <p className="text-ink-soft">{happyPercent(rating.starCounts)}% gave 4 or 5 stars</p>
+              </div>
+            </div>
+            {/* The line stands in the middle of the space between the two, like the ones between reviews. */}
+            <div className="relative lg:before:absolute lg:before:inset-y-0 lg:before:-left-8 lg:before:w-px lg:before:bg-line xl:before:-left-10">
+              <StarBars counts={rating.starCounts} onChoose={(stars, button) => openAll(button, stars)} />
+            </div>
+          </div>
+        </div>
+      ) : (
+        <p className="text-ink-soft md:text-lg">No reviews yet.</p>
+      )}
+      <div className="border-t border-line pt-10 md:pt-12">{writing}</div>
+      {rating && (
+        <div className="border-t border-line pt-10 md:pt-12">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <h3 className={partTitleStyle}>Latest reviews</h3>
+            {/* Taller than the title, but the space around stays the same as without it. */}
+            <button type="button" aria-haspopup="dialog" onClick={(event) => openAll(event.currentTarget)} className={`-my-2 ${sandButtonStyle}`}>
+              See all {reviews.length}
+              <LuArrowRight aria-hidden="true" className="size-4 shrink-0" />
+            </button>
+          </div>
+          <ul className={`mt-6 md:mt-8 ${columnsStyle}`}>
+            {reviews.slice(0, latestCount).map((review) => (
+              <li
+                key={review.id}
+                className={`${columnStyle} ${review.id === postedId ? "transition-opacity duration-700 motion-reduce:transition-none starting:opacity-0" : ""}`}
+              >
+                <ReviewQuote review={review} isFeatured />
               </li>
             ))}
           </ul>
         </div>
-      </div>
+      )}
+      {opened && rating && (
+        <AllReviews
+          key={opened.visit}
+          reviews={reviews}
+          counts={rating.starCounts}
+          firstStars={opened.stars}
+          // Safari doesn't return to a button that was tapped.
+          onClose={() => openerRef.current?.focus({ preventScroll: true })}
+        />
+      )}
     </div>
   );
 }

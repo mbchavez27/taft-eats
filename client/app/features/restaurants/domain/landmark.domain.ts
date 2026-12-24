@@ -1,3 +1,4 @@
+import { metersBetween, walkingMinutes } from "./distance.domain";
 import { sortRestaurants } from "./restaurant-sort.domain";
 import type { Location, Restaurant } from "./restaurant.domain";
 
@@ -8,6 +9,8 @@ export type Landmark = Readonly<{
   fullName: string;
   /** A building has food inside it. A school has food near it. */
   kind: "building" | "school";
+  /** Where the walk of every restaurant is measured from. */
+  isCampus?: boolean;
   location: Location;
 }>;
 
@@ -18,6 +21,10 @@ const nearbyMeters = 400;
 const aroundTaftMeters = 3000;
 /** The rest are in All places. */
 const maxFeatured = 10;
+const maxWalks = 3;
+/** Farther than this isn't close by with a short break. */
+const closeByMinutes = 10;
+const maxCloseBy = 3;
 
 /** What to eat at a landmark, open places first. */
 export function restaurantsAt(
@@ -64,17 +71,17 @@ export function isAroundTaft(location: Location, landmarks: readonly Landmark[])
   return landmarks.some((landmark) => metersBetween(landmark.location, location) <= aroundTaftMeters);
 }
 
-/** Where a place is in words: "Inside SM Green" or "Near DLSU". */
+/** Where a place is in words: "Inside SM Green Taft" or "Near DLSU, De La Salle University". */
 export function describePlace(
   { landmarkId, location }: Restaurant,
   landmarks: readonly Landmark[],
 ): string | undefined {
   const building = landmarks.find(({ id }) => id === landmarkId);
-  if (building) return `Inside ${building.name}`;
+  if (building) return `Inside ${building.fullName}`;
   const [closest] = [...landmarks].sort(
     (a, b) => metersBetween(location, a.location) - metersBetween(location, b.location),
   );
-  return closest && `Near ${closest.name}`;
+  return closest && `Near ${closest.fullName}`;
 }
 
 export function pagesOf(landmarkCount: number): number {
@@ -86,10 +93,36 @@ export function pageIndexOf(landmarkIndex: number): number {
   return Math.floor(landmarkIndex / landmarksPerPage);
 }
 
-/** Treats the ground as flat, which is accurate enough within a city. */
-function metersBetween(a: Location, b: Location): number {
-  const metersPerDegree = 111_195;
-  const north = (a.latitude - b.latitude) * metersPerDegree;
-  const east = (a.longitude - b.longitude) * metersPerDegree * Math.cos((a.latitude * Math.PI) / 180);
-  return Math.hypot(north, east);
+export type LandmarkWalk = Readonly<{ landmark: Landmark; minutes: number }>;
+
+/** How long it takes from the closest landmarks, shortest first. Leaves out the building the place is in. */
+export function walksFrom(
+  { landmarkId, location, walkMinutes }: Pick<Restaurant, "landmarkId" | "location" | "walkMinutes">,
+  landmarks: readonly Landmark[],
+): readonly LandmarkWalk[] {
+  return landmarks
+    .filter(({ id }) => id !== landmarkId)
+    .map((landmark) => ({
+      landmark,
+      // The known walk, so the page never shows two different times from campus.
+      minutes: landmark.isCampus ? walkMinutes : minutesBetween(location, landmark.location),
+    }))
+    .sort((a, b) => a.minutes - b.minutes)
+    .slice(0, maxWalks);
+}
+
+export type NearbyPlace = Readonly<{ restaurant: Restaurant; minutes: number }>;
+
+/** Other places close to this one, open ones first. */
+export function placesNear({ id, location }: Pick<Restaurant, "id" | "location">, restaurants: readonly Restaurant[]): readonly NearbyPlace[] {
+  const others = restaurants.filter((restaurant) => restaurant.id !== id);
+  return nearestTo(location, others)
+    .map((restaurant) => ({ restaurant, minutes: minutesBetween(location, restaurant.location) }))
+    .filter(({ minutes }) => minutes <= closeByMinutes)
+    .slice(0, maxCloseBy);
+}
+
+/** An estimate, because streets are longer than a straight line. */
+function minutesBetween(a: Location, b: Location): number {
+  return walkingMinutes(metersBetween(a, b) * 1.3);
 }

@@ -11,7 +11,7 @@ export default function DirectionsLinks({ location }: Props) {
   const labelId = useId();
 
   return (
-    <div role="group" aria-labelledby={labelId} className="mt-5 text-[0.9375rem]">
+    <div role="group" aria-labelledby={labelId} className="text-[0.9375rem]">
       <p id={labelId} className="font-semibold">
         Directions on
       </p>

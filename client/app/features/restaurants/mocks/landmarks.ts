@@ -42,6 +42,7 @@ export const sampleLandmarks: readonly Landmark[] = [
     name: "DLSU",
     fullName: "DLSU, De La Salle University",
     kind: "school",
+    isCampus: true,
     location: { latitude: 14.5648, longitude: 120.9932 },
   },
   {

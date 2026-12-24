@@ -1,0 +1,112 @@
+name: Update streets
+
+# Gets the newest streets for showing the way to a restaurant, and proposes them in a pull request.
+# GitHub only runs this from `main`. Opening the pull request needs "Allow GitHub Actions to create
+# and approve pull requests" under Settings, Actions, General.
+on:
+  schedule:
+    # The first of every month, a little after 8 in the morning in Manila.
+    - cron: "17 0 1 * *"
+  workflow_dispatch:
+
+concurrency:
+  group: streets
+
+permissions:
+  contents: read
+
+env:
+  DATA: client/app/features/restaurants/data
+
+jobs:
+  download:
+    name: Download and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      changed: ${{ steps.compare.outputs.changed }}
+    defaults:
+      run:
+        working-directory: client
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: dev
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+      - name: Download the streets
+        # The service is free and sometimes busy, so try three times.
+        run: |
+          for wait in 60 180 0; do
+            if npm run streets; then exit 0; fi
+            sleep "$wait"
+          done
+          exit 1
+      - name: See if anything changed
+        id: compare
+        run: |
+          if git diff --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "The streets are the same." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.compare.outputs.changed == 'true'
+        run: |
+          npm ci
+          npm run typecheck
+          npm test
+          npx playwright install --with-deps chromium
+          npx playwright test route --project=laptop
+          npm run size
+      - uses: actions/upload-artifact@v7
+        if: steps.compare.outputs.changed == 'true'
+        with:
+          name: streets
+          path: ${{ env.DATA }}
+          if-no-files-found: error
+          retention-days: 7
+
+  # On its own, so the only job that may write never runs any of our packages.
+  propose:
+    name: Open a pull request
+    needs: download
+    if: needs.download.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      BRANCH: chore/update-streets
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: dev
+      - uses: actions/download-artifact@v7
+        with:
+          name: streets
+          path: ${{ env.DATA }}
+      - name: Push the streets to their own branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch --create "$BRANCH"
+          git add "$DATA"
+          git commit --message "chore(restaurants): update the streets from openstreetmap"
+          # Replaces last month's, if nobody merged it.
+          git push --force origin "$BRANCH"
+      - name: Open the pull request
+        run: |
+          if [ -n "$(gh pr list --head "$BRANCH" --base dev --state open --json number --jq '.[].number')" ]; then
+            echo "The open pull request now has the newest streets."
+            exit 0
+          fi
+          gh pr create --base dev --head "$BRANCH" \
+            --title "chore(restaurants): update the streets from openstreetmap" \
+            --body "The newest streets around campus, for showing the way to a restaurant. The unit tests, the route tests and the size check passed on them. GitHub doesn't start the other checks by itself here. Close and reopen this pull request to run them."

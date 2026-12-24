@@ -1,4 +1,4 @@
-import { expect, test } from "./fixtures";
+import { expect, signInThrough, test } from "./fixtures";
 
 test("opens from a card and returns to the same spot with the filters kept", async ({ page }) => {
   const address = /\/\?budget=150&sort=price$/;
@@ -19,14 +19,14 @@ test("shows the whole menu, reviews and location from a shared link", async ({ p
   await page.goto("/restaurants/kanto-kusina");
 
   await expect(page).toHaveTitle("Kanto Kusina | Taft Eats");
-  const parts = ["Pictures", "Dishes and prices", "Ratings", "Latest reviews"];
+  const parts = ["Pictures", "Dishes and prices", "Ratings", "Been here?", "Latest reviews", "Getting there", "Also close by"];
   await expect(page.getByRole("heading", { level: 3 })).toHaveText(parts);
   for (const group of ["Rice meals", "Ulam only", "Snacks", "Drinks"]) {
     await expect(page.getByRole("heading", { name: group })).toBeVisible();
   }
   await expect(page.getByRole("listitem").filter({ hasText: "Tapsilog" })).toContainText("₱85");
   await expect(page.getByText("6 items", { exact: true })).toBeVisible();
-  await expect(page.getByText("128 reviews")).toBeVisible();
+  await expect(page.getByText("128 reviews", { exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: "Directions on Google Maps" })).toHaveAttribute("href", /google\.com\/maps/);
   await expect(page.getByRole("link", { name: "Directions on OpenStreetMap" })).toHaveAttribute("href", /openstreetmap\.org/);
 });
@@ -54,7 +54,7 @@ test("jumps to the reviews", async ({ page }) => {
 
   // The button only works once the page's scripts are running, so try until it does.
   await expect(async () => {
-    await page.getByRole("button", { name: "Reviews" }).click();
+    await page.getByRole("button", { name: "Reviews", exact: true }).click();
     await expect(reviews).toBeInViewport({ timeout: 1000 });
   }).toPass();
 });
@@ -160,17 +160,15 @@ test("a place claimed by its owner says so, and only the owner adds to its menu"
   await expect(page.getByRole("button", { name: "Add an item" })).toHaveCount(0);
 });
 
-test("anyone can add an item to the menu of a place not claimed yet", async ({ page }) => {
+test("anyone signed in can add an item to the menu of a place not claimed yet", async ({ page }) => {
   await page.goto("/restaurants/aling-berta");
   await expect(page.getByText("Not claimed yet")).toBeVisible();
   const open = page.getByRole("button", { name: "Add an item" });
   const form = page.getByRole("dialog", { name: "Add an item" });
 
-  // The button only works once the page's scripts are running, so try until it does.
-  await expect(async () => {
-    await open.click();
-    await expect(form).toBeVisible({ timeout: 1000 });
-  }).toPass();
+  await signInThrough(page, "Add an item");
+  await expect(page).toHaveURL(/aling-berta$/);
+  await expect(form).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(form).toBeHidden();
   await expect(open).toBeFocused();
@@ -189,4 +187,83 @@ test("anyone can add an item to the menu of a place not claimed yet", async ({ p
   await expect(page.getByRole("status").filter({ hasText: "Added Turon to Sweets." })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Sweets" })).toBeVisible();
   await expect(page.getByRole("listitem").filter({ hasText: "Turon" })).toContainText("₱25");
+});
+
+test("shows all reviews, by stars, sorted, and ten at a time", async ({ page }) => {
+  await page.goto("/restaurants/kanto-kusina");
+  const seeAll = page.getByRole("button", { name: "See all 128" });
+  const panel = page.getByRole("dialog", { name: "All reviews" });
+  const reviews = panel.getByRole("article");
+  const status = panel.getByRole("status");
+
+  // The button only works once the page's scripts are running, so try until it does.
+  await expect(async () => {
+    await seeAll.click();
+    await expect(panel).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  await expect(status).toHaveText("Showing 10 of 128");
+  await expect(reviews.first()).toContainText("Ana R.");
+
+  await panel.getByRole("button", { name: "Show 10 more" }).click();
+  await expect(reviews).toHaveCount(20);
+  await expect(panel.getByRole("listitem").nth(10)).toBeFocused();
+
+  await panel.getByLabel("Sort by").selectOption("Lowest");
+  await expect(status).toHaveText("Showing 10 of 128");
+  await expect(reviews.first()).toContainText("1 out of 5 stars");
+
+  await panel.getByLabel("Stars").selectOption("4 stars");
+  await expect(status).toHaveText("Showing 10 of 14 with 4 stars");
+  await panel.getByRole("button", { name: "Show 4 more" }).click();
+  await expect(reviews).toHaveCount(14);
+  await expect(panel.getByRole("button", { name: /Show/ })).toHaveCount(0);
+
+  await page.keyboard.press("Escape");
+  await expect(panel).toBeHidden();
+  await expect(seeAll).toBeFocused();
+});
+
+test("a bar opens only the reviews with that many stars", async ({ page }) => {
+  await page.goto("/restaurants/kanto-kusina");
+  const panel = page.getByRole("dialog", { name: "All reviews" });
+  const bar = page.getByRole("button", { name: "3 stars: 8 reviews" });
+
+  await expect(async () => {
+    await bar.click();
+    await expect(panel).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  await expect(panel.getByRole("status")).toHaveText("Showing 8 of 8 with 3 stars");
+
+  await panel.getByRole("button", { name: "Close" }).click();
+  await expect(panel).toBeHidden();
+  await expect(bar).toBeFocused();
+});
+
+test("all reviews open in the middle, or fill a phone, and stay the same size", async ({ page }) => {
+  await page.goto("/restaurants/kanto-kusina");
+  const reviews = page.getByRole("dialog", { name: "All reviews" });
+  const screen = await page.evaluate(() => ({ width: window.innerWidth, height: window.innerHeight }));
+  const width = screen.width < 768 ? screen.width : Math.min(screen.width - 96, 1024);
+  const height = screen.width < 768 ? screen.height : screen.height - Math.min(96, screen.height * 0.1);
+
+  async function expectInTheMiddle() {
+    // It moves a little while it opens.
+    await expect(async () => {
+      const box = await reviews.boundingBox();
+      expect(box?.width).toBeCloseTo(width, 0);
+      expect(box?.height).toBeCloseTo(height, 0);
+      expect(box?.x).toBeCloseTo((screen.width - width) / 2, 0);
+      expect(box?.y).toBeCloseTo((screen.height - height) / 2, 0);
+    }).toPass();
+  }
+
+  await expect(async () => {
+    await page.getByRole("button", { name: "See all 128" }).click();
+    await expect(reviews).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  await expectInTheMiddle();
+
+  await reviews.getByLabel("Stars").selectOption("1 star");
+  await expect(reviews.getByRole("article")).toHaveCount(3);
+  await expectInTheMiddle();
 });

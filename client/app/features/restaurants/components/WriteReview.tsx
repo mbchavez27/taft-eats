@@ -1,0 +1,127 @@
+import { useRef, useState } from "react";
+import { LuPencil } from "react-icons/lu";
+import { sandButtonStyle } from "~/components/shared/button-style";
+import { finishErrand, SignInDialog, useAccount, useErrand } from "~/features/account";
+import type { Restaurant } from "../domain/restaurant.domain";
+import type { Review } from "../domain/review.domain";
+import { keepDraft, readDraft } from "../hooks/use-reviews";
+import FoodAvatar from "./FoodAvatar";
+import { partTitleStyle } from "./part-title-style";
+import StarButtons from "./StarButtons";
+import Stars from "./Stars";
+import WriteReviewDialog from "./WriteReviewDialog";
+
+type Props = {
+  restaurant: Pick<Restaurant, "id" | "name">;
+  isFirst: boolean;
+  /** The one written since the page was loaded. */
+  posted?: Review;
+  onPost: (author: string, stars: number, text: string) => void;
+};
+
+/** Looks like a box to type in, with five stars. Both start a review. Asks people to sign in first. Later it shows their own review. */
+export default function WriteReview({ restaurant, isFirst, posted, onPost }: Props) {
+  const { id, name } = restaurant;
+  const account = useAccount();
+  const errand = useErrand("review");
+  const boxRef = useRef<HTMLDivElement>(null);
+  const [started, setStarted] = useState<Readonly<{ stars?: number }>>();
+  const [news, setNews] = useState("");
+  const yours = account && posted;
+  // After signing in, it goes on with the stars they had tapped.
+  const opened = started ?? (account && errand);
+
+  function handleClose() {
+    const stars = opened?.stars ?? 0;
+    setStarted(undefined);
+    finishErrand();
+    // Safari doesn't return to a button that was tapped. The words come first, then the stars. After
+    // posting, only "Edit" is left.
+    const buttons = boxRef.current?.querySelectorAll("button");
+    (buttons?.[stars] ?? buttons?.[0])?.focus({ preventScroll: true });
+  }
+
+  return (
+    <div>
+      <h3 className={partTitleStyle}>{yours ? "Your review" : "Been here?"}</h3>
+      <div
+        ref={boxRef}
+        className={`mt-5 rounded-md border border-ink-soft/35 md:mt-6 ${yours ? "" : "transition-colors duration-200 hover:border-primary md:flex md:items-stretch"}`}
+      >
+        {yours ? (
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-3 p-4 md:px-5">
+            <FoodAvatar name={yours.author} />
+            <div className="min-w-0 flex-1 basis-40">
+              <Stars stars={yours.stars} className="size-5" />
+              <p className="mt-1 truncate">{yours.text}</p>
+            </div>
+            <button
+              type="button"
+              aria-haspopup="dialog"
+              aria-label="Edit your review"
+              onClick={() => setStarted({ stars: yours.stars })}
+              className={sandButtonStyle}
+            >
+              <LuPencil aria-hidden="true" className="size-4 shrink-0" />
+              Edit
+            </button>
+          </div>
+        ) : (
+          <>
+            <button
+              type="button"
+              aria-haspopup="dialog"
+              onClick={() => setStarted({})}
+              className="flex w-full min-w-0 cursor-text items-center gap-4 rounded-md p-4 text-left md:flex-1 md:px-5"
+            >
+              {account ? (
+                <FoodAvatar name={account.name} />
+              ) : (
+                <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-md bg-primary text-surface max-[12rem]:hidden">
+                  <LuPencil className="size-5" />
+                </span>
+              )}
+              <span className="min-w-0 text-pretty wrap-break-word text-ink-soft md:text-lg">
+                <span className="sr-only">Write a review. </span>
+                {isFirst ? `Be the first to say how the food is at ${name}.` : `How was the food at ${name}?`}
+              </span>
+            </button>
+            <div className="mx-4 border-t border-line pt-2 pb-3 md:mx-0 md:my-3 md:flex md:items-center md:border-t-0 md:border-l md:px-5 md:py-0">
+              <StarButtons onChoose={(stars) => setStarted({ stars })} />
+            </div>
+          </>
+        )}
+      </div>
+      {/* Always there, so screen readers notice when it gets words. */}
+      <p role="status" className="font-medium text-primary not-empty:mt-3">
+        {yours && news}
+      </p>
+      {opened &&
+        (account ? (
+          <WriteReviewDialog
+            placeName={name}
+            firstStars={opened.stars}
+            firstText={readDraft(id) ?? posted?.text ?? ""}
+            onType={(text) => keepDraft(id, text)}
+            onPost={(stars, text) => {
+              onPost(account.name, stars, text);
+              setNews(posted ? "Your changes are in." : "Thanks! Your review is in.");
+            }}
+            onClose={handleClose}
+          />
+        ) : (
+          <SignInDialog
+            title="Sign in to write a review"
+            reason={describeReason(opened.stars)}
+            errand={{ action: "review", stars: opened.stars }}
+            onClose={handleClose}
+          />
+        ))}
+    </div>
+  );
+}
+
+function describeReason(stars?: number): string {
+  if (stars === undefined) return "Help other students decide where to eat.";
+  return stars === 1 ? "Your star will be waiting." : `Your ${stars} stars will be waiting.`;
+}

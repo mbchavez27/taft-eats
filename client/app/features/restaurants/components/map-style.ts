@@ -3,3 +3,6 @@ export const mapStyle = "https://tiles.openfreemap.org/styles/positron";
 
 /** The slight sepia turns the map's cold grey into something closer to the cream page. */
 export const warmMapStyle = "[&_.maplibregl-canvas]:sepia-[0.35]";
+
+/** The space for the map of one place, also before it loads. On laptops it is as tall as the details beside it. */
+export const placeMapSize = "h-72 md:h-96 lg:h-full lg:min-h-112";

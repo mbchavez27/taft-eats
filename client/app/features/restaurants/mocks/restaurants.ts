@@ -291,9 +291,38 @@ const menuPhotosOf: Readonly<Record<string, Restaurant["menuPhotos"]>> = {
 /** Places whose owner looks after the page. */
 const claimedIds: ReadonlySet<string> = new Set(["kanto-kusina", "umi-corner", "siopao-stop", "study-cup", "basil-republic", "curry-club"]);
 
+type Whereabouts = Pick<Restaurant, "address" | "whereToLook">;
+
+const agno = "Agno St, Malate, Manila";
+const taft = "Taft Ave, Malate, Manila";
+
+/** Made up as well. Some have no hint, and one has nothing, to see how those look too. */
+const whereabouts: Readonly<Record<string, Whereabouts>> = {
+  "kanto-kusina": { address: agno, whereToLook: "Stall 12, beside the main entrance" },
+  "seoul-bowl": { address: taft, whereToLook: "2nd floor, across from the escalator" },
+  "aling-berta": { address: agno, whereToLook: "At the very back, past the drinks stalls and the long shared tables" },
+  "umi-corner": { address: taft, whereToLook: "Ground floor, facing the street" },
+  "dimsum-dash": { address: taft, whereToLook: "Food court, 3rd floor" },
+  "burger-block": { address: taft, whereToLook: "Ground floor, next to the parking entrance" },
+  "siopao-stop": { address: taft },
+  "tita-nena": { address: taft, whereToLook: "Basement food court" },
+  "slurp-society": { address: "Estrada St, Malate, Manila" },
+  "wing-theory": { address: taft, whereToLook: "2nd floor, above the pharmacy" },
+  "study-cup": { address: taft, whereToLook: "Ground floor, beside the lobby" },
+  "noodle-nook": { address: taft, whereToLook: "Ground floor, at the side street" },
+  "basil-republic": { address: taft, whereToLook: "4th floor, near the cinema" },
+  "crust-theory": { address: taft, whereToLook: "Ground floor, by the jeepney stop" },
+  "boba-bureau": { address: taft, whereToLook: "Kiosk by the entrance" },
+  "wrap-star": { address: agno, whereToLook: "Stall 4, near the gate" },
+  "casa-burrito": { address: taft, whereToLook: "Ground floor, next to the bank" },
+  "waffle-ward": { address: taft, whereToLook: "Kiosk in front of the lobby" },
+  "curry-club": { address: taft, whereToLook: "2nd floor, end of the hallway" },
+};
+
 /** Made-up places, at made-up spots around DLSU, for designing the feed. Replace with API data once the backend exists. */
 export const sampleRestaurants: readonly Restaurant[] = places.map((place) => ({
   ...place,
+  ...whereabouts[place.id],
   isClaimed: claimedIds.has(place.id),
   menu: sampleMenus[place.id],
   menuPhotos: menuPhotosOf[place.id] ?? sampleMenuPhotos,

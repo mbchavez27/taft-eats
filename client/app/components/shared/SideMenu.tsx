@@ -1,9 +1,12 @@
 import { useEffect, useRef, type MouseEvent, type ReactNode } from "react";
 import { LuMenu, LuX } from "react-icons/lu";
-import AccountActions from "./AccountActions";
 import NavTooltip from "./NavTooltip";
 
-type Props = { children: ReactNode };
+type Props = {
+  children: ReactNode;
+  /** At the bottom. */
+  account: ReactNode;
+};
 
 /** Matches `lg`, where the full navbar takes over. */
 const fullNavbar = "(min-width: 64rem)";
@@ -12,7 +15,7 @@ const fullNavbar = "(min-width: 64rem)";
  * A burger icon that opens a sidebar from the right, for phones and tablets.
  * The browser's own dialog keeps the keyboard inside, closes on Escape and returns focus.
  */
-export default function SideMenu({ children }: Props) {
+export default function SideMenu({ children, account }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   // Turning a tablet sideways can bring the full navbar back. An open sidebar would block it.
@@ -64,7 +67,7 @@ export default function SideMenu({ children }: Props) {
             {children}
           </nav>
           <div className="mt-auto pt-8 text-center">
-            <AccountActions />
+            {account}
           </div>
         </div>
       </dialog>

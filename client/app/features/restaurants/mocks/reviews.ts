@@ -1,7 +1,8 @@
 import type { Review } from "../domain/review.domain";
+import { sampleRestaurants } from "./restaurants";
 
-/** Made-up reviews by made-up students. Replace with API data once the backend exists. */
-export const sampleReviews: readonly Review[] = [
+/** Written for one place each. */
+const writtenReviews: readonly Review[] = [
   {
     id: "kanto-kusina-1",
     restaurantId: "kanto-kusina",
@@ -339,3 +340,77 @@ export const sampleReviews: readonly Review[] = [
     date: "2026-10-25",
   },
 ];
+
+/** Fits any place, by number of stars. */
+const sentences: Readonly<Record<number, readonly string[]>> = {
+  5: [
+    "My go-to between classes. I've never had a bad meal here.",
+    "Fast, filling and worth every peso.",
+    "The staff remember my order now. That says how often I come here.",
+    "Took my block here after finals and everyone wants to go back.",
+    "Servings are bigger than they look in the photos.",
+    "Tastes just as good for takeout. Still warm when I got to my dorm.",
+    "I didn't expect much, and now I'm here twice a week.",
+    "Clean tables, quick service and really good food.",
+    "Good for the price, even at the end of the month.",
+    "Easy to find a seat before 11 and after 2. The food is great any time.",
+    "My parents tried it when they visited and asked for the address.",
+  ],
+  4: [
+    "Really good, but it gets crowded at lunch.",
+    "Solid food. I just wish they opened earlier.",
+    "Tasty and filling. The wait was around 15 minutes.",
+    "Good value. A bit noisy if you want to study.",
+    "Would come back. Bring cash in case the payment app is down.",
+    "I liked what I ordered, though the drinks are a little sweet for me.",
+    "Friendly staff and good food. There are only a few tables.",
+  ],
+  3: [
+    "Okay when you're in a hurry, but nothing special.",
+    "The food is good, the wait is not.",
+    "Good on some days, a bit salty on others.",
+    "Fair price. The serving was smaller than last time.",
+    "Fine for a quick bite. It gets warm inside at noon.",
+  ],
+  2: [
+    "They forgot part of my order, and it took a while to fix.",
+    "It was cold when it got to my table.",
+    "Too crowded, and the tables weren't cleaned in between.",
+  ],
+  1: [
+    "Waited 40 minutes and had to leave for class without eating.",
+    "They got my order wrong twice.",
+  ],
+};
+
+const authors = [
+  "Aira P.", "Benjo C.", "Clarisse Y.", "Dan M.", "Ella F.", "Franco V.", "Gia S.", "Harvey L.", "Isay R.", "Jomar T.",
+  "Kyla B.", "Lance D.", "Mika O.", "Nico A.", "Pau G.", "Rina E.", "Sam Q.", "Tricia N.", "Vince H.", "Yana K.",
+];
+
+const dayMs = 24 * 60 * 60 * 1000;
+
+/** Older reviews that bring a place up to the numbers in its rating. */
+function fillerReviews({ id, rating }: (typeof sampleRestaurants)[number]): readonly Review[] {
+  if (!rating) return [];
+  const written = writtenReviews.filter((review) => review.restaurantId === id);
+  const oldest = Math.min(...written.map((review) => Date.parse(review.date)));
+  const missing = rating.starCounts.flatMap((count, index) => {
+    const stars = 5 - index;
+    const texts = sentences[stars] ?? [];
+    const missingCount = count - written.filter((review) => review.stars === stars).length;
+    return Array.from({ length: missingCount }, (_, place) => ({ stars, text: texts[place % texts.length] ?? "" }));
+  });
+  return missing.map(({ stars, text }, index) => ({
+    id: `${id}-more-${index + 1}`,
+    restaurantId: id,
+    author: authors[(index * 7) % authors.length] ?? "",
+    stars,
+    text,
+    // Jumps around, so the numbers of stars get mixed.
+    date: new Date(oldest - (((index * 37) % missing.length) + 1) * 2 * dayMs).toISOString().slice(0, 10),
+  }));
+}
+
+/** Made-up reviews by made-up students. Replace with API data once the backend exists. */
+export const sampleReviews: readonly Review[] = [...writtenReviews, ...sampleRestaurants.flatMap(fillerReviews)];

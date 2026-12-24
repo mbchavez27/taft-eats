@@ -10,6 +10,9 @@
   --color-primary: #326f33;
   --color-primary-soft: #e6eddb;
   --color-line: #e5dcc9;
+  /* Stars. The bright one is only for avatars. */
+  --color-gold: #b7791f;
+  --color-gold-bright: #f5c34b;
   /* Only for places no owner has claimed yet. */
   --color-claim: #8a2b35;
 
@@ -78,6 +81,24 @@
 @keyframes disappear {
   to {
     opacity: 0;
+  }
+}
+
+/* A star that gets chosen, or pointed at. */
+@keyframes star-pop {
+  from {
+    fill: transparent;
+  }
+  50% {
+    scale: 1.2;
+  }
+}
+
+/* The stars that start a review light up once, one after another. */
+@keyframes star-hello {
+  45% {
+    fill: currentColor;
+    scale: 1.15;
   }
 }
 

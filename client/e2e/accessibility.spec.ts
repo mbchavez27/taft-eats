@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "./fixtures";
+import type { Locator } from "@playwright/test";
+import { expect, signInThrough, test } from "./fixtures";
 
 const addresses = [
   "/",
@@ -14,6 +15,11 @@ const addresses = [
 
 /** The device's own size, then the smallest phone and a tablet. */
 const widths = [undefined, 320, 768];
+
+/** Colors only count once everything has faded in. */
+async function fadedIn(window: Locator) {
+  await window.evaluate((element) => Promise.allSettled(element.getAnimations({ subtree: true }).map(({ finished }) => finished)));
+}
 
 for (const address of addresses) {
   for (const width of widths) {
@@ -33,13 +39,44 @@ for (const address of addresses) {
 test("the form to add an item is accessible, also with mistakes", async ({ page }) => {
   await page.goto("/restaurants/aling-berta");
   const form = page.getByRole("dialog", { name: "Add an item" });
-  await expect(async () => {
-    await page.getByRole("button", { name: "Add an item" }).click();
-    await expect(form).toBeVisible({ timeout: 1000 });
-  }).toPass();
+  await signInThrough(page, "Add an item");
+  await expect(form).toBeVisible();
   await form.getByRole("button", { name: "Add to menu" }).click();
   await expect(form.getByText("Enter the name of the item.")).toBeVisible();
+  await fadedIn(form);
 
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations).toEqual([]);
+});
+
+test("the panel with all reviews is accessible", async ({ page }) => {
+  await page.goto("/restaurants/kanto-kusina");
+  const panel = page.getByRole("dialog", { name: "All reviews" });
+  await expect(async () => {
+    await page.getByRole("button", { name: "See all 128" }).click();
+    await expect(panel).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  await fadedIn(panel);
+
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations).toEqual([]);
+});
+
+test("asking to sign in and writing a review are accessible, also with a mistake", async ({ page }) => {
+  await page.goto("/restaurants/kanto-kusina");
+  const blocker = page.getByRole("dialog", { name: "Sign in to write a review" });
+  await expect(async () => {
+    await page.getByRole("button", { name: "Give 4 stars" }).click();
+    await expect(blocker).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  await fadedIn(blocker);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+
+  await page.keyboard.press("Escape");
+  await signInThrough(page, "Give 4 stars");
+  const form = page.getByRole("dialog", { name: "Your review" });
+  await form.getByRole("button", { name: "Post review" }).click();
+  await expect(form.getByText("Write a few words about this place.")).toBeVisible();
+  await fadedIn(form);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
