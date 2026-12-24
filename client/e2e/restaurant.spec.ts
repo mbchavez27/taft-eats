@@ -25,9 +25,26 @@ test("shows the whole menu, reviews and location from a shared link", async ({ p
     await expect(page.getByRole("heading", { name: group })).toBeVisible();
   }
   await expect(page.getByRole("listitem").filter({ hasText: "Tapsilog" })).toContainText("₱85");
+  await expect(page.getByText("6 items", { exact: true })).toBeVisible();
   await expect(page.getByText("128 reviews")).toBeVisible();
   await expect(page.getByRole("link", { name: "Directions on Google Maps" })).toHaveAttribute("href", /google\.com\/maps/);
   await expect(page.getByRole("link", { name: "Directions on OpenStreetMap" })).toHaveAttribute("href", /openstreetmap\.org/);
+});
+
+test("keeps the dishes of a group in one column, in order", async ({ page }) => {
+  await page.goto("/restaurants/kanto-kusina");
+  const dishes = ["Tapsilog", "Longsilog", "Tocilog", "Pork adobo with rice", "Chicken inasal with rice", "Sisig rice"];
+  const rows = page.getByRole("listitem").filter({ hasText: "₱" });
+  await expect(rows.first()).toContainText("Tapsilog");
+
+  const places = await rows.evaluateAll((all, count) => {
+    return all.slice(0, count).map((row) => ({ text: row.textContent, left: row.getBoundingClientRect().left, top: row.getBoundingClientRect().top }));
+  }, dishes.length);
+
+  expect(places.map(({ text }) => text)).toEqual(dishes.map((dish) => expect.stringContaining(dish)));
+  expect(new Set(places.map(({ left }) => Math.round(left))).size).toBe(1);
+  const tops = places.map(({ top }) => top);
+  expect(tops).toEqual([...tops].sort((a, b) => a - b));
 });
 
 test("jumps to the reviews", async ({ page }) => {
