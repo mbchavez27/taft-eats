@@ -1,5 +1,6 @@
 import { describeHours, formatPriceRange, type Restaurant } from "../domain/restaurant.domain";
 import { useOpenedCard, type CardList } from "../hooks/use-opened-card";
+import PlacePhoto from "./PlacePhoto";
 import RestaurantLink from "./RestaurantLink";
 
 type Props = { restaurant: Restaurant; list: CardList };
@@ -13,7 +14,7 @@ const maxTags = 2;
  * into it. Screen readers always get everything.
  */
 export default function RestaurantCard({ restaurant, list }: Props) {
-  const { id, name, cuisine, price, rating, walkMinutes, tags, isOpen } = restaurant;
+  const { id, name, cuisine, price, rating, walkMinutes, tags, isOpen, photo } = restaurant;
   const { cardRef, nameRef, isMoving, isNameMoving, markOpened } = useOpenedCard(id, list);
 
   return (
@@ -30,7 +31,8 @@ export default function RestaurantCard({ restaurant, list }: Props) {
         aria-hidden="true"
         className={`absolute inset-0 -z-10 bg-line ${isMoving ? "[view-transition-name:restaurant-photo]" : ""}`}
       >
-        <div className={`size-full ${isOpen ? "bg-black/40" : "bg-black/60"}`} />
+        <PlacePhoto photo={photo} sizes="(min-width: 80rem) 22vw, (min-width: 48rem) 30vw, 50vw" />
+        <div className={`relative size-full ${isOpen ? "bg-black/40" : "bg-black/60"}`} />
       </div>
       {/* The darker part belongs to the words, so they stay readable on any photo, however long the
           name is. The space above them is where it fades out. */}

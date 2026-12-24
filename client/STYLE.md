@@ -80,7 +80,7 @@ A photo that fills a small card (square on phones, 4:3 from `sm`), with only the
 
 - Everything else slides up in 300ms on hover, keyboard focus or a tap: cuisine, walk, reviews, closing time and up to two tags. Screen readers always get it all. "Closed" always shows.
 - A black layer covers the photo: 40% everywhere, and about 65% or more behind the words, growing with them. Do not make it lighter there, or the words get hard to read on bright photos.
-- The photo is a plain `line` box until places have real photos.
+- Places without a photo show a plain `line` box. For now every sample place shares one test photo, `public/sample-restaurant-*.webp`, from Unsplash on Wikimedia Commons, CC0: https://commons.wikimedia.org/wiki/File:Pho_for_Dinner_(Unsplash).jpg
 - Facts are separated by a middle dot. Long names wrap; they are never cut off.
 - Closed places say "Closed" in words, and their photo is darker.
 - Tags are small dark `rounded-sm` labels, not pills.

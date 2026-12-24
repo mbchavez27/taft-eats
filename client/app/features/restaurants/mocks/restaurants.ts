@@ -1,4 +1,4 @@
-import type { Restaurant } from "../domain/restaurant.domain";
+import type { Photo, Restaurant } from "../domain/restaurant.domain";
 import { sampleMenus } from "./menus";
 
 const places: readonly Restaurant[] = [
@@ -261,8 +261,16 @@ const places: readonly Restaurant[] = [
   },
 ];
 
+/** One photo for every place, only to see how the app looks with photos. */
+const samplePhoto: Photo = {
+  small: "/sample-restaurant-640.webp",
+  medium: "/sample-restaurant-1280.webp",
+  large: "/sample-restaurant-2560.webp",
+};
+
 /** Made-up places, at made-up spots around DLSU, for designing the feed. Replace with API data once the backend exists. */
 export const sampleRestaurants: readonly Restaurant[] = places.map((place) => ({
   ...place,
   menu: sampleMenus[place.id],
+  photo: samplePhoto,
 }));

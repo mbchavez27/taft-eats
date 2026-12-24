@@ -15,6 +15,9 @@ export type MenuGroup = Readonly<{ name: string; items: readonly MenuItem[] }>;
 /** How many reviews gave 5, 4, 3, 2 and 1 stars, in that order. */
 export type StarCounts = readonly [number, number, number, number, number];
 
+/** Addresses of the same photo, 640, 1280 and 2560 pixels wide. */
+export type Photo = Readonly<{ small: string; medium: string; large: string }>;
+
 export type Restaurant = Readonly<{
   id: string;
   name: string;
@@ -34,6 +37,8 @@ export type Restaurant = Readonly<{
   rating?: Readonly<{ average: number; reviewCount: number; starCounts: StarCounts }>;
   /** Absent until someone adds it. */
   menu?: readonly MenuGroup[];
+  /** Absent until someone adds it. */
+  photo?: Photo;
 }>;
 
 export type FeedSummary = Readonly<{ count: number; lowestPrice: number }>;
