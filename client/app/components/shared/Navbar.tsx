@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { Link } from "react-router";
 import AccountLink from "./AccountLink";
+import PageLink from "./PageLink";
 import SideMenu from "./SideMenu";
 
 type Props = { search: ReactNode; viewSwitch: ReactNode; viewMenu: ReactNode };
@@ -12,13 +12,13 @@ export default function Navbar({ search, viewSwitch, viewMenu }: Props) {
     // The name keeps it on top while a card's photo grows into a page.
     <header className="[view-transition-name:navbar] @container relative top-0 z-50 bg-primary text-surface min-[20rem]:sticky">
       <div className="page-container flex flex-wrap items-center gap-x-1">
-        <Link
+        <PageLink
           to="/"
           className="flex h-14 items-center gap-2 text-lg font-bold tracking-tight whitespace-nowrap"
         >
           <img src="/logo-light.png" alt="" width={32} height={32} className="size-8 max-w-none" />
           Taft Eats
-        </Link>
+        </PageLink>
         <div className="-mr-2.5 ml-auto flex items-center">
           {search}
           <nav aria-label="Main" className="hidden items-center lg:flex">

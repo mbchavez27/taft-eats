@@ -109,7 +109,7 @@ Color transitions of 200ms at most, and none when the visitor prefers reduced mo
 ## Restaurant page
 
 - A click or tap anywhere on a card opens `/restaurants/<id>`. The page uses the full width: the photo touches both edges and cream covers the Taft photo at the sides (`handle.isFullWidth` on the route). Text keeps the `page-container` spacing.
-- The card's photo grows to the full width in 450ms, and shrinks back into the same card on the way back. Only the photo moves. Words fade. Nothing moves with reduced motion. The names that connect the two are in `app.css`.
+- The card becomes the page: its photo and name move and grow as one piece, 500ms to open and 350ms to go back. The other words leave in 70ms and arrive late, and the menu rises 24px. The page being left stays underneath, so the screen is never empty. On laptops the cream sheet widens to the edges together with the photo, and narrows with it on the way back. Names longer than one line fade instead. Nothing moves with reduced motion, or after a swipe back that the phone already animated. Every way out plays it: Back, the logo, the list and map switch, search, sign in and the sidebar (`PageLink`). If the next page has no such card, the photo shrinks a little and fades. The timings are in `app.css`.
 - The photo is at least half the screen tall (56% from `lg`), with the name (30px on phones to 60px on laptops) and quick facts on it.
 - Give everything room: 56px between sections on phones, 80px from `md`, 96px from `lg`. 40 to 48px between menu groups, 16px above and below each dish, 64 to 80px between columns.
 - Section titles are 24px bold, 28px from `md`. Group titles are 18px semibold `primary`, 20px from `md`. Dishes are 16px, 18px from `md`.

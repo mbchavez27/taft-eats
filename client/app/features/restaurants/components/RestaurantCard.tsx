@@ -14,7 +14,7 @@ const maxTags = 2;
  */
 export default function RestaurantCard({ restaurant, list }: Props) {
   const { id, name, cuisine, price, rating, walkMinutes, tags, isOpen } = restaurant;
-  const { cardRef, isMoving, markOpened } = useOpenedCard(id, list);
+  const { cardRef, nameRef, isMoving, isNameMoving, markOpened } = useOpenedCard(id, list);
 
   return (
     <article
@@ -28,7 +28,7 @@ export default function RestaurantCard({ restaurant, list }: Props) {
       />
       <div
         aria-hidden="true"
-        className={`absolute inset-0 -z-10 overflow-clip rounded-md bg-line ${isMoving ? "[view-transition-name:restaurant-photo]" : ""}`}
+        className={`absolute inset-0 -z-10 bg-line ${isMoving ? "[view-transition-name:restaurant-photo]" : ""}`}
       >
         <div className={`size-full ${isOpen ? "bg-black/40" : "bg-black/60"}`} />
       </div>
@@ -40,7 +40,12 @@ export default function RestaurantCard({ restaurant, list }: Props) {
         <h3 className="text-[0.9375rem] leading-snug font-bold sm:text-base">
           {/* Its click area covers the whole card. The card shows the focus outline for it. */}
           <RestaurantLink restaurantId={id} onOpen={markOpened} className="outline-none after:absolute after:inset-0 after:z-10">
-            {name}
+            <span
+              ref={nameRef}
+              className={`block w-fit ${isNameMoving ? "[view-transition-name:restaurant-title]" : ""}`}
+            >
+              {name}
+            </span>
           </RestaurantLink>
         </h3>
         <p className="tabular-nums">

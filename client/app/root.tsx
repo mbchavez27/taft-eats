@@ -5,20 +5,21 @@ import {
   Outlet,
   Scripts,
   ScrollRestoration,
-  useMatches,
 } from "react-router";
 
 import Navbar from "~/components/shared/Navbar";
 import PageBackdrop from "~/components/shared/PageBackdrop";
 import { RestaurantSearch, ViewMenu, ViewSwitch } from "~/features/restaurants";
+import { useIsFullWidth } from "~/hooks/use-is-full-width";
+import { useSwipeBack } from "~/hooks/use-swipe-back";
 import type { Route } from "./+types/root";
 import "./app.css";
 
 export function Layout({ children }: { children: React.ReactNode }) {
-  const isFullWidth = useMatches().some(({ handle }) => isFullWidthHandle(handle));
+  const isFullWidth = useIsFullWidth();
 
   return (
-    <html lang="en">
+    <html lang="en" data-full-width={isFullWidth || undefined}>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -46,11 +47,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
   );
 }
 
-function isFullWidthHandle(handle: unknown): boolean {
-  return typeof handle === "object" && handle !== null && "isFullWidth" in handle;
-}
-
 export default function App() {
+  useSwipeBack();
   return <Outlet />;
 }
 

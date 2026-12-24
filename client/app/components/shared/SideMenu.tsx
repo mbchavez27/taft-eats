@@ -45,7 +45,7 @@ export default function SideMenu({ children }: Props) {
         ref={dialogRef}
         aria-label="Menu"
         onClick={handleClick}
-        className="mr-0 ml-auto h-dvh max-h-none w-72 max-w-[85vw] translate-x-full bg-surface text-ink shadow-xl transition-[translate,display,overlay] transition-discrete duration-400 ease-[cubic-bezier(0.32,0.72,0,1)] backdrop:bg-ink/0 backdrop:transition-[background-color,display,overlay] backdrop:transition-discrete backdrop:duration-400 open:translate-x-0 open:backdrop:bg-ink/40 starting:open:translate-x-full starting:open:backdrop:bg-ink/0"
+        className="[view-transition-name:side-menu] mr-0 ml-auto h-dvh max-h-none w-72 max-w-[85vw] translate-x-full bg-surface text-ink shadow-xl transition-[translate,display,overlay] transition-discrete duration-400 ease-[cubic-bezier(0.32,0.72,0,1)] backdrop:bg-ink/0 backdrop:transition-[background-color,display,overlay] backdrop:transition-discrete backdrop:duration-400 open:translate-x-0 open:backdrop:bg-ink/40 starting:open:translate-x-full starting:open:backdrop:bg-ink/0"
       >
         <div className="flex min-h-full flex-col px-4 pb-6">
           <div className="-mr-1.5 flex h-14 items-center justify-end">
