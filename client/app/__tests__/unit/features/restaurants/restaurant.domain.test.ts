@@ -18,6 +18,7 @@ function restaurantWithPrice(min: number, max: number): Restaurant {
     location: { latitude: 14.565, longitude: 120.993 },
     isOpen: true,
     closesAt: "21:00",
+    isClaimed: false,
     tags: [],
     menuPhotos: [{ small: "s.webp", medium: "m.webp", large: "l.webp" }],
   };

@@ -1,7 +1,7 @@
 import type { Photo, Restaurant } from "../domain/restaurant.domain";
 import { sampleMenus } from "./menus";
 
-const places: readonly Omit<Restaurant, "menuPhotos">[] = [
+const places: readonly Omit<Restaurant, "menuPhotos" | "isClaimed">[] = [
   {
     id: "kanto-kusina",
     name: "Kanto Kusina",
@@ -288,9 +288,13 @@ const menuPhotosOf: Readonly<Record<string, Restaurant["menuPhotos"]>> = {
   "siopao-stop": [...sampleMenuPhotos, ...sampleMenuPhotos, ...sampleMenuPhotos, menuPage("board")],
 };
 
+/** Places whose owner looks after the page. */
+const claimedIds: ReadonlySet<string> = new Set(["kanto-kusina", "umi-corner", "siopao-stop", "study-cup", "basil-republic", "curry-club"]);
+
 /** Made-up places, at made-up spots around DLSU, for designing the feed. Replace with API data once the backend exists. */
 export const sampleRestaurants: readonly Restaurant[] = places.map((place) => ({
   ...place,
+  isClaimed: claimedIds.has(place.id),
   menu: sampleMenus[place.id],
   menuPhotos: menuPhotosOf[place.id] ?? sampleMenuPhotos,
   photos: samplePhotos.slice(0, photoCounts[place.id]),

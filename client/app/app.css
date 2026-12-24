@@ -10,6 +10,8 @@
   --color-primary: #326f33;
   --color-primary-soft: #e6eddb;
   --color-line: #e5dcc9;
+  /* Only for places no owner has claimed yet. */
+  --color-claim: #8a2b35;
 
   --font-sans: "Inter Variable", sans-serif;
 }
@@ -222,6 +224,7 @@
 
 /* Name. Only the page's large copy shows, both ways: it stays sharp, and two copies would blur. */
 ::view-transition-group(card-words),
+::view-transition-group(card-badge),
 ::view-transition-group(restaurant-back),
 ::view-transition-group(restaurant-facts) {
   z-index: 2;
@@ -261,6 +264,7 @@
 
 /* The words around them leave at once and arrive late. */
 :root[data-full-width]::view-transition-old(card-words),
+:root[data-full-width]::view-transition-old(card-badge),
 :root:not([data-full-width])::view-transition-old(restaurant-back),
 :root:not([data-full-width])::view-transition-old(restaurant-facts),
 :root:not([data-full-width])::view-transition-old(restaurant-body) {
@@ -272,7 +276,8 @@
   animation: appear 250ms 250ms ease-out both;
 }
 
-:root:not([data-full-width])::view-transition-new(card-words) {
+:root:not([data-full-width])::view-transition-new(card-words),
+:root:not([data-full-width])::view-transition-new(card-badge) {
   animation: appear 200ms 130ms ease-out both;
 }
 

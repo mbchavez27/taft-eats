@@ -1,5 +1,6 @@
 import { describeHours, formatPriceRange, type Restaurant } from "../domain/restaurant.domain";
 import { useOpenedCard, type CardList } from "../hooks/use-opened-card";
+import ClaimBadge from "./ClaimBadge";
 import PlacePhoto from "./PlacePhoto";
 import RestaurantLink from "./RestaurantLink";
 
@@ -14,7 +15,7 @@ const maxTags = 2;
  * into it. Screen readers always get everything.
  */
 export default function RestaurantCard({ restaurant, list }: Props) {
-  const { id, name, cuisine, price, rating, walkMinutes, tags, isOpen, photos } = restaurant;
+  const { id, name, cuisine, price, rating, walkMinutes, tags, isOpen, isClaimed, photos } = restaurant;
   const { cardRef, nameRef, isMoving, isNameMoving, markOpened } = useOpenedCard(id, list);
 
   return (
@@ -37,7 +38,7 @@ export default function RestaurantCard({ restaurant, list }: Props) {
       {/* The darker part belongs to the words, so they stay readable on any photo, however long the
           name is. The space above them is where it fades out. */}
       <div
-        className={`col-start-1 row-start-1 self-end bg-[linear-gradient(to_top,rgb(0_0_0/0.6),rgb(0_0_0/0.45)_calc(100%-2rem),transparent)] px-3 pt-8 pb-3 sm:px-4 sm:pb-3.5 ${isMoving ? "[view-transition-name:card-words]" : ""}`}
+        className={`col-start-1 row-start-1 self-end bg-[linear-gradient(to_top,rgb(0_0_0/0.6),rgb(0_0_0/0.45)_calc(100%-2.5rem),transparent)] px-3 pt-10 pb-3 sm:px-4 sm:pb-3.5 ${isMoving ? "[view-transition-name:card-words]" : ""}`}
       >
         <h3 className="text-[0.9375rem] leading-snug font-bold sm:text-base">
           {/* Its click area covers the whole card. The card shows the focus outline for it. */}
@@ -83,6 +84,10 @@ export default function RestaurantCard({ restaurant, list }: Props) {
           </div>
         </div>
       </div>
+      {/* Fits in the space above the words, so the two never touch. */}
+      <p className={`absolute top-2 right-2 flex ${isMoving ? "[view-transition-name:card-badge]" : ""}`}>
+        <ClaimBadge isClaimed={isClaimed} isOnCard />
+      </p>
     </article>
   );
 }

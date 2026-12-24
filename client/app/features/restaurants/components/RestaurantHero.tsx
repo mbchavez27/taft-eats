@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { bannerPhotos, describeHours, formatPriceRange, type Restaurant } from "../domain/restaurant.domain";
 import { usePhotoSwipe } from "../hooks/use-photo-swipe";
+import ClaimBadge from "./ClaimBadge";
 import PageArrows from "./PageArrows";
 import PhotoStrip from "./PhotoStrip";
 
@@ -8,7 +9,7 @@ type Props = { restaurant: Restaurant; backLink: ReactNode };
 
 /** Up to 3 photos from edge to edge, with the name and quick facts on top. */
 export default function RestaurantHero({ restaurant, backLink }: Props) {
-  const { name, cuisine, price, rating, walkMinutes, tags, isOpen } = restaurant;
+  const { name, cuisine, price, rating, walkMinutes, tags, isOpen, isClaimed } = restaurant;
   const photos = bannerPhotos(restaurant);
   const swipe = usePhotoSwipe();
 
@@ -17,14 +18,15 @@ export default function RestaurantHero({ restaurant, backLink }: Props) {
       {/* Swipes go through the words to the photos behind them. Only the buttons catch them. */}
       <div className="pointer-events-none flex grow flex-col justify-between gap-y-16 pt-3 pb-8 md:pt-5 md:pb-12">
         <div className="page-container">
-          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 *:pointer-events-auto [view-transition-name:restaurant-back]">
+          <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2 *:pointer-events-auto [view-transition-name:restaurant-back]">
             {backLink}
-            {photos.length > 1 && (
-              // As far past the text edge as Back is on the other side.
-              <div className="-mr-3">
+            {/* As far past the text edge as Back is on the other side. Phones have no room for both on one line. */}
+            <div className="-mr-3 ml-auto flex flex-col-reverse items-end gap-x-3 gap-y-2 sm:flex-row sm:items-center">
+              <ClaimBadge isClaimed={isClaimed} />
+              {photos.length > 1 && (
                 <PageArrows of="photo" page={swipe.page} pageCount={photos.length} onChange={swipe.goTo} isOnPhoto />
-              </div>
-            )}
+              )}
+            </div>
           </div>
         </div>
         <div className="page-container tabular-nums">

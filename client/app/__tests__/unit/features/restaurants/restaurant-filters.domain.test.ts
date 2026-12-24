@@ -18,6 +18,7 @@ function restaurant(id: string, cuisine: string, minPrice: number, walkMinutes: 
     location: { latitude: 14.565, longitude: 120.993 },
     isOpen: true,
     closesAt: "21:00",
+    isClaimed: false,
     tags: [],
     menuPhotos: [{ small: "s.webp", medium: "m.webp", large: "l.webp" }],
   };

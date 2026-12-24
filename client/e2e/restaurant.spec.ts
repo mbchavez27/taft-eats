@@ -152,3 +152,41 @@ test("says so when a restaurant doesn't exist", async ({ page }) => {
   await page.getByRole("link", { name: "See all restaurants" }).click();
   await expect(page.getByRole("heading", { name: "Where to eat" })).toBeVisible();
 });
+
+test("a place claimed by its owner says so, and only the owner adds to its menu", async ({ page }) => {
+  await page.goto("/restaurants/kanto-kusina");
+
+  await expect(page.getByText("Claimed by owner")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Add an item" })).toHaveCount(0);
+});
+
+test("anyone can add an item to the menu of a place not claimed yet", async ({ page }) => {
+  await page.goto("/restaurants/aling-berta");
+  await expect(page.getByText("Not claimed yet")).toBeVisible();
+  const open = page.getByRole("button", { name: "Add an item" });
+  const form = page.getByRole("dialog", { name: "Add an item" });
+
+  // The button only works once the page's scripts are running, so try until it does.
+  await expect(async () => {
+    await open.click();
+    await expect(form).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  await page.keyboard.press("Escape");
+  await expect(form).toBeHidden();
+  await expect(open).toBeFocused();
+
+  await open.click();
+  await form.getByLabel("Name", { exact: true }).fill("Turon");
+  await form.getByLabel("Group", { exact: true }).selectOption("New group");
+  await form.getByLabel("Name of the new group").fill("Sweets");
+  await form.getByRole("button", { name: "Add to menu" }).click();
+  await expect(form.getByText("Enter a whole number from 1 to 99,999.")).toBeVisible();
+  await expect(form.getByLabel("Price")).toBeFocused();
+
+  await form.getByLabel("Price").fill("25");
+  await form.getByRole("button", { name: "Add to menu" }).click();
+  await expect(form).toBeHidden();
+  await expect(page.getByRole("status").filter({ hasText: "Added Turon to Sweets." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Sweets" })).toBeVisible();
+  await expect(page.getByRole("listitem").filter({ hasText: "Turon" })).toContainText("₱25");
+});

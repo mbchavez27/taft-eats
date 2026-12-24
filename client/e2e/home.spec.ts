@@ -62,3 +62,16 @@ for (const width of [344, 360]) {
     expect(cuisine?.y).toBe(budget?.y);
   });
 }
+
+test("cards say whether the owner claimed the place, with their details", async ({ page }) => {
+  await page.goto("/?search=kanto", { waitUntil: "networkidle" });
+  const card = page.getByRole("article").filter({ hasText: "Kanto Kusina" });
+  const badge = card.getByText("Claimed by owner");
+  await expect(badge).toHaveCSS("opacity", "0");
+  // Phones have no hover, but the keyboard shows the details on both.
+  await card.getByRole("link").focus();
+  await expect(badge).toHaveCSS("opacity", "1");
+
+  await page.goto("/?search=wing", { waitUntil: "networkidle" });
+  await expect(page.getByRole("article").filter({ hasText: "Wing Theory" })).toContainText("Not claimed yet");
+});

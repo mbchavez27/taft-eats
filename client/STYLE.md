@@ -23,6 +23,7 @@ Defined in `app/app.css`. Use these names, not raw values or Tailwind's own grey
 | `primary` | `#326F33` | Navbar, and the accent on the page |
 | `primary-soft` | `#E6EDDB` | Active filters, and tiles with no photo |
 | `line` | `#E5DCC9` | Dividers. At 60% (`bg-line/60`), the fill of unused filters |
+| `claim` | `#8A2B35` | Only the "Not claimed yet" badge |
 
 ## Type
 
@@ -80,6 +81,7 @@ Numbers use `tabular-nums`. Titles have no full stop; only the wordmark does.
 
 A photo that fills a small card (square on phones, 4:3 from `sm`), with only the name (15px, 16px from `sm`), price and rating on top at the bottom left.
 
+- The same badge, smaller, fades in at the top right with the details, and never shows before that.
 - Everything else slides up in 300ms on hover, keyboard focus or a tap: cuisine, walk, reviews, closing time and up to two tags. Screen readers always get it all. "Closed" always shows.
 - A black layer covers the photo: 40% everywhere, and about 65% or more behind the words, growing with them. Do not make it lighter there, or the words get hard to read on bright photos.
 - Places without a photo show a plain `line` box. For now the sample places share three test photos, `public/sample-restaurant-*.webp`, from Unsplash on Wikimedia Commons, all CC0: https://commons.wikimedia.org/wiki/File:Pho_for_Dinner_(Unsplash).jpg, https://commons.wikimedia.org/wiki/File:Dim_Sum_Dinner_(Unsplash).jpg and https://commons.wikimedia.org/wiki/File:Dumplings_(Unsplash).jpg
@@ -110,6 +112,7 @@ Two looks, from `button-style.ts`, for buttons and for links that act like one. 
 - They are 44px tall on phones, with the fill painted 4px inside, and 36px from `md`.
 - A filter in use also changes its text to the choice, so color is never the only sign.
 - Use the browser's own dropdowns, and give every control a label. The real dropdown is invisible on top of the small text and stays at 16px, so iPhones don't zoom in when tapped (`SelectMenu`).
+- Boxes to type in are 44px tall with 16px text, a 1px `ink-soft` border at 70% and the label above. A mistake is told in words under its box, with an icon and a thicker `ink` border, and the first wrong box gets the focus.
 - Buttons, filters and navbar links dim while pressed (`active:opacity-70`).
 
 ## Motion
@@ -128,6 +131,8 @@ Color transitions of 200ms at most, and none when the visitor prefers reduced mo
 - Lines stay subtle: a 1px `line`, never a thick band or a background color. Only names of dish groups get a stronger one. Between Menu, Reviews and Location it runs edge to edge. Inside a section it stops at the text.
 - A section with two parts gives each a title: 20px bold `ink`, 22px from `md` (`partTitleStyle`). Menu has "Pictures" and "Dishes and prices", and Reviews has "Ratings" and "Latest reviews". A line sits between them when they stack, 40px from each, 48px from `md`. Side by side they need none. Without a typed list, only the pictures and a short sentence stay.
 - The typed menu shows everything, grouped by kind. Names on the left, semibold prices lined up on the right, and faint dots leading from one to the other on the same baseline (hidden from screen readers, and left out where the menu is under 12rem wide, so large text fits; there a price may drop below its dish). Each group name has its number of items across from it ("6 items") and a 2px line of 30% `primary` below, the one line stronger than the rest. No lines between dishes. Dish names are medium weight, and descriptions are `ink-soft`, 4px below, never under the price. Two columns from `md` and never more, so prices stay close. Like a printed menu, a group stays in one column and reads straight down. Only a lone group splits over both. Add a description only when the name doesn't explain the food.
+- The label at the top right of the banner says who looks after the page (`ClaimBadge`): "Claimed by owner" with a check, on `primary`, or "Not claimed yet" with a store icon, on `claim` maroon. Both have `surface` words and a thin `surface` edge, so they show on dark photos. It sits before the photo arrows, and under them on phones.
+- Until a place is claimed, "Add an item", a sand button with a plus, sits across from "Dishes and prices". It opens a small `surface` dialog with one column of boxes. A claimed place has no button, because its owner looks after the menu. For now, added items last until a reload, and the form says so. With the backend it needs an account, and the server checks that the place is still unclaimed.
 - Links to Menu, Reviews and Location stay under the navbar while scrolling. The one being read has the same soft green fill as a filter in use, and it is Location at the very bottom. A tapped one turns on right away, without lighting up the ones it passes.
 - "Directions on" offers Google Maps (solid) and OpenStreetMap (tall sand), side by side. Both are plain links that open walking directions in a new tab with only the destination filled in, so they need no key or payment. Never add the visitor's location.
 

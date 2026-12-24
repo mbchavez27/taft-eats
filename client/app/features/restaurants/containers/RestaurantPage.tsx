@@ -15,6 +15,7 @@ import { reviewsOf, type Review } from "../domain/review.domain";
 import { useCurrentSection } from "../hooks/use-current-section";
 import { useHasArrived } from "../hooks/use-has-arrived";
 import { useIsBrowser } from "../hooks/use-is-browser";
+import { useMenu } from "../hooks/use-menu";
 
 // The map library is large, so it stays out of the page's own code. Without it, the words still help.
 const PlaceMap = lazy(() => import("../components/PlaceMap").catch(() => ({ default: () => null })));
@@ -35,6 +36,7 @@ export default function RestaurantPage({ restaurant, reviews, landmarks }: Props
   const { current, choose } = useCurrentSection(pageRef, sections);
   const isBrowser = useIsBrowser();
   const hasArrived = useHasArrived(addressOfRestaurant(restaurant.id));
+  const { menu, addItem } = useMenu(restaurant);
   const whereabouts = describePlace(restaurant, landmarks);
 
   function jumpTo(section: (typeof sections)[number]) {
@@ -53,7 +55,7 @@ export default function RestaurantPage({ restaurant, reviews, landmarks }: Props
         <PageSection title="Menu">
           <div className="space-y-10 md:space-y-12">
             <MenuPhotos photos={shownMenuPhotos(restaurant)} />
-            <MenuList menu={restaurant.menu ?? []} />
+            <MenuList key={restaurant.id} menu={menu} onAdd={restaurant.isClaimed ? undefined : addItem} />
           </div>
         </PageSection>
         <PageSection title="Reviews">

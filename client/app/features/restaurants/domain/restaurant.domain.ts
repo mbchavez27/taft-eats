@@ -31,6 +31,8 @@ export type Restaurant = Readonly<{
   isOpen: boolean;
   /** 24-hour time, such as "21:00". */
   closesAt: string;
+  /** Whether the owner looks after this page. Until then, anyone can add to the menu. */
+  isClaimed: boolean;
   /** Short facts such as "Aircon", most useful first. */
   tags: readonly string[];
   /** Absent until the first review. */
