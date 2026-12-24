@@ -10,6 +10,9 @@
   --color-primary: #326f33;
   --color-primary-soft: #e6eddb;
   --color-line: #e5dcc9;
+  /* Stars. The bright one is only for avatars. */
+  --color-gold: #b7791f;
+  --color-gold-bright: #f5c34b;
   /* Only for places no owner has claimed yet. */
   --color-claim: #8a2b35;
 

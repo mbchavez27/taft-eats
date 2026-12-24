@@ -43,3 +43,15 @@ test("the form to add an item is accessible, also with mistakes", async ({ page 
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations).toEqual([]);
 });
+
+test("the panel with all reviews is accessible", async ({ page }) => {
+  await page.goto("/restaurants/kanto-kusina");
+  const panel = page.getByRole("dialog", { name: "All reviews" });
+  await expect(async () => {
+    await page.getByRole("button", { name: "See all 128" }).click();
+    await expect(panel).toBeVisible({ timeout: 1000 });
+  }).toPass();
+
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations).toEqual([]);
+});

@@ -26,7 +26,7 @@ test("shows the whole menu, reviews and location from a shared link", async ({ p
   }
   await expect(page.getByRole("listitem").filter({ hasText: "Tapsilog" })).toContainText("₱85");
   await expect(page.getByText("6 items", { exact: true })).toBeVisible();
-  await expect(page.getByText("128 reviews")).toBeVisible();
+  await expect(page.getByText("128 reviews", { exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: "Directions on Google Maps" })).toHaveAttribute("href", /google\.com\/maps/);
   await expect(page.getByRole("link", { name: "Directions on OpenStreetMap" })).toHaveAttribute("href", /openstreetmap\.org/);
 });
@@ -54,7 +54,7 @@ test("jumps to the reviews", async ({ page }) => {
 
   // The button only works once the page's scripts are running, so try until it does.
   await expect(async () => {
-    await page.getByRole("button", { name: "Reviews" }).click();
+    await page.getByRole("button", { name: "Reviews", exact: true }).click();
     await expect(reviews).toBeInViewport({ timeout: 1000 });
   }).toPass();
 });
@@ -189,4 +189,54 @@ test("anyone can add an item to the menu of a place not claimed yet", async ({ p
   await expect(page.getByRole("status").filter({ hasText: "Added Turon to Sweets." })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Sweets" })).toBeVisible();
   await expect(page.getByRole("listitem").filter({ hasText: "Turon" })).toContainText("₱25");
+});
+
+test("shows all reviews, by stars, sorted, and ten at a time", async ({ page }) => {
+  await page.goto("/restaurants/kanto-kusina");
+  const seeAll = page.getByRole("button", { name: "See all 128" });
+  const panel = page.getByRole("dialog", { name: "All reviews" });
+  const reviews = panel.getByRole("article");
+  const status = panel.getByRole("status");
+
+  // The button only works once the page's scripts are running, so try until it does.
+  await expect(async () => {
+    await seeAll.click();
+    await expect(panel).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  await expect(status).toHaveText("Showing 10 of 128");
+  await expect(reviews.first()).toContainText("Ana R.");
+
+  await panel.getByRole("button", { name: "Show 10 more" }).click();
+  await expect(reviews).toHaveCount(20);
+  await expect(panel.getByRole("listitem").nth(10)).toBeFocused();
+
+  await panel.getByLabel("Sort by").selectOption("Lowest");
+  await expect(status).toHaveText("Showing 10 of 128");
+  await expect(reviews.first()).toContainText("1 out of 5 stars");
+
+  await panel.getByLabel("Stars").selectOption("4 stars");
+  await expect(status).toHaveText("Showing 10 of 14 with 4 stars");
+  await panel.getByRole("button", { name: "Show 4 more" }).click();
+  await expect(reviews).toHaveCount(14);
+  await expect(panel.getByRole("button", { name: /Show/ })).toHaveCount(0);
+
+  await page.keyboard.press("Escape");
+  await expect(panel).toBeHidden();
+  await expect(seeAll).toBeFocused();
+});
+
+test("a bar opens only the reviews with that many stars", async ({ page }) => {
+  await page.goto("/restaurants/kanto-kusina");
+  const panel = page.getByRole("dialog", { name: "All reviews" });
+  const bar = page.getByRole("button", { name: "3 stars: 8 reviews" });
+
+  await expect(async () => {
+    await bar.click();
+    await expect(panel).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  await expect(panel.getByRole("status")).toHaveText("Showing 8 of 8 with 3 stars");
+
+  await panel.getByRole("button", { name: "Close" }).click();
+  await expect(panel).toBeHidden();
+  await expect(bar).toBeFocused();
 });
