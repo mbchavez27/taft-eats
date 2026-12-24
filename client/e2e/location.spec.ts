@@ -3,16 +3,19 @@ import { expect, test } from "./fixtures";
 const atEgi = { latitude: 14.5602, longitude: 120.9948 };
 const inQuezonCity = { latitude: 14.676, longitude: 121.0437 };
 
-test("doesn't ask for the location on opening", async ({ page }) => {
+test("asks for the location on opening, and offers a button after a no", async ({ page }) => {
   await page.addInitScript(() => {
-    navigator.geolocation.getCurrentPosition = () => document.documentElement.setAttribute("data-asked", "");
+    navigator.geolocation.getCurrentPosition = (_found, failed) => {
+      document.documentElement.setAttribute("data-asked", "");
+      failed?.({} as GeolocationPositionError);
+    };
   });
   await page.goto("/", { waitUntil: "networkidle" });
 
-  await expect(page.getByRole("heading", { name: "Closest to campus" })).toBeVisible();
-  await expect(page.locator("html")).not.toHaveAttribute("data-asked");
-  await page.getByRole("button", { name: /Use my location|Near me/ }).click();
   await expect(page.locator("html")).toHaveAttribute("data-asked");
+  await expect(page.getByRole("heading", { name: "Closest to campus" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Use my location|Near me/ })).toBeVisible();
+  await expect(page.getByText("We couldn't get your location.")).toBeHidden();
 });
 
 test("shows the nearest places to someone who allows it", async ({ page, context }) => {
@@ -34,7 +37,7 @@ test("stays on campus for someone far away", async ({ page, context }) => {
   await expect(page.getByRole("heading", { name: "Closest to campus" })).toBeVisible();
 });
 
-test("says so when the location doesn't come", async ({ page }) => {
+test("says so when the button can't get the location", async ({ page }) => {
   await page.addInitScript(() => {
     navigator.geolocation.getCurrentPosition = (_found, failed) => failed?.({} as GeolocationPositionError);
   });

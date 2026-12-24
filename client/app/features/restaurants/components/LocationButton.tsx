@@ -11,7 +11,7 @@ const messages: Partial<Record<LocationHelp, string>> = {
   far: "You're far from Taft right now.",
 };
 
-/** Offers to sort by where the visitor is. The browser asks for permission only after the click. */
+/** Shows that we are finding the visitor, or offers to try when they said no or it failed. */
 export default function LocationButton({ help, onAsk }: Props) {
   return (
     <div className="flex flex-wrap items-center gap-x-3">
@@ -21,11 +21,15 @@ export default function LocationButton({ help, onAsk }: Props) {
       {help !== "far" && (
         <button type="button" aria-disabled={help === "asking"} onClick={onAsk} className={sandButtonStyle}>
           <LuLocateFixed aria-hidden="true" className="size-4 shrink-0" />
-          {help === "asking" && "Finding you…"}
+          {/* Phones only have room for the short words beside the title. */}
+          {help === "asking" && (
+            <span>
+              Finding<span className="max-sm:hidden"> you</span>…
+            </span>
+          )}
           {help === "failed" && "Try again"}
           {help === "ask" && (
             <>
-              {/* Phones only have room for the short one beside the title. */}
               <span className="sm:hidden">Near me</span>
               <span className="max-sm:hidden">Use my location</span>
             </>
