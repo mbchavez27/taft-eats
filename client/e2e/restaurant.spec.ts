@@ -24,7 +24,8 @@ test("shows the whole menu, reviews and location from a shared link", async ({ p
   }
   await expect(page.getByRole("listitem").filter({ hasText: "Tapsilog" })).toContainText("₱85");
   await expect(page.getByText("128 reviews")).toBeVisible();
-  await expect(page.getByRole("link", { name: /^Directions/ })).toHaveAttribute("href", /openstreetmap\.org/);
+  await expect(page.getByRole("link", { name: "Directions on Google Maps" })).toHaveAttribute("href", /google\.com\/maps/);
+  await expect(page.getByRole("link", { name: "Directions on OpenStreetMap" })).toHaveAttribute("href", /openstreetmap\.org/);
 });
 
 test("jumps to the reviews", async ({ page }) => {

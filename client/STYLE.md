@@ -101,7 +101,7 @@ A photo that fills a small card (square on phones, 4:3 from `sm`), with only the
 Two looks, from `button-style.ts`, for buttons and for links that act like one. Never green underlined text.
 
 - **Solid**: `primary` with cream text, for the main next step, such as See details and Directions. 44px tall, at least 20px below the text above it, or 8px in the small map card.
-- **Sand**: `line` at 60% with `ink` text, full `line` on hover, for small helpers beside something else, such as Clear filters. As tall as the filters. Never green, because green means a filter is on.
+- **Sand**: `line` at 60% with `ink` text, full `line` on hover, for small helpers beside something else, such as Clear filters. As tall as the filters. Never green, because green means a filter is on. Beside a solid button, use the tall one (`tallSandButtonStyle`), so both are the same size.
 - Text is 15px medium. A 16px icon helps: an arrow for where it leads, an ✕ to clear. Corners are `rounded-md`.
 
 ## Form controls
@@ -125,7 +125,7 @@ Color transitions of 200ms at most, and none when the visitor prefers reduced mo
 - Section titles are 24px bold, 28px from `md`. Group titles are 18px semibold `primary`, 20px from `md`. Dishes are 16px, 18px from `md`.
 - The menu shows everything, grouped by kind. Names on the left, bold prices lined up on the right, a hairline between dishes. Two columns from `md` and never more, so prices stay close. Add a description only when the name doesn't explain the food.
 - Links to Menu, Reviews and Location stay under the navbar while scrolling.
-- Directions open OpenStreetMap in a new tab with only the destination filled in. Never add the visitor's location.
+- "Directions on" offers Google Maps (solid) and OpenStreetMap (tall sand), side by side. Both are plain links that open walking directions in a new tab with only the destination filled in, so they need no key or payment. Never add the visitor's location.
 
 ## App icon
 

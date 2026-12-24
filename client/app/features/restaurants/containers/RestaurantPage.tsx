@@ -1,14 +1,14 @@
 import { lazy, Suspense, useRef, type MouseEvent, type ReactNode } from "react";
-import { LuArrowLeft, LuExternalLink } from "react-icons/lu";
+import { LuArrowLeft } from "react-icons/lu";
 import { useLocation, useNavigate } from "react-router";
-import { solidButtonStyle } from "~/components/shared/button-style";
 import PageLink from "~/components/shared/PageLink";
+import DirectionsLinks from "../components/DirectionsLinks";
 import MenuList from "../components/MenuList";
 import RestaurantHero from "../components/RestaurantHero";
 import ReviewList from "../components/ReviewList";
 import SectionLinks from "../components/SectionLinks";
 import { describePlace, type Landmark } from "../domain/landmark.domain";
-import { addressOfRestaurant, directionsAddress } from "../domain/restaurant-page.domain";
+import { addressOfRestaurant } from "../domain/restaurant-page.domain";
 import type { Restaurant } from "../domain/restaurant.domain";
 import { reviewsOf, type Review } from "../domain/review.domain";
 import { useHasArrived } from "../hooks/use-has-arrived";
@@ -58,16 +58,7 @@ export default function RestaurantPage({ restaurant, reviews, landmarks }: Props
               <div className="md:text-lg">
                 {whereabouts && <p className="font-semibold">{whereabouts}</p>}
                 <p className="text-ink-soft">{restaurant.walkMinutes} min walk</p>
-                <a
-                  href={directionsAddress(restaurant.location)}
-                  target="_blank"
-                  rel="noreferrer"
-                  className={`mt-5 text-[0.9375rem] ${solidButtonStyle}`}
-                >
-                  <span className="min-w-0 wrap-anywhere">Directions on OpenStreetMap</span>
-                  <LuExternalLink aria-hidden="true" className="size-4 shrink-0" />
-                  <span className="sr-only">, opens in a new tab</span>
-                </a>
+                <DirectionsLinks location={restaurant.location} />
               </div>
               {/* Drawing a map is heavy enough to make the opening animation stutter, so it comes after. */}
               {isBrowser && (
