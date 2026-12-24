@@ -31,6 +31,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <Links />
       </head>
       <body>
+        {/* Chrome can start before the styles arrive, then animates the navbar from its unstyled look.
+            A script always waits for the styles, so nothing after this one shows too early. */}
+        <script>{"0"}</script>
         <Navbar search={<RestaurantSearch />} viewSwitch={<ViewSwitch />} viewMenu={<ViewMenu />} />
         <PageBackdrop />
         {/* On laptops, a cream sheet a bit wider than the content covers the middle of the photo,
