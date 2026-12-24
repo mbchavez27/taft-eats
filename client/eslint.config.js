@@ -10,7 +10,7 @@ export default defineConfig(
   js.configs.recommended,
   {
     files: ["scripts/**/*.mjs"],
-    languageOptions: { globals: { URL: "readonly", console: "readonly", process: "readonly" } },
+    languageOptions: { globals: { URL: "readonly", URLSearchParams: "readonly", fetch: "readonly", console: "readonly", process: "readonly" } },
   },
   {
     files: ["**/*.{ts,tsx}"],

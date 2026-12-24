@@ -26,6 +26,10 @@ export type Restaurant = Readonly<{
   price: PriceRange;
   walkMinutes: number;
   location: Location;
+  /** The street and the area. Absent until someone adds it. */
+  address?: string;
+  /** What a map can't tell, such as the floor, the stall or what it is next to. */
+  whereToLook?: string;
   /** The building it is inside, when it is in a known one. */
   landmarkId?: string;
   isOpen: boolean;

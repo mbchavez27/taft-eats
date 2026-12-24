@@ -4,6 +4,7 @@ import { sandButtonStyle } from "~/components/shared/button-style";
 import type { Restaurant } from "../domain/restaurant.domain";
 import { happyPercent, type Review } from "../domain/review.domain";
 import AllReviews from "./AllReviews";
+import { columnsStyle, columnStyle } from "./column-style";
 import { partTitleStyle } from "./part-title-style";
 import ReviewQuote from "./ReviewQuote";
 import StarBars from "./StarBars";
@@ -70,12 +71,11 @@ export default function ReviewList({ rating, reviews, postedId, writing }: Props
               <LuArrowRight aria-hidden="true" className="size-4 shrink-0" />
             </button>
           </div>
-          <ul className="mt-6 grid grid-cols-1 gap-x-16 max-lg:divide-y max-lg:divide-line md:mt-8 lg:grid-cols-3 xl:gap-x-20">
+          <ul className={`mt-6 md:mt-8 ${columnsStyle}`}>
             {reviews.slice(0, latestCount).map((review) => (
-              // The line stands in the middle of the space between two columns.
               <li
                 key={review.id}
-                className={`relative max-lg:py-8 max-lg:first:pt-0 max-lg:last:pb-0 lg:not-first:before:absolute lg:not-first:before:inset-y-0 lg:not-first:before:-left-8 lg:not-first:before:w-px lg:not-first:before:bg-line xl:not-first:before:-left-10 ${review.id === postedId ? "transition-opacity duration-700 motion-reduce:transition-none starting:opacity-0" : ""}`}
+                className={`${columnStyle} ${review.id === postedId ? "transition-opacity duration-700 motion-reduce:transition-none starting:opacity-0" : ""}`}
               >
                 <ReviewQuote review={review} isFeatured />
               </li>

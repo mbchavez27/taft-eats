@@ -7,9 +7,11 @@ import { gzipSync } from "node:zlib";
  */
 const folder = new URL("../build/client/assets/", import.meta.url);
 const limits = [
-  { name: "Code of every page", limitKb: 180, counts: (file) => /\.m?js$/.test(file) && !file.startsWith("maplibre-gl") },
+  { name: "Code of every page", limitKb: 180, counts: (file) => /\.m?js$/.test(file) && !/^(maplibre-gl|streets)/.test(file) },
   { name: "Styles", limitKb: 25, counts: (file) => file.endsWith(".css") },
   { name: "Map, only when one shows", limitKb: 460, counts: (file) => /^maplibre-gl.*js$/.test(file) },
+  { name: "Streets, only when someone asks for the way", limitKb: 110, counts: (file) => /^streets-near.*js$/.test(file) },
+  { name: "More streets, only for someone farther away", limitKb: 260, counts: (file) => /^streets-far.*js$/.test(file) },
 ];
 
 const files = readdirSync(folder);

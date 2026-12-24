@@ -19,7 +19,7 @@ test("shows the whole menu, reviews and location from a shared link", async ({ p
   await page.goto("/restaurants/kanto-kusina");
 
   await expect(page).toHaveTitle("Kanto Kusina | Taft Eats");
-  const parts = ["Pictures", "Dishes and prices", "Ratings", "Been here?", "Latest reviews"];
+  const parts = ["Pictures", "Dishes and prices", "Ratings", "Been here?", "Latest reviews", "Getting there", "Also close by"];
   await expect(page.getByRole("heading", { level: 3 })).toHaveText(parts);
   for (const group of ["Rice meals", "Ulam only", "Snacks", "Drinks"]) {
     await expect(page.getByRole("heading", { name: group })).toBeVisible();

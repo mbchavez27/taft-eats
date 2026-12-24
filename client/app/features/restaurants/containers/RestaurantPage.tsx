@@ -2,14 +2,18 @@ import { lazy, Suspense, useRef, type MouseEvent, type ReactNode } from "react";
 import { LuArrowLeft } from "react-icons/lu";
 import { useLocation, useNavigate } from "react-router";
 import PageLink from "~/components/shared/PageLink";
-import DirectionsLinks from "../components/DirectionsLinks";
+import GettingThere from "../components/GettingThere";
+import { placeMapSize } from "../components/map-style";
+import MapMissing from "../components/MapMissing";
 import MenuList from "../components/MenuList";
 import MenuPhotos from "../components/MenuPhotos";
+import NearbyPlaces from "../components/NearbyPlaces";
 import RestaurantHero from "../components/RestaurantHero";
+import RouteFromMe from "../components/RouteFromMe";
 import ReviewList from "../components/ReviewList";
 import SectionLinks from "../components/SectionLinks";
 import WriteReview from "../components/WriteReview";
-import { describePlace, type Landmark } from "../domain/landmark.domain";
+import { placesNear, type Landmark } from "../domain/landmark.domain";
 import { addressOfRestaurant } from "../domain/restaurant-page.domain";
 import { shownMenuPhotos, type Restaurant } from "../domain/restaurant.domain";
 import type { Review } from "../domain/review.domain";
@@ -18,11 +22,12 @@ import { useHasArrived } from "../hooks/use-has-arrived";
 import { useIsBrowser } from "../hooks/use-is-browser";
 import { useMenu } from "../hooks/use-menu";
 import { useReviews } from "../hooks/use-reviews";
+import { useRoute } from "../hooks/use-route";
 
-// The map library is large, so it stays out of the page's own code. Without it, the words still help.
-const PlaceMap = lazy(() => import("../components/PlaceMap").catch(() => ({ default: () => null })));
+// The map library is large, so it stays out of the page's own code. Without it, a short message takes its place.
+const PlaceMap = lazy(() => import("../components/PlaceMap").catch(() => ({ default: MapMissing })));
 
-const mapSpace = <div className="h-72 rounded-md bg-line/60 md:h-96" />;
+const mapSpace = <div className={`rounded-md bg-line/60 ${placeMapSize}`} />;
 
 const sections = ["Menu", "Reviews", "Location"] as const;
 
@@ -30,17 +35,20 @@ type Props = {
   restaurant: Restaurant;
   reviews: readonly Review[];
   landmarks: readonly Landmark[];
+  /** Every place, to find others close by. */
+  restaurants: readonly Restaurant[];
 };
 
 /** Everything about one place, using the full width of the screen. */
-export default function RestaurantPage({ restaurant, reviews: savedReviews, landmarks }: Props) {
+export default function RestaurantPage({ restaurant, reviews: savedReviews, landmarks, restaurants }: Props) {
   const pageRef = useRef<HTMLDivElement>(null);
   const { current, choose } = useCurrentSection(pageRef, sections);
   const isBrowser = useIsBrowser();
   const hasArrived = useHasArrived(addressOfRestaurant(restaurant.id));
   const { menu, addItem } = useMenu(restaurant);
   const { rating, reviews, posted, post } = useReviews(restaurant, savedReviews);
-  const whereabouts = describePlace(restaurant, landmarks);
+  const { route, findMe } = useRoute(restaurant.location, hasArrived);
+  const nearbyPlaces = placesNear(restaurant, restaurants);
 
   function jumpTo(section: (typeof sections)[number]) {
     choose(section);
@@ -70,18 +78,28 @@ export default function RestaurantPage({ restaurant, reviews: savedReviews, land
           />
         </PageSection>
         <PageSection title="Location">
-          <div className="grid grid-cols-1 gap-x-16 gap-y-6 lg:grid-cols-[1fr_2fr] xl:gap-x-20">
-            <div className="md:text-lg">
-              {whereabouts && <p className="font-semibold">{whereabouts}</p>}
-              <p className="text-ink-soft">{restaurant.walkMinutes} min walk</p>
-              <DirectionsLinks location={restaurant.location} />
-            </div>
-            {/* Drawing a map is heavy enough to make the opening animation stutter, so it comes after. */}
-            {isBrowser && (
-              <Suspense fallback={mapSpace}>
-                {hasArrived ? <PlaceMap location={restaurant.location} /> : mapSpace}
-              </Suspense>
-            )}
+          <div className="space-y-10 md:space-y-12">
+            <GettingThere
+              restaurant={restaurant}
+              landmarks={landmarks}
+              // Drawing a map is heavy enough to make the opening animation stutter, so it comes after.
+              map={
+                isBrowser && hasArrived ? (
+                  <Suspense fallback={mapSpace}>
+                    <PlaceMap
+                      restaurant={restaurant}
+                      landmarks={landmarks.filter(({ id }) => id !== restaurant.landmarkId)}
+                      route={route.status === "found" ? route.line : undefined}
+                    />
+                  </Suspense>
+                ) : (
+                  mapSpace
+                )
+              }
+              route={<RouteFromMe route={route} destination={restaurant.location} onFindMe={findMe} />}
+              isTooFarToWalk={route.status === "tooFar"}
+            />
+            {nearbyPlaces.length > 0 && <NearbyPlaces places={nearbyPlaces} />}
           </div>
         </PageSection>
       </div>

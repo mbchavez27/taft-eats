@@ -21,6 +21,11 @@ export function directionsTo({ latitude, longitude }: Location): readonly [Direc
   ];
 }
 
+/** For someone too far to walk. Without a way to travel, Google Maps lets them pick a commute or a drive. */
+export function tripTo({ latitude, longitude }: Location): string {
+  return `https://www.google.com/maps/dir/?${new URLSearchParams({ api: "1", destination: `${latitude},${longitude}` })}`;
+}
+
 type SectionTitle<Section extends string> = Readonly<{ section: Section; top: number }>;
 
 /**

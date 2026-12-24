@@ -8,8 +8,10 @@ import {
   pageIndexOf,
   pagesOf,
   pickLandmark,
+  placesNear,
   restaurantsAt,
   titleOfLandmark,
+  walksFrom,
   type Landmark,
 } from "~/features/restaurants/domain/landmark.domain";
 import type { Restaurant } from "~/features/restaurants/domain/restaurant.domain";
@@ -133,19 +135,49 @@ describe("pages of landmarks", () => {
 });
 
 describe("describePlace", () => {
-  const building: Landmark = { id: "mall", name: "Mall", fullName: "Mall", kind: "building", location: { latitude: 14.57, longitude: 120.99 } };
-  const school: Landmark = { id: "school", name: "School", fullName: "School", kind: "school", location: { latitude: 14.56, longitude: 120.99 } };
+  const building: Landmark = { id: "mall", name: "Mall", fullName: "The Mall", kind: "building", location: { latitude: 14.57, longitude: 120.99 } };
+  const school: Landmark = { id: "school", name: "School", fullName: "The School", kind: "school", location: { latitude: 14.56, longitude: 120.99 } };
   const nearSchool = { latitude: 14.5601, longitude: 120.99 };
 
   it("names the building a place is inside, even when something else is closer", () => {
-    expect(describePlace(place("a", { landmarkId: "mall", location: nearSchool }), [building, school])).toBe("Inside Mall");
+    expect(describePlace(place("a", { landmarkId: "mall", location: nearSchool }), [building, school])).toBe("Inside The Mall");
   });
 
   it("names the closest landmark otherwise", () => {
-    expect(describePlace(place("a", { landmarkId: undefined, location: nearSchool }), [building, school])).toBe("Near School");
+    expect(describePlace(place("a", { landmarkId: undefined, location: nearSchool }), [building, school])).toBe("Near The School");
   });
 
   it("says nothing without landmarks", () => {
     expect(describePlace(place("a"), [])).toBeUndefined();
   });
+});
+
+describe("walksFrom", () => {
+  const at = (id: string, meters: number, changes: Partial<Landmark> = {}): Landmark => ({ ...mall, id, location: metersNorth(meters), ...changes });
+  const here = place("here", { location: metersNorth(0), walkMinutes: 6, landmarkId: "mall" });
+  const read = (landmarks: readonly Landmark[]) => walksFrom(here, landmarks).map(({ landmark, minutes }) => [landmark.id, minutes]);
+
+  it("gives the 3 shortest walks, a bit longer than a straight line", () =>
+    expect(read([at("d", 900), at("b", 400), at("a", 100), at("c", 600)])).toEqual([["a", 2], ["b", 7], ["c", 10]]));
+
+  it("uses the known walk from campus", () => expect(read([at("campus", 900, { isCampus: true })])).toEqual([["campus", 6]]));
+
+  it("leaves out the building the place is in", () => expect(read([mall])).toEqual([]));
+
+  it("is never zero minutes", () => expect(read([at("next door", 5)])).toEqual([["next door", 1]]));
+});
+
+describe("placesNear", () => {
+  const here = place("here", { location: metersNorth(0) });
+  const at = (id: string, meters: number, isOpen = true) => place(id, { location: metersNorth(meters), isOpen });
+  const read = (others: readonly Restaurant[]) => placesNear(here, [here, ...others]).map(({ restaurant }) => restaurant.id);
+
+  it("gives the 3 closest, open ones first, without the place itself", () =>
+    expect(read([at("far", 500), at("closed", 50, false), at("near", 100), at("middle", 300)])).toEqual(["near", "middle", "far"]));
+
+  it("shows a closed one when there are few", () => expect(read([at("closed", 50, false), at("near", 100)])).toEqual(["near", "closed"]));
+
+  it("leaves out places that are too far for a short break", () => expect(read([at("too far", 900)])).toEqual([]));
+
+  it("says how far they are", () => expect(placesNear(here, [at("near", 200)])[0]?.minutes).toBe(3));
 });

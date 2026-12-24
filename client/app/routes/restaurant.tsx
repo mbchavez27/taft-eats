@@ -29,9 +29,18 @@ export function loader({ params }: Route.LoaderArgs) {
 }
 
 export default function Restaurant({ loaderData }: Route.ComponentProps) {
+  const { restaurant } = loaderData;
+
   return (
     <main>
-      <RestaurantPage restaurant={loaderData.restaurant} reviews={sampleReviews} landmarks={sampleLandmarks} />
+      {/* The key starts over when one place leads to another. */}
+      <RestaurantPage
+        key={restaurant.id}
+        restaurant={restaurant}
+        reviews={sampleReviews}
+        landmarks={sampleLandmarks}
+        restaurants={sampleRestaurants}
+      />
     </main>
   );
 }
