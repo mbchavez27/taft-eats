@@ -84,13 +84,14 @@ export default function RestaurantPage({ restaurant, reviews, landmarks }: Props
 /** Returns to the same filters and spot. From a shared link there is no such spot, so it opens the home page. */
 function BackLink() {
   const navigate = useNavigate();
-  const cameFromFeed = useLocation().state?.cameFromFeed === true;
+  const state: unknown = useLocation().state;
+  const cameFromFeed = typeof state === "object" && state !== null && "cameFromFeed" in state && state.cameFromFeed === true;
 
   function handleClick(event: MouseEvent) {
     const opensNewTab = event.metaKey || event.ctrlKey || event.shiftKey;
     if (!cameFromFeed || opensNewTab) return;
     event.preventDefault();
-    navigate(-1);
+    void navigate(-1);
   }
 
   return (

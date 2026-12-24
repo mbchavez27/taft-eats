@@ -64,6 +64,7 @@ export function useCurrentSection<Section extends string>(
       window.removeEventListener("resize", handleMove);
       for (const event of takeOver) window.removeEventListener(event, endJump);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `keepJumping` only uses the timer, which never changes.
   }, [pageRef, sections]);
 
   function choose(section: Section) {

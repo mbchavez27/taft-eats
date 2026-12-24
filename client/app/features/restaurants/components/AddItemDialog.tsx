@@ -37,7 +37,10 @@ export default function AddItemDialog({ menu, onAdd, onClose }: Props) {
     event.preventDefault();
     const form = event.currentTarget;
     const typed = new FormData(form);
-    const read = (box: string) => String(typed.get(box) ?? "");
+    function read(box: string): string {
+      const text = typed.get(box);
+      return typeof text === "string" ? text : "";
+    }
     const result = readNewItem(
       {
         name: read("name"),

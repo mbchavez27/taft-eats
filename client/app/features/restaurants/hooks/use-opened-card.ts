@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, type RefObject } from "react";
-import { useNavigationType, useViewTransitionState } from "react-router";
+import { NavigationType, useNavigationType, useViewTransitionState } from "react-router";
 import { addressOfRestaurant } from "../domain/restaurant-page.domain";
 
 /** Where a card is on the home page. The same restaurant can be in both. */
@@ -26,7 +26,7 @@ export function useOpenedCard(restaurantId: string, list: CardList): OpenedCard 
   const opened = lastOpened?.restaurantId === restaurantId ? lastOpened : undefined;
   // Someone who came from a shared link never clicked a card, so the one in "All places" stands in.
   const isMoving = isTurningPage && list === (opened?.list ?? "all");
-  const isGoingBack = useNavigationType() === "POP";
+  const isGoingBack = useNavigationType() === NavigationType.Pop;
   const isReturning = useRef(isMoving && isGoingBack);
 
   // Back from the restaurant's page: pick up at the same card, even far along the landmark row.

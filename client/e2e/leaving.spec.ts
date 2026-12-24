@@ -4,6 +4,7 @@ import { expect, test } from "./fixtures";
 /** Counts page animations, which leave no trace once they end. */
 async function openRestaurant(page: Page) {
   await page.addInitScript(() => {
+    // eslint-disable-next-line @typescript-eslint/unbound-method -- Called with the right document below.
     const start = Document.prototype.startViewTransition;
     Document.prototype.startViewTransition = function (update) {
       document.documentElement.dataset.animations = String(Number(document.documentElement.dataset.animations ?? 0) + 1);

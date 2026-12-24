@@ -11,7 +11,7 @@ export type Landmark = Readonly<{
   location: Location;
 }>;
 
-export const landmarksPerPage = 5;
+const landmarksPerPage = 5;
 /** About a 5 minute walk. */
 const nearbyMeters = 400;
 /** Farther than this, "nearest to you" would not help anyone choose. */

@@ -25,6 +25,7 @@ export default function MenuViewer({ photos, firstPage, onClose }: Props) {
     if (!dialogRef.current?.open) dialogRef.current?.showModal();
     // It has no width before it opens, so only now can it move to the right page.
     swipe.goTo(firstPage, "instant");
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- Only when it opens. Later, the visitor picks the page.
   }, []);
 
   // Turning the phone changes how much fits, so start again from the whole page.

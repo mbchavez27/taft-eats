@@ -1,16 +1,33 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "./fixtures";
 
-for (const address of ["/", "/restaurants/kanto-kusina", "/restaurants/aling-berta", "/sign-in"]) {
-  test(`${address} is accessible and fits the screen`, async ({ page }) => {
-    await page.goto(address);
+const addresses = [
+  "/",
+  "/?view=map",
+  "/?search=nothing-like-this",
+  "/restaurants/kanto-kusina",
+  "/restaurants/aling-berta",
+  "/restaurants/not-a-place",
+  "/sign-in",
+  "/sign-up",
+];
 
-    const { violations } = await new AxeBuilder({ page }).analyze();
-    expect(violations).toEqual([]);
+/** The device's own size, then the smallest phone and a tablet. */
+const widths = [undefined, 320, 768];
 
-    const sidewaysScroll = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-    expect(sidewaysScroll).toBeLessThanOrEqual(0);
-  });
+for (const address of addresses) {
+  for (const width of widths) {
+    test(`${address} is accessible and fits ${width ? `a ${width}px wide screen` : "the screen"}`, async ({ page }) => {
+      if (width) await page.setViewportSize({ width, height: 800 });
+      await page.goto(address);
+
+      const { violations } = await new AxeBuilder({ page }).analyze();
+      expect(violations).toEqual([]);
+
+      const sidewaysScroll = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      expect(sidewaysScroll).toBeLessThanOrEqual(0);
+    });
+  }
 }
 
 test("the form to add an item is accessible, also with mistakes", async ({ page }) => {

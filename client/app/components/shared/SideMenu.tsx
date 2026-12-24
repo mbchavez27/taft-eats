@@ -41,6 +41,8 @@ export default function SideMenu({ children }: Props) {
         <LuMenu aria-hidden="true" className="size-6" />
         <NavTooltip label="Menu" />
       </button>
+      {/* The click only closes it from outside. Keyboards have Escape and the close button. */}
+      {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions */}
       <dialog
         ref={dialogRef}
         aria-label="Menu"
