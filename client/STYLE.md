@@ -104,7 +104,7 @@ A photo that fills a small card (square on phones, 4:3 from `sm`), with only the
 
 Three looks, from `button-style.ts`, for buttons and for links that act like one. Never green underlined text.
 
-- **Solid**: `primary` with cream text, for the main next step, such as See details and Directions. 44px tall, at least 20px below the text above it, or 8px in the small map card.
+- **Solid**: `primary` with cream text, for the main next step, such as See details. 44px tall, at least 20px below the text above it, or 8px in the small map card.
 - **Line** (`lineButtonStyle`): semibold `ink` text and a `primary` icon on a 2px line of `primary` at 40%, like the one under the menu headers, with no box, for small helpers beside something else, such as See all, Add an item, Update and Clear filters. On hover a full `primary` line draws itself over it from the left in 300ms. The words stay `ink`, because green words mean a filter is on. 44px tall on phones, 36px from `md`.
 - **Sand** (`tallSandButtonStyle`): `line` at 60% with `ink` text, full `line` on hover. Only for the second choice beside a solid button, such as Cancel, or a lone button that is the main thing to tap.
 - Text is 15px, medium in a box and semibold on a line. A 16px icon helps: an arrow for where it leads, an ✕ to clear. Corners are `rounded-md`.
@@ -154,7 +154,7 @@ Color transitions of 200ms at most, and none when the visitor prefers reduced mo
 - The map stands still and shows the place's name on a `primary` label, with nearby landmarks as small dots with names. On phones it comes right after the address. If it can't load, a sand area says so instead of leaving a hole.
 - "Show the way from me" is a line button right under the map on phones and above "Directions on" on laptops. This page never asks for the location by itself. The way is a `primary` line that draws itself in 600ms from a `gold` "You" dot while the map moves out to fit it, and the minutes and meters replace the question in words. The way is worked out on their device from our own file of streets, never by a route service. Most people download the streets within 3 km of campus, and only someone farther away gets the ones up to 5 km. Beyond that, "Get directions on Google Maps" replaces the walking links and lets them pick a commute or a drive. When the way can't be found, one line says why.
 - "Also close by" links to up to 3 other places within a 10 minute walk, open ones first, in the same columns as Latest reviews.
-- "Directions on" offers Google Maps (solid) and OpenStreetMap (tall sand), side by side. Both are plain links that open walking directions in a new tab with only the destination filled in, so they need no key or payment. Never add the visitor's location.
+- "Directions on" offers Google Maps and OpenStreetMap side by side, each in its own look (`MapAppLink`): white, a thin outline in the app's color, `ink` text and a 20px logo, with a hint of blue or green on hover. "Get directions on Google Maps" looks the same. These colors are used nowhere else. The logos are the official ones (Google's from gstatic.com, OpenStreetMap's from its website's code), made smaller but never changed, and served from our own site so opening a page tells neither app. Both are plain links that open walking directions in a new tab with only the destination filled in, so they need no key or payment. Never add the visitor's location.
 
 ## App icon
 
