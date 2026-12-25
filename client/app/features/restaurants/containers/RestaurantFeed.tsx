@@ -1,6 +1,6 @@
 import { lazy, Suspense, useRef } from "react";
 import { LuArrowUpDown, LuX } from "react-icons/lu";
-import { sandButtonStyle } from "~/components/shared/button-style";
+import { lineButtonStyle } from "~/components/shared/button-style";
 import FeaturedRow from "../components/FeaturedRow";
 import FeedSummaryLine from "../components/FeedSummaryLine";
 import LandmarkBar from "../components/LandmarkBar";
@@ -100,7 +100,7 @@ export default function RestaurantFeed({ restaurants, landmarks }: Props) {
           <button
             type="button"
             onClick={handleClear}
-            className={`ml-1.5 lg:ml-0 ${sandButtonStyle}`}
+            className={`ml-1.5 lg:ml-0 ${lineButtonStyle}`}
           >
             <LuX aria-hidden="true" className="size-4 shrink-0" />
             Clear filters

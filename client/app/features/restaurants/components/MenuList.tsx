@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { LuPlus } from "react-icons/lu";
-import { sandButtonStyle } from "~/components/shared/button-style";
+import { lineButtonStyle } from "~/components/shared/button-style";
 import { finishErrand, SignInDialog, useAccount, useErrand } from "~/features/account";
 import { formatPeso, type MenuGroup, type MenuItem } from "../domain/restaurant.domain";
 import AddItemDialog from "./AddItemDialog";
@@ -44,7 +44,7 @@ export default function MenuList({ menu, onAdd }: Props) {
             type="button"
             aria-haspopup="dialog"
             onClick={() => setIsAdding(true)}
-            className={`-my-2 ${sandButtonStyle}`}
+            className={`-my-2 ${lineButtonStyle}`}
           >
             <LuPlus aria-hidden="true" className="size-4 shrink-0" />
             Add an item

@@ -1,5 +1,5 @@
 import { LuExternalLink, LuLocateFixed } from "react-icons/lu";
-import { solidButtonStyle, tallSandButtonStyle } from "~/components/shared/button-style";
+import { lineButtonStyle, solidButtonStyle } from "~/components/shared/button-style";
 import { formatMeters, formatMinutes, walkingMinutes } from "../domain/distance.domain";
 import { tripTo } from "../domain/restaurant-page.domain";
 import type { Location } from "../domain/restaurant.domain";
@@ -37,7 +37,7 @@ export default function RouteFromMe({ route, destination, onFindMe }: Props) {
         </a>
       )}
       {/* Always the same button, so nobody using a keyboard loses their place. */}
-      <button type="button" aria-disabled={isFinding} onClick={onFindMe} className={`cursor-pointer ${tallSandButtonStyle}`}>
+      <button type="button" aria-disabled={isFinding} onClick={onFindMe} className={lineButtonStyle}>
         <LuLocateFixed aria-hidden="true" className="size-4 shrink-0" />
         {isFinding ? "Finding you…" : buttonText(route.status)}
       </button>

@@ -1,7 +1,7 @@
 import { useId, useRef, useState, type MouseEvent } from "react";
 import { flushSync } from "react-dom";
 import { LuArrowUpDown, LuStar, LuX } from "react-icons/lu";
-import { tallSandButtonStyle } from "~/components/shared/button-style";
+import { lineButtonStyle } from "~/components/shared/button-style";
 import { closeButtonStyle, windowStyle } from "~/components/shared/window-style";
 import { useModal } from "~/hooks/use-modal";
 import type { StarCounts } from "../domain/restaurant.domain";
@@ -136,9 +136,11 @@ export default function AllReviews({ reviews, counts, firstStars, onClose }: Pro
             ))}
           </ul>
           {nextCount > 0 && (
-            <button type="button" onClick={handleShowMore} className={`mt-2 w-full cursor-pointer ${tallSandButtonStyle}`}>
-              Show {nextCount} more
-            </button>
+            <div className="mt-2 text-center">
+              <button type="button" onClick={handleShowMore} className={lineButtonStyle}>
+                Show {nextCount} more
+              </button>
+            </div>
           )}
         </div>
       </div>

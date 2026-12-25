@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { LuPencil } from "react-icons/lu";
-import { sandButtonStyle } from "~/components/shared/button-style";
+import { lineButtonStyle } from "~/components/shared/button-style";
 import { finishErrand, SignInDialog, useAccount, useErrand } from "~/features/account";
 import type { Restaurant } from "../domain/restaurant.domain";
 import type { Review } from "../domain/review.domain";
@@ -60,7 +60,7 @@ export default function WriteReview({ restaurant, isFirst, posted, onPost }: Pro
               aria-haspopup="dialog"
               aria-label="Edit your review"
               onClick={() => setStarted({ stars: yours.stars })}
-              className={sandButtonStyle}
+              className={lineButtonStyle}
             >
               <LuPencil aria-hidden="true" className="size-4 shrink-0" />
               Edit

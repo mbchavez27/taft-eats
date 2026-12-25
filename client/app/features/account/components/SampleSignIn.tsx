@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate } from "react-router";
-import { sandButtonStyle, solidButtonStyle } from "~/components/shared/button-style";
+import { lineButtonStyle, solidButtonStyle } from "~/components/shared/button-style";
 import { readErrand } from "../domain/errand.domain";
 import { signInAsSample, useAccount } from "../hooks/use-account";
 import { rememberErrand } from "../hooks/use-errand";
@@ -35,7 +35,7 @@ export default function SampleSignIn({ other }: Props) {
       <p className="mt-5 text-[0.9375rem]">
         {other.question}{" "}
         {/* Takes the place of this page, so going back still leads to where they came from. */}
-        <Link to={other.address} state={state} replace className={`ml-1.5 ${sandButtonStyle}`}>
+        <Link to={other.address} state={state} replace className={`ml-1.5 ${lineButtonStyle}`}>
           {other.label}
         </Link>
       </p>

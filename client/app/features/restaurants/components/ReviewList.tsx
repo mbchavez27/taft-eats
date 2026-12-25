@@ -1,6 +1,6 @@
 import { useRef, useState, type ReactNode } from "react";
 import { LuArrowRight } from "react-icons/lu";
-import { sandButtonStyle } from "~/components/shared/button-style";
+import { lineButtonStyle } from "~/components/shared/button-style";
 import type { Restaurant } from "../domain/restaurant.domain";
 import { happyPercent, type Review } from "../domain/review.domain";
 import AllReviews from "./AllReviews";
@@ -66,9 +66,12 @@ export default function ReviewList({ rating, reviews, postedId, writing }: Props
           <div className="flex flex-wrap items-center justify-between gap-4">
             <h3 className={partTitleStyle}>Latest reviews</h3>
             {/* Taller than the title, but the space around stays the same as without it. */}
-            <button type="button" aria-haspopup="dialog" onClick={(event) => openAll(event.currentTarget)} className={`-my-2 ${sandButtonStyle}`}>
+            <button type="button" aria-haspopup="dialog" onClick={(event) => openAll(event.currentTarget)} className={`-my-2 ${lineButtonStyle}`}>
               See all {reviews.length}
-              <LuArrowRight aria-hidden="true" className="size-4 shrink-0" />
+              <LuArrowRight
+                aria-hidden="true"
+                className="size-4 shrink-0 transition-transform duration-300 ease-out motion-safe:group-hover:translate-x-0.5"
+              />
             </button>
           </div>
           <ul className={`mt-6 md:mt-8 ${columnsStyle}`}>
