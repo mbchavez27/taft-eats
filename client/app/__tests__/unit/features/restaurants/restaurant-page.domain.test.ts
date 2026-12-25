@@ -32,6 +32,10 @@ describe("directionsTo", () => {
     expect(links.map(({ name }) => name)).toEqual(["Google Maps", "OpenStreetMap"]);
   });
 
+  it("says which app each link opens, for its logo", () => {
+    expect(links.map(({ app }) => app)).toEqual(["googleMaps", "openStreetMap"]);
+  });
+
   it("asks Google Maps for a walk that ends at the place, with no start", () => {
     const address = new URL(links[0].address);
     expect(address.origin + address.pathname).toBe("https://www.google.com/maps/dir/");

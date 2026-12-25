@@ -19,12 +19,12 @@ type Props = {
 /** Asks someone to sign in, only once they want to do something that needs it. */
 export default function SignInDialog({ title, reason, errand, onClose }: Props) {
   const titleId = useId();
-  const dialogRef = useModal();
+  const { dialogRef, close } = useModal();
   const { key } = useLocation();
   const state = { errand: { ...errand, visit: key } satisfies Errand };
 
   function handleClick(event: MouseEvent<HTMLDialogElement>) {
-    if (event.target === event.currentTarget) event.currentTarget.close();
+    if (event.target === event.currentTarget) close();
   }
 
   return (
@@ -35,7 +35,7 @@ export default function SignInDialog({ title, reason, errand, onClose }: Props) 
         <h2 id={titleId} className="min-w-0 text-xl font-bold tracking-tight text-pretty md:text-[1.375rem]">
           {title}
         </h2>
-        <button type="button" aria-label="Close" onClick={() => dialogRef.current?.close()} className={closeButtonStyle}>
+        <button type="button" aria-label="Close" onClick={close} className={closeButtonStyle}>
           <LuX aria-hidden="true" className="size-6" />
         </button>
       </div>

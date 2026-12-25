@@ -1,5 +1,5 @@
 import { LuLocateFixed } from "react-icons/lu";
-import { sandButtonStyle } from "~/components/shared/button-style";
+import { lineButtonStyle } from "~/components/shared/button-style";
 
 /** Why the row isn't about the visitor. Someone far away gets a reason, because asking again won't help. */
 export type LocationHelp = "ask" | "asking" | "failed" | "far";
@@ -19,7 +19,7 @@ export default function LocationButton({ help, onAsk }: Props) {
         {messages[help]}
       </p>
       {help !== "far" && (
-        <button type="button" aria-disabled={help === "asking"} onClick={onAsk} className={sandButtonStyle}>
+        <button type="button" aria-disabled={help === "asking"} onClick={onAsk} className={lineButtonStyle}>
           <LuLocateFixed aria-hidden="true" className="size-4 shrink-0" />
           {/* Phones only have room for the short words beside the title. */}
           {help === "asking" && (

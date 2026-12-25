@@ -1,5 +1,7 @@
-import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useLayoutEffect, useState, type KeyboardEvent } from "react";
 import { LuX } from "react-icons/lu";
+import { windowMotionStyle } from "~/components/shared/window-style";
+import { useModal } from "~/hooks/use-modal";
 import type { Photo } from "../domain/restaurant.domain";
 import { usePhotoSwipe } from "../hooks/use-photo-swipe";
 import PageArrows from "./PageArrows";
@@ -17,12 +19,11 @@ type Props = {
  * closes on Escape.
  */
 export default function MenuViewer({ photos, firstPage, onClose }: Props) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
+  const { dialogRef, close } = useModal();
   const swipe = usePhotoSwipe(firstPage);
   const [isZoomed, setIsZoomed] = useState(false);
 
   useLayoutEffect(() => {
-    if (!dialogRef.current?.open) dialogRef.current?.showModal();
     // It has no width before it opens, so only now can it move to the right page.
     swipe.goTo(firstPage, "instant");
     // eslint-disable-next-line react-hooks/exhaustive-deps -- Only when it opens. Later, the visitor picks the page.
@@ -55,13 +56,13 @@ export default function MenuViewer({ photos, firstPage, onClose }: Props) {
       aria-label="Menu pictures"
       onClose={() => onClose(swipe.page)}
       onKeyDown={handleKeyDown}
-      className="m-0 h-dvh max-h-none w-screen max-w-none bg-ink text-surface transition-opacity duration-200 starting:open:opacity-0 [&_:focus-visible]:outline-surface"
+      className={`m-0 h-dvh max-h-none w-screen max-w-none bg-ink text-surface [&_:focus-visible]:outline-surface ${windowMotionStyle}`}
     >
       <div className="flex h-full flex-col">
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-2 py-3 md:px-5">
           <button
             type="button"
-            onClick={() => dialogRef.current?.close()}
+            onClick={close}
             className="flex h-11 cursor-pointer items-center gap-2 rounded-md px-3 font-medium transition-colors hover:bg-surface/10 active:opacity-70"
           >
             <LuX aria-hidden="true" className="size-5" />

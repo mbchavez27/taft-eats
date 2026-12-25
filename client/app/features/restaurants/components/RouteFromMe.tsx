@@ -1,9 +1,10 @@
-import { LuExternalLink, LuLocateFixed } from "react-icons/lu";
-import { solidButtonStyle, tallSandButtonStyle } from "~/components/shared/button-style";
+import { LuLocateFixed } from "react-icons/lu";
+import { lineButtonStyle } from "~/components/shared/button-style";
 import { formatMeters, formatMinutes, walkingMinutes } from "../domain/distance.domain";
 import { tripTo } from "../domain/restaurant-page.domain";
 import type { Location } from "../domain/restaurant.domain";
 import type { RouteFromVisitor } from "../hooks/use-route";
+import MapAppLink from "./MapAppLink";
 
 type Props = { route: RouteFromVisitor; destination: Location; onFindMe: () => void };
 
@@ -30,14 +31,12 @@ export default function RouteFromMe({ route, destination, onFindMe }: Props) {
         )}
       </p>
       {route.status === "tooFar" && (
-        <a href={tripTo(destination)} target="_blank" rel="noreferrer" className={solidButtonStyle}>
+        <MapAppLink app="googleMaps" address={tripTo(destination)}>
           Get directions on Google Maps
-          <LuExternalLink aria-hidden="true" className="size-4 shrink-0" />
-          <span className="sr-only">, opens in a new tab</span>
-        </a>
+        </MapAppLink>
       )}
       {/* Always the same button, so nobody using a keyboard loses their place. */}
-      <button type="button" aria-disabled={isFinding} onClick={onFindMe} className={`cursor-pointer ${tallSandButtonStyle}`}>
+      <button type="button" aria-disabled={isFinding} onClick={onFindMe} className={lineButtonStyle}>
         <LuLocateFixed aria-hidden="true" className="size-4 shrink-0" />
         {isFinding ? "Finding you…" : buttonText(route.status)}
       </button>

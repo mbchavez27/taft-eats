@@ -3,11 +3,11 @@ export const solidButtonStyle =
   "inline-flex min-h-11 max-w-full items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 font-medium text-surface outline-offset-2 outline-primary transition-opacity duration-200 hover:opacity-90 active:opacity-70";
 
 /**
- * A small helper beside something else: a light sand fill. Never green, which means a filter is on.
- * The fill is painted 4px inside on phones, so it lines up with the filters but is still easy to tap.
+ * A small helper beside something else: dark words and a green icon on a soft green line, without a box.
+ * On hover a full green line draws itself over it. The words are never green, which means a filter is on.
  */
-export const sandButtonStyle =
-  "relative isolate inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-md px-3 text-[0.9375rem] font-medium whitespace-nowrap text-ink outline-primary before:absolute before:inset-x-0 before:inset-y-1 before:-z-10 before:rounded-md before:bg-line/60 before:transition-colors before:duration-200 hover:before:bg-line active:opacity-70 md:min-h-9 md:before:inset-y-0";
+export const lineButtonStyle =
+  "group relative inline-flex min-h-11 max-w-full cursor-pointer items-center gap-1.5 py-2 text-left text-[0.9375rem] font-semibold text-ink outline-primary before:absolute before:inset-x-0 before:bottom-1.25 before:h-0.5 before:bg-primary/40 after:absolute after:inset-x-0 after:bottom-1.25 after:h-0.5 after:origin-left after:scale-x-0 after:bg-primary after:transition-transform after:duration-300 after:ease-out hover:after:scale-x-100 active:opacity-70 md:min-h-9 md:py-1.5 md:before:bottom-0.5 md:after:bottom-0.5 [&_svg]:text-primary";
 
 /** The second choice beside a solid button: the same size, in sand. */
 export const tallSandButtonStyle =
