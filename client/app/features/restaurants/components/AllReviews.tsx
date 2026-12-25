@@ -38,7 +38,7 @@ function describeStars(stars: number): string {
  */
 export default function AllReviews({ reviews, counts, firstStars, onClose }: Props) {
   const titleId = useId();
-  const dialogRef = useModal();
+  const { dialogRef, close } = useModal();
   const listRef = useRef<HTMLUListElement>(null);
   const [stars, setStars] = useState(firstStars);
   const [sort, setSort] = useState<ReviewSort>();
@@ -60,7 +60,7 @@ export default function AllReviews({ reviews, counts, firstStars, onClose }: Pro
   }
 
   function handleClick(event: MouseEvent<HTMLDialogElement>) {
-    if (event.target === event.currentTarget) event.currentTarget.close();
+    if (event.target === event.currentTarget) close();
   }
 
   return (
@@ -89,7 +89,7 @@ export default function AllReviews({ reviews, counts, firstStars, onClose }: Pro
             <button
               type="button"
               aria-label="Close"
-              onClick={() => dialogRef.current?.close()}
+              onClick={close}
               className={closeButtonStyle}
             >
               <LuX aria-hidden="true" className="size-6" />

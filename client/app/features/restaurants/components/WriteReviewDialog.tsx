@@ -22,7 +22,7 @@ type Props = {
 /** The stars and a few words about a place. A click outside doesn't close it, because people are typing. */
 export default function WriteReviewDialog({ placeName, firstStars, firstText, onType, onPost, onClose }: Props) {
   const titleId = useId();
-  const dialogRef = useModal();
+  const { dialogRef, close } = useModal();
   const [stars, setStars] = useState(firstStars);
   const [text, setText] = useState(firstText);
   const [mistakes, setMistakes] = useState<NewReviewMistakes>({});
@@ -32,7 +32,7 @@ export default function WriteReviewDialog({ placeName, firstStars, firstText, on
     const result = readNewReview({ stars, text });
     if (result.ok) {
       onPost(result.stars, result.text);
-      dialogRef.current?.close();
+      close();
       return;
     }
     setMistakes(result.mistakes);
@@ -53,7 +53,7 @@ export default function WriteReviewDialog({ placeName, firstStars, firstText, on
           </h2>
           <p className="mt-0.5 text-[0.9375rem] wrap-break-word text-ink-soft">{placeName}</p>
         </div>
-        <button type="button" aria-label="Close" onClick={() => dialogRef.current?.close()} className={closeButtonStyle}>
+        <button type="button" aria-label="Close" onClick={close} className={closeButtonStyle}>
           <LuX aria-hidden="true" className="size-6" />
         </button>
       </div>
@@ -87,7 +87,7 @@ export default function WriteReviewDialog({ placeName, firstStars, firstText, on
             <button type="submit" className={`cursor-pointer ${solidButtonStyle}`}>
               Post review
             </button>
-            <button type="button" onClick={() => dialogRef.current?.close()} className={`cursor-pointer ${tallSandButtonStyle}`}>
+            <button type="button" onClick={close} className={`cursor-pointer ${tallSandButtonStyle}`}>
               Cancel
             </button>
           </div>

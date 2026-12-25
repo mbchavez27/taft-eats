@@ -26,7 +26,7 @@ const lineStyle = `h-11 ${boxStyle}`;
  */
 export default function AddItemDialog({ menu, onAdd, onClose }: Props) {
   const titleId = useId();
-  const dialogRef = useModal();
+  const { dialogRef, close } = useModal();
   const [mistakes, setMistakes] = useState<NewItemMistakes>({});
   const [choice, setChoice] = useState(menu.length === 0 ? newGroup : "");
   const isNewGroup = choice === newGroup;
@@ -51,7 +51,7 @@ export default function AddItemDialog({ menu, onAdd, onClose }: Props) {
 
     if (result.ok) {
       onAdd(result.groupName, result.item);
-      dialogRef.current?.close();
+      close();
       return;
     }
     setMistakes(result.mistakes);
@@ -116,7 +116,7 @@ export default function AddItemDialog({ menu, onAdd, onClose }: Props) {
           <button type="submit" className={`cursor-pointer ${solidButtonStyle}`}>
             Add to menu
           </button>
-          <button type="button" onClick={() => dialogRef.current?.close()} className={`cursor-pointer ${tallSandButtonStyle}`}>
+          <button type="button" onClick={close} className={`cursor-pointer ${tallSandButtonStyle}`}>
             Cancel
           </button>
         </div>
