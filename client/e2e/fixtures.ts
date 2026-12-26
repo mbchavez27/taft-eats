@@ -30,6 +30,13 @@ export const test = base.extend({
   },
 });
 
+/** Types in the search box. Phones and tablets have to open it first. */
+export async function searchFor(page: Page, words: string) {
+  const openButton = page.getByRole("button", { name: /^Search/ });
+  if (await openButton.isVisible()) await openButton.click();
+  await page.getByRole("searchbox").fill(words);
+}
+
 /** Taps a button that asks to sign in, signs in as the sample student, and returns to what they wanted. */
 export async function signInThrough(page: Page, button: string | RegExp) {
   const blocker = page.getByRole("dialog", { name: /^Sign in to/ });

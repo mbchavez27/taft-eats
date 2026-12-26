@@ -1,20 +1,26 @@
-import { describeHours, formatPriceRange, type Restaurant } from "../domain/restaurant.domain";
+import { describeHours, formatPeso, formatPriceRange, type MenuItem, type Restaurant } from "../domain/restaurant.domain";
 import { useOpenedCard, type CardList } from "../hooks/use-opened-card";
 import ClaimBadge from "./ClaimBadge";
 import PlacePhoto from "./PlacePhoto";
 import RestaurantLink from "./RestaurantLink";
 
-type Props = { restaurant: Restaurant; list: CardList };
+type Props = {
+  restaurant: Restaurant;
+  list: CardList;
+  /** The dish someone searched for, when that is why this place shows up. */
+  matchingDish?: MenuItem;
+};
 
 /** More would crowd the photo. */
 const maxTags = 2;
 
 /**
- * The photo fills the card, with only the name, price and rating on top. The rest slides up on
+ * The photo fills the card, with only the name, price and rating on top,
+ * plus the dish someone searched for. The rest slides up on
  * hover or keyboard focus, and a click or tap opens the page, with the photo growing
  * into it. Screen readers always get everything.
  */
-export default function RestaurantCard({ restaurant, list }: Props) {
+export default function RestaurantCard({ restaurant, list, matchingDish }: Props) {
   const { id, name, cuisine, price, rating, walkMinutes, tags, isOpen, isClaimed, photos } = restaurant;
   const { cardRef, nameRef, isMoving, isNameMoving, markOpened } = useOpenedCard(id, list);
 
@@ -63,6 +69,11 @@ export default function RestaurantCard({ restaurant, list }: Props) {
           )}
           {!isOpen && <span className="font-semibold"> · Closed</span>}
         </p>
+        {matchingDish && (
+          <p className="font-semibold tabular-nums">
+            {matchingDish.name}, {formatPeso(matchingDish.price)}
+          </p>
+        )}
         <div className="grid grid-rows-[0fr] opacity-0 transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:grid-rows-[1fr] group-hover:opacity-100 group-has-focus-visible:grid-rows-[1fr] group-has-focus-visible:opacity-100">
           <div className="min-h-0 overflow-hidden tabular-nums">
             <p>

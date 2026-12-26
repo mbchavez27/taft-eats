@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Restaurant } from "~/features/restaurants/domain/restaurant.domain";
 import {
   filterRestaurants,
+  findMatchingDish,
   hasActiveFilters,
   listCuisines,
   parseFilters,
@@ -28,6 +29,17 @@ const silog = restaurant("Silog", "Filipino", 60, 7);
 const pares = restaurant("Pares", "Filipino", 100, 3);
 const ramen = restaurant("Ramen", "Japanese", 180, 5);
 const places = [silog, pares, ramen];
+
+const tapsilog = { name: "Tapsilog", price: 85 };
+const sisig = { name: "Sisig rice", price: 95 };
+const ramenBowl = { name: "Ramen", price: 180 };
+const withMenu: Restaurant = {
+  ...ramen,
+  menu: [
+    { name: "Noodles", items: [ramenBowl] },
+    { name: "Rice meals", items: [tapsilog, sisig] },
+  ],
+};
 
 describe("filterRestaurants", () => {
   it("returns every place when nothing is set", () =>
@@ -60,6 +72,40 @@ describe("filterRestaurants", () => {
 
   it("returns nothing when no place matches", () =>
     expect(filterRestaurants(places, { search: "pizza" })).toEqual([]));
+
+  it("finds the words in any order", () =>
+    expect(filterRestaurants(places, { search: "house ramen" })).toEqual([ramen]));
+
+  it("needs every word", () =>
+    expect(filterRestaurants(places, { search: "ramen pizza" })).toEqual([]));
+
+  it("ignores accents and apostrophes on both sides", () => {
+    const cafe = { ...ramen, name: "Aling Berta's Café" };
+    expect(filterRestaurants([cafe], { search: "bertas cafe" })).toEqual([cafe]);
+    expect(filterRestaurants([cafe], { search: "berta’s CAFÉ" })).toEqual([cafe]);
+  });
+
+  it("searches dishes", () =>
+    expect(filterRestaurants([silog, withMenu], { search: "sisig" })).toEqual([withMenu]));
+});
+
+describe("findMatchingDish", () => {
+  it("finds the first dish with the words, even inside a longer word", () =>
+    expect(findMatchingDish(withMenu, "silog")).toEqual(tapsilog));
+
+  it("lets the place and the dish share the words", () =>
+    expect(findMatchingDish(withMenu, "japanese sisig")).toEqual(sisig));
+
+  it("does not mix words of two dishes", () =>
+    expect(findMatchingDish(withMenu, "tapsilog sisig")).toBeUndefined());
+
+  it("finds nothing when the place itself already matches", () =>
+    expect(findMatchingDish(withMenu, "ramen")).toBeUndefined());
+
+  it("finds nothing without a search or a menu", () => {
+    expect(findMatchingDish(withMenu, " ")).toBeUndefined();
+    expect(findMatchingDish(silog, "sisig")).toBeUndefined();
+  });
 });
 
 describe("listCuisines", () => {

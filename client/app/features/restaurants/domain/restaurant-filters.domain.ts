@@ -1,4 +1,4 @@
-import type { Restaurant } from "./restaurant.domain";
+import type { MenuItem, Restaurant } from "./restaurant.domain";
 
 export type RestaurantFilters = Readonly<{
   search: string;
@@ -62,11 +62,36 @@ export function listCuisines(restaurants: readonly Restaurant[]): readonly strin
   return [...new Set(restaurants.map((restaurant) => restaurant.cuisine))].sort();
 }
 
-function matchesSearch({ name, cuisine }: Restaurant, search: string): boolean {
-  const text = normalize(search);
-  return normalize(name).includes(text) || normalize(cuisine).includes(text);
+/** The dish that explains why a place was found. Absent when its own name and cuisine already do. */
+export function findMatchingDish(restaurant: Restaurant, search: string): MenuItem | undefined {
+  const { name, cuisine, menu = [] } = restaurant;
+  if (hasEveryWord(`${name} ${cuisine}`, search)) return undefined;
+  return menu
+    .flatMap((group) => group.items)
+    .find((dish) => hasEveryWord(`${name} ${cuisine} ${dish.name}`, search));
 }
 
+function matchesSearch(restaurant: Restaurant, search: string): boolean {
+  return (
+    hasEveryWord(`${restaurant.name} ${restaurant.cuisine}`, search) ||
+    findMatchingDish(restaurant, search) !== undefined
+  );
+}
+
+/** Parts of words count too, so "silog" finds "Tapsilog". */
+function hasEveryWord(text: string, search: string): boolean {
+  const normalText = normalize(text);
+  return normalize(search)
+    .split(" ")
+    .every((word) => normalText.includes(word));
+}
+
+/** Leaves out what people skip when typing: capitals, accents, apostrophes and extra spaces. */
 function normalize(text: string): string {
-  return text.trim().replace(/\s+/g, " ").toLowerCase();
+  return text
+    .normalize("NFD")
+    .replace(/[\p{Diacritic}'’‘]/gu, "")
+    .trim()
+    .replace(/\s+/g, " ")
+    .toLowerCase();
 }

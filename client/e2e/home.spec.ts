@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { expect, test } from "./fixtures";
+import { expect, searchFor, test } from "./fixtures";
 
 const places = (page: Page) => page.getByRole("region", { name: /All places|Matching places/ });
 const cards = (page: Page) => places(page).getByRole("article");
@@ -18,11 +18,39 @@ test("filters by cuisine and clears again", async ({ page }) => {
 });
 
 test("searches by name", async ({ page }) => {
-  await page.getByRole("button", { name: "Search", exact: true }).click();
-  await page.getByRole("searchbox").fill("kanto");
+  await searchFor(page, "kanto");
 
   await expect(cards(page)).toHaveCount(1);
   await expect(cards(page)).toContainText("Kanto Kusina");
+});
+
+test("searches dishes and says which one matched", async ({ page }) => {
+  await searchFor(page, "sisig");
+
+  await expect(cards(page).filter({ hasText: "Kanto Kusina" })).toContainText("Sisig rice, ₱95");
+});
+
+test("clears the search and stays ready for another", async ({ page }) => {
+  await searchFor(page, "kanto");
+  await expect(cards(page)).toHaveCount(1);
+  await page.getByRole("button", { name: "Clear or close search" }).click();
+
+  await expect(cards(page)).toHaveCount(15);
+  await expect(page.getByRole("searchbox")).toBeFocused();
+  await expect(page.getByRole("searchbox")).toHaveValue("");
+});
+
+test("keeps the search box open only where there is room", async ({ page }) => {
+  const box = page.getByRole("searchbox");
+  await page.setViewportSize({ width: 1280, height: 760 });
+  await expect(box).toBeVisible();
+
+  await page.setViewportSize({ width: 390, height: 760 });
+  await expect(box).toBeHidden();
+  await page.getByRole("button", { name: "Search", exact: true }).click();
+  await expect(box).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(box).toBeHidden();
 });
 
 test("sorts by price", async ({ page }) => {

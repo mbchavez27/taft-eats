@@ -156,7 +156,7 @@ export default function RestaurantFeed({ restaurants, landmarks }: Props) {
                 </div>
               </div>
               <div className="mt-2 md:mt-3">
-                <RestaurantGrid restaurants={places} />
+                <RestaurantGrid restaurants={places} search={filters.search} />
               </div>
               {pageCount > 1 && (
                 <div className="mt-6 flex justify-center">

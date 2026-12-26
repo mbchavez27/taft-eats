@@ -55,10 +55,11 @@ Numbers use `tabular-nums`. Titles have no full stop; only the wordmark does.
 ## Navbar
 
 - A slim, solid green bar that stays at the top. Everything on it is quiet: no filled buttons.
-- Logo and bold name on the left. On laptops (`lg`), the search icon, the list and map switch and the sign in link sit on the far right.
+- Logo and bold name on the left. On laptops (`lg`), the search box, the list and map switch and the sign in link sit on the far right.
 - Phones and tablets show only search and a burger icon. The burger opens a `surface` sidebar from the right in 400ms, with List and Map as rows at the top and sign in and sign up at the bottom. It closes with the X, Escape, a tap outside or a choice.
-- Search is an icon in a small box. On hover or click, the box grows from right to left in 400ms, to 256px or to the full row on phones. A click also puts the cursor in it. After only a hover, it closes when the mouse leaves. The box is darker green (`bg-ink/20`) with a thin light outline (`border-surface/25`).
-- Enter or a click elsewhere closes the box and keeps the search. The X and Escape clear it too. While a search is on, the small box is filled with `surface`.
+- Search is always an open box on laptops (`lg`), 256px wide, or a quarter of the navbar when very large text needs the room. On phones and tablets it is an icon in a small box. A tap grows it from right to left in 400ms, to 256px or to the full row on phones, and puts the cursor in it. It never opens on hover. The box is darker green (`bg-ink/20`) with a thin light outline (`border-surface/25`).
+- It looks through names, cuisines and dishes. Words can be in any order, and capitals, accents and apostrophes don't matter.
+- Enter or a click elsewhere closes the box on phones and tablets and keeps the search. The X and Escape clear the text and keep the cursor there. With no text left, they close the box. On laptops the X only shows when there is text. While a search is on, the small box is filled with `surface`.
 - The sign in link is an icon with "Sign in" beside it. Once signed in, the name of the person takes the place of those words, cut off with "…" if long. The card and the sidebar then show the name and "Sign out".
 - Icons without words sit in a 44px tap area. A short label appears on hover and keyboard focus, and is always there for screen readers (`aria-label`). Pick icons people already know.
 - On hover, the sign in icon fills with `surface` and the person inside turns `primary`, in 200ms. No underlines or boxes on navbar links. A small `surface` card with a soft shadow opens under it: a bold "Taft Eats", then sign in and sign up, with no other text. Keep it that short. It grows out of the link in 300ms and shrinks back in 200ms. It also opens on keyboard focus and closes with Escape. Touch screens skip it: a tap opens the sign in page. The current page's link is only marked for screen readers (`aria-current`). Focus rings on the bar use `surface`. Corners are `rounded-md`; no pill shapes.
@@ -84,6 +85,7 @@ Numbers use `tabular-nums`. Titles have no full stop; only the wordmark does.
 A photo that fills a small card (square on phones, 4:3 from `sm`), with only the name (15px, 16px from `sm`), price and rating on top at the bottom left.
 
 - The same badge, smaller, fades in at the top right with the details, and never shows before that.
+- When a search found the place through a dish, that dish and its price always show under the price range, in semibold, such as "Sisig rice, ₱95". Not when the name or cuisine already matches.
 - Everything else slides up in 300ms on hover, keyboard focus or a tap: cuisine, walk, reviews, closing time and up to two tags. Screen readers always get it all. "Closed" always shows.
 - A black layer covers the photo: 40% everywhere, and about 65% or more behind the words, growing with them. Do not make it lighter there, or the words get hard to read on bright photos.
 - Places without a photo show a plain `line` box. For now the sample places share three test photos, `public/sample-restaurant-*.webp`, from Unsplash on Wikimedia Commons, all CC0: https://commons.wikimedia.org/wiki/File:Pho_for_Dinner_(Unsplash).jpg, https://commons.wikimedia.org/wiki/File:Dim_Sum_Dinner_(Unsplash).jpg and https://commons.wikimedia.org/wiki/File:Dumplings_(Unsplash).jpg
