@@ -1,6 +1,10 @@
 import { createTabStore, useTabValue } from "~/lib/tab-store";
 
-export type Account = Readonly<{ name: string }>;
+export type Account = Readonly<{
+  name: string;
+  /** Only when Google confirmed their DLSU account. */
+  isFromDlsu?: boolean;
+}>;
 
 const current = "current";
 const accounts = createTabStore<Account>();
@@ -10,9 +14,9 @@ export function useAccount(): Account | undefined {
   return useTabValue(accounts, current);
 }
 
-/** Stands in for real accounts until there is a backend. */
-export function signInAsSample() {
-  accounts.set(current, { name: "Kai M." });
+/** Believes whoever it gets, until there is a backend to check. */
+export function signInAs(account: Account) {
+  accounts.set(current, account);
 }
 
 export function signOut() {

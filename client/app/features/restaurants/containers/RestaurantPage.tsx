@@ -19,7 +19,7 @@ import { shownMenuPhotos, type Restaurant } from "../domain/restaurant.domain";
 import type { Review } from "../domain/review.domain";
 import { useCurrentSection } from "../hooks/use-current-section";
 import { useHasArrived } from "../hooks/use-has-arrived";
-import { useIsBrowser } from "../hooks/use-is-browser";
+import { useIsBrowser } from "~/hooks/use-is-browser";
 import { useMenu } from "../hooks/use-menu";
 import { useReviews } from "../hooks/use-reviews";
 import { useRoute } from "../hooks/use-route";

@@ -1,12 +1,13 @@
 import { useId, useState, type SubmitEvent } from "react";
 import { LuChevronDown } from "react-icons/lu";
+import { boxStyle } from "~/components/shared/box-style";
 import { solidButtonStyle, tallSandButtonStyle } from "~/components/shared/button-style";
+import Field from "~/components/shared/Field";
 import { smallWindowStyle } from "~/components/shared/window-style";
 import { useModal } from "~/hooks/use-modal";
+import { readBox } from "~/lib/read-box";
 import { readNewItem, type NewItemMistakes } from "../domain/menu-item.domain";
 import type { MenuGroup, MenuItem } from "../domain/restaurant.domain";
-import { boxStyle } from "./box-style";
-import Field from "./Field";
 import { partTitleStyle } from "./part-title-style";
 
 type Props = {
@@ -35,16 +36,12 @@ export default function AddItemDialog({ menu, onAdd, onClose }: Props) {
     event.preventDefault();
     const form = event.currentTarget;
     const typed = new FormData(form);
-    function read(box: string): string {
-      const text = typed.get(box);
-      return typeof text === "string" ? text : "";
-    }
     const result = readNewItem(
       {
-        name: read("name"),
-        price: read("price"),
-        groupName: isNewGroup ? read("newGroup") : choice,
-        description: read("description"),
+        name: readBox(typed, "name"),
+        price: readBox(typed, "price"),
+        groupName: isNewGroup ? readBox(typed, "newGroup") : choice,
+        description: readBox(typed, "description"),
       },
       menu,
     );

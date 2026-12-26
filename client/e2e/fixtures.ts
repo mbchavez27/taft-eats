@@ -61,5 +61,5 @@ export async function signInThrough(page: Page, button: string | RegExp) {
     await expect(blocker).toBeVisible({ timeout: 1000 });
   }).toPass();
   await blocker.getByRole("link", { name: "Sign in" }).click();
-  await page.getByRole("button", { name: "Try it as a sample student" }).click();
+  await page.getByRole("button", { name: "Continue with Google" }).click();
 }

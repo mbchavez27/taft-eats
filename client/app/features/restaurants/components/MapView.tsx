@@ -1,6 +1,6 @@
 import { lazy, Suspense, useRef, useState } from "react";
 import { describeMatches, type Restaurant } from "../domain/restaurant.domain";
-import { useIsBrowser } from "../hooks/use-is-browser";
+import { useIsBrowser } from "~/hooks/use-is-browser";
 import MapFilters, { type MapFiltersProps } from "./MapFilters";
 import MapFiltersPanel from "./MapFiltersPanel";
 import MapPlaceList from "./MapPlaceList";

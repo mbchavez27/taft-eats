@@ -165,6 +165,14 @@ Color transitions of 200ms at most, and none when the visitor prefers reduced mo
 - "Also close by" links to up to 3 other places within a 10 minute walk, open ones first, in the same columns as Latest reviews.
 - "Directions on" offers Google Maps and OpenStreetMap side by side, each in its own look (`MapAppLink`): white, a thin outline in the app's color, `ink` text and a 20px logo, with a hint of blue or green on hover. "Get directions on Google Maps" looks the same. These colors are used nowhere else. The logos are the official ones (Google's from gstatic.com, OpenStreetMap's from its website's code), made smaller but never changed, and served from our own site so opening a page tells neither app. Both are plain links that open walking directions in a new tab with only the destination filled in, so they need no key or payment. Never add the visitor's location.
 
+## Sign in and sign up
+
+- One column, 384px at most, in the middle of the page (`AuthPage`). It is flat, without a card. From top to bottom: the title, "Continue with Google", a line with "or", the form, and a line button to the other page.
+- The Google button follows Google's rules: white, a `#747775` outline, `#1f1f1f` words and their logo as it is, served from our own site. These colors are used nowhere else. It is for every Google account. A small line under it tells DLSU students which one to use.
+- Someone whose DLSU account Google confirmed has a small outlined "DLSU" badge beside their name (`DlsuBadge`), in the account card and the sidebar. Never give it for an address that was only typed.
+- A password is hidden, with "Show" inside the box. It needs 8 characters and has no other rules. Never keep it, show it elsewhere or put it in the web address.
+- Until there is a backend, a line at the top says it is a preview and not to use a real password.
+
 ## App icon
 
 - The browser tab (`favicon.ico`) and phone home screen (`apple-touch-icon.png`) use the cream logo on `primary` green, so it shows on light and dark tabs.

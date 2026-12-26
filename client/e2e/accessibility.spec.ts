@@ -49,6 +49,15 @@ test("the form to add an item is accessible, also with mistakes", async ({ page 
   expect(violations).toEqual([]);
 });
 
+for (const name of ["Sign in", "Sign up"]) {
+  test(`${name} is accessible, also with mistakes`, async ({ page }) => {
+    await page.goto(name === "Sign in" ? "/sign-in" : "/sign-up");
+    await page.getByRole("main").getByRole("button", { name }).click();
+    await expect(page.getByText("Enter your email.")).toBeVisible();
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  });
+}
+
 test("the filters of the map are accessible", async ({ page }) => {
   await page.goto("/?view=map&budget=100&open=1");
   await expect(page.getByRole("alert")).toBeVisible();

@@ -97,7 +97,7 @@ test("signing up instead also leads back", async ({ page }) => {
   }).toPass();
   await blocker.getByRole("link", { name: "Sign in" }).click();
   await page.getByRole("main").getByRole("link", { name: "Sign up" }).click();
-  await page.getByRole("button", { name: "Try it as a sample student" }).click();
+  await page.getByRole("button", { name: "Continue with Google" }).click();
   await expect(page).toHaveURL(/aling-berta$/);
   await expect(page.getByRole("dialog", { name: "Add an item" })).toBeVisible();
 });
