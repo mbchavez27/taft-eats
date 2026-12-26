@@ -1,7 +1,7 @@
 import "maplibre-gl/dist/maplibre-gl.css";
 import { Map, Marker, NavigationControl, type MapRef } from "@vis.gl/react-maplibre";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { LuX } from "react-icons/lu";
 import { areaCovering } from "../domain/map-area.domain";
 import { formatPeso, type Restaurant } from "../domain/restaurant.domain";
@@ -12,19 +12,28 @@ import RestaurantDetails from "./RestaurantDetails";
 /** De La Salle University, for when there is no place to show. */
 const defaultView = { latitude: 14.5648, longitude: 120.9932, zoom: 15 };
 
-type Props = { restaurants: readonly Restaurant[]; listAddress: string };
+/** The place whose card is open, and the pin or row that opened it. */
+export type MapSelection = Readonly<{ restaurant: Restaurant; opener: HTMLElement }>;
 
-export default function RestaurantMap({ restaurants, listAddress }: Props) {
-  const [selectedId, setSelectedId] = useState<string>();
+type Props = {
+  restaurants: readonly Restaurant[];
+  listAddress: string;
+  selection?: MapSelection;
+  onSelect: (selection: MapSelection | undefined) => void;
+  /** Once pins can be opened. */
+  onReady: () => void;
+};
+
+export default function RestaurantMap({ restaurants, listAddress, selection, onSelect, onReady }: Props) {
   const [hasFailed, setHasFailed] = useState(false);
   const map = useRef<MapRef>(null);
   const hasStyle = useRef(false);
-  const selectedPin = useRef<HTMLButtonElement>(null);
+  const selectedId = selection?.restaurant.id;
   const selected = restaurants.find((restaurant) => restaurant.id === selectedId);
 
-  function openCard({ id, location }: Restaurant, pin: HTMLButtonElement) {
-    selectedPin.current = pin;
-    setSelectedId(id);
+  useEffect(() => {
+    if (!selection) return;
+    const { location } = selection.restaurant;
     // Move the pin into the upper part of the map, so the card never covers it.
     const height = map.current?.getContainer().clientHeight ?? 0;
     map.current?.easeTo({
@@ -32,12 +41,12 @@ export default function RestaurantMap({ restaurants, listAddress }: Props) {
       offset: [0, -height / 3],
       duration: 300,
     });
-  }
+  }, [selection]);
 
   function closeCard() {
-    setSelectedId(undefined);
-    // The close button disappears, so return focus to the pin that opened the card.
-    selectedPin.current?.focus();
+    onSelect(undefined);
+    // The close button disappears, so return focus to the pin or row that opened the card.
+    selection?.opener.focus();
   }
 
   if (hasFailed) return <MapUnavailable listAddress={listAddress} />;
@@ -60,6 +69,7 @@ export default function RestaurantMap({ restaurants, listAddress }: Props) {
         maxPitch={0}
         onStyleData={() => {
           hasStyle.current = true;
+          onReady();
         }}
         onLoad={(event) => event.target.touchZoomRotate.disableRotation()}
         onError={() => {
@@ -78,7 +88,7 @@ export default function RestaurantMap({ restaurants, listAddress }: Props) {
             <PricePin
               restaurant={restaurant}
               isSelected={restaurant.id === selectedId}
-              onSelect={(pin) => openCard(restaurant, pin)}
+              onSelect={(opener) => onSelect({ restaurant, opener })}
             />
           </Marker>
         ))}

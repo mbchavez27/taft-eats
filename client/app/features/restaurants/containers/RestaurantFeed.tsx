@@ -1,11 +1,11 @@
-import { lazy, Suspense, useRef } from "react";
+import { useRef } from "react";
 import { LuArrowUpDown, LuX } from "react-icons/lu";
 import { lineButtonStyle } from "~/components/shared/button-style";
 import FeaturedRow from "../components/FeaturedRow";
 import FeedSummaryLine from "../components/FeedSummaryLine";
 import LandmarkBar from "../components/LandmarkBar";
 import LocationButton, { type LocationHelp } from "../components/LocationButton";
-import MapUnavailable from "../components/MapUnavailable";
+import MapView from "../components/MapView";
 import PageArrows from "../components/PageArrows";
 import RestaurantFilters from "../components/RestaurantFilters";
 import RestaurantGrid from "../components/RestaurantGrid";
@@ -22,18 +22,12 @@ import {
   titleOfLandmark,
   type Landmark,
 } from "../domain/landmark.domain";
-import { filterRestaurants, hasActiveFilters, listCuisines, parseFilters } from "../domain/restaurant-filters.domain";
+import { filterRestaurants, hasActiveFilters, listCommonCuisines, listCuisines, parseFilters } from "../domain/restaurant-filters.domain";
 import { parseSort, sortOptions, sortRestaurants } from "../domain/restaurant-sort.domain";
 import { summarizeFeed, type Restaurant } from "../domain/restaurant.domain";
 import { useFilterParams } from "../hooks/use-filter-params";
-import { useIsBrowser } from "../hooks/use-is-browser";
 import { useRowScroll } from "../hooks/use-row-scroll";
 import { useVisitorLocation, type VisitorLocation } from "../hooks/use-visitor-location";
-
-// The map library is large, so it downloads only when someone opens the map.
-const RestaurantMap = lazy(() =>
-  import("../components/RestaurantMap").catch(() => ({ default: MapUnavailable })),
-);
 
 type Props = { restaurants: readonly Restaurant[]; landmarks: readonly Landmark[] };
 
@@ -57,7 +51,6 @@ export default function RestaurantFeed({ restaurants, landmarks }: Props) {
   const { visitor, ask } = useVisitorLocation();
   const featured = pickFeatured(restaurants, landmarks, landmark, visitor);
   const scroll = useRowScroll(isBrowsing ? featured.title : undefined);
-  const isBrowser = useIsBrowser();
 
   function handleClear() {
     clearFilters();
@@ -70,6 +63,19 @@ export default function RestaurantFeed({ restaurants, landmarks }: Props) {
     // The arrows are under the cards, so go back up to where the new ones start.
     placesTitleRef.current?.focus({ preventScroll: true });
     placesTitleRef.current?.scrollIntoView();
+  }
+
+  if (view === "map") {
+    return (
+      <MapView
+        restaurants={matches}
+        listAddress={addressForView("list", params)}
+        filters={filters}
+        cuisines={listCommonCuisines(restaurants)}
+        onChange={changeParam}
+        onClear={clearFilters}
+      />
+    );
   }
 
   return (
@@ -117,56 +123,43 @@ export default function RestaurantFeed({ restaurants, landmarks }: Props) {
           </p>
         )}
       </div>
-      {view === "map" ? (
-        // Fills the screen below the filters.
-        <div className="mt-4 h-[calc(100svh-17rem)] min-h-80 md:h-[calc(100svh-16.75rem)]">
-          <Suspense fallback={<MapLoading />}>
-            {isBrowser ? (
-              <RestaurantMap restaurants={matches} listAddress={addressForView("list", params)} />
-            ) : (
-              <MapLoading />
+      <div className={isFiltered ? "mt-6" : "mt-4 space-y-10 md:mt-6 md:space-y-12"}>
+        {isBrowsing && (
+          <FeaturedRow
+            title={featured.title}
+            restaurants={featured.places}
+            scroll={scroll}
+            action={featured.help && <LocationButton help={featured.help} onAsk={ask} />}
+          />
+        )}
+        {summary && (
+          <section aria-labelledby="all-places">
+            <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-4">
+              <h2 ref={placesTitleRef} id="all-places" tabIndex={-1} className="scroll-mt-20 rounded-md text-xl md:text-2xl font-bold tracking-tight">
+                {isFiltered ? "Matching places" : "All places"}
+              </h2>
+              <div className="-mr-1.5 lg:-mr-2">
+                <SelectMenu
+                  label="Sort by"
+                  name="sort"
+                  Icon={LuArrowUpDown}
+                  value={sort}
+                  options={sortOptions}
+                  onChange={(value) => changeParam("sort", value)}
+                />
+              </div>
+            </div>
+            <div className="mt-2 md:mt-3">
+              <RestaurantGrid restaurants={places} search={filters.search} />
+            </div>
+            {pageCount > 1 && (
+              <div className="mt-6 flex justify-center">
+                <PageArrows of="page of places" page={page} pageCount={pageCount} onChange={handlePageChange} />
+              </div>
             )}
-          </Suspense>
-        </div>
-      ) : (
-        <div className={isFiltered ? "mt-6" : "mt-4 space-y-10 md:mt-6 md:space-y-12"}>
-          {isBrowsing && (
-            <FeaturedRow
-              title={featured.title}
-              restaurants={featured.places}
-              scroll={scroll}
-              action={featured.help && <LocationButton help={featured.help} onAsk={ask} />}
-            />
-          )}
-          {summary && (
-            <section aria-labelledby="all-places">
-              <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-4">
-                <h2 ref={placesTitleRef} id="all-places" tabIndex={-1} className="scroll-mt-20 rounded-md text-xl md:text-2xl font-bold tracking-tight">
-                  {isFiltered ? "Matching places" : "All places"}
-                </h2>
-                <div className="-mr-1.5 lg:-mr-2">
-                  <SelectMenu
-                    label="Sort by"
-                    name="sort"
-                    Icon={LuArrowUpDown}
-                    value={sort}
-                    options={sortOptions}
-                    onChange={(value) => changeParam("sort", value)}
-                  />
-                </div>
-              </div>
-              <div className="mt-2 md:mt-3">
-                <RestaurantGrid restaurants={places} search={filters.search} />
-              </div>
-              {pageCount > 1 && (
-                <div className="mt-6 flex justify-center">
-                  <PageArrows of="page of places" page={page} pageCount={pageCount} onChange={handlePageChange} />
-                </div>
-              )}
-            </section>
-          )}
-        </div>
-      )}
+          </section>
+        )}
+      </div>
     </>
   );
 }
@@ -186,12 +179,4 @@ function pickFeatured(
   }
   const help = ({ off: "ask", asking: "asking", failed: "failed", found: "far" } as const)[visitor.status];
   return { title: "Closest to campus", places: closestToCampus(restaurants), help };
-}
-
-function MapLoading() {
-  return (
-    <p className="flex h-full items-center justify-center rounded-md bg-line/60 text-[0.9375rem] text-ink-soft">
-      Loading the map…
-    </p>
-  );
 }

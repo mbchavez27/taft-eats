@@ -1,3 +1,4 @@
+import { parseFeedView } from "./feed-view.domain";
 import type { MenuItem, Restaurant } from "./restaurant.domain";
 
 export type RestaurantFilters = Readonly<{
@@ -5,10 +6,11 @@ export type RestaurantFilters = Readonly<{
   maxPrice?: number;
   maxWalkMinutes?: number;
   cuisine?: string;
+  isOpenOnly?: boolean;
 }>;
 
 /** Names used in the web address. */
-export type FilterParam = "search" | "budget" | "walk" | "cuisine";
+export type FilterParam = "search" | "budget" | "walk" | "cuisine" | "open";
 
 export const budgetOptions: readonly number[] = [100, 150, 200];
 export const walkMinuteOptions: readonly number[] = [3, 5];
@@ -25,24 +27,26 @@ export function parseFilters(
     maxPrice: offeredNumber("budget", budgetOptions),
     maxWalkMinutes: offeredNumber("walk", walkMinuteOptions),
     cuisine: cuisines.find((cuisine) => cuisine === params.get("cuisine")),
+    // Only the map has a control for it. The list must never hide places without saying why.
+    isOpenOnly: parseFeedView(params) === "map" && params.get("open") === "1",
   };
 }
 
 /** Clears the search and filters, and goes back to the first page. The map, the sort and the chosen landmark are not filters, so they stay. */
 export function withoutFilters(params: URLSearchParams): URLSearchParams {
   const next = new URLSearchParams(params);
-  const filterParams: readonly FilterParam[] = ["search", "budget", "walk", "cuisine"];
+  const filterParams: readonly FilterParam[] = ["search", "budget", "walk", "cuisine", "open"];
   for (const param of [...filterParams, "page"]) next.delete(param);
   return next;
 }
 
 export function hasActiveFilters(filters: RestaurantFilters): boolean {
-  return (
-    normalize(filters.search) !== "" ||
-    filters.maxPrice !== undefined ||
-    filters.maxWalkMinutes !== undefined ||
-    filters.cuisine !== undefined
-  );
+  return normalize(filters.search) !== "" || countActiveFilters(filters) > 0;
+}
+
+/** Leaves out the search, which shows in its own box. */
+export function countActiveFilters({ maxPrice, maxWalkMinutes, cuisine, isOpenOnly }: RestaurantFilters): number {
+  return [maxPrice, maxWalkMinutes, cuisine, isOpenOnly || undefined].filter((filter) => filter !== undefined).length;
 }
 
 export function filterRestaurants(
@@ -54,12 +58,19 @@ export function filterRestaurants(
       matchesSearch(restaurant, filters.search) &&
       restaurant.price.min <= (filters.maxPrice ?? Infinity) &&
       restaurant.walkMinutes <= (filters.maxWalkMinutes ?? Infinity) &&
+      (!filters.isOpenOnly || restaurant.isOpen) &&
       (filters.cuisine === undefined || restaurant.cuisine === filters.cuisine),
   );
 }
 
 export function listCuisines(restaurants: readonly Restaurant[]): readonly string[] {
   return [...new Set(restaurants.map((restaurant) => restaurant.cuisine))].sort();
+}
+
+/** What most places serve comes first, for lists that only show the start. */
+export function listCommonCuisines(restaurants: readonly Restaurant[]): readonly string[] {
+  const countOf = (cuisine: string) => restaurants.filter((restaurant) => restaurant.cuisine === cuisine).length;
+  return [...listCuisines(restaurants)].sort((a, b) => countOf(b) - countOf(a));
 }
 
 /** The dish that explains why a place was found. Absent when its own name and cuisine already do. */

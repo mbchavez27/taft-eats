@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Locator } from "@playwright/test";
-import { expect, signInThrough, test } from "./fixtures";
+import { expect, openMapFilters, signInThrough, test } from "./fixtures";
 
 const addresses = [
   "/",
@@ -44,6 +44,17 @@ test("the form to add an item is accessible, also with mistakes", async ({ page 
   await form.getByRole("button", { name: "Add to menu" }).click();
   await expect(form.getByText("Enter the name of the item.")).toBeVisible();
   await fadedIn(form);
+
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations).toEqual([]);
+});
+
+test("the filters of the map are accessible", async ({ page }) => {
+  await page.goto("/?view=map&budget=100&open=1");
+  await expect(page.getByRole("alert")).toBeVisible();
+  await openMapFilters(page);
+  const panel = page.getByRole("dialog", { name: "Filters" });
+  if (await panel.isVisible()) await fadedIn(panel);
 
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations).toEqual([]);

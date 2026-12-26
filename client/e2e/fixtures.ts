@@ -37,6 +37,15 @@ export async function searchFor(page: Page, words: string) {
   await page.getByRole("searchbox").fill(words);
 }
 
+/** The filters of the map. Phones and tablets have to open their panel first. */
+export async function openMapFilters(page: Page) {
+  const openButton = page.getByRole("button", { name: /^Filters/ });
+  if (await openButton.isVisible()) await openButton.click();
+  const filters = page.getByRole("group", { name: "Filters" });
+  await expect(filters).toBeVisible();
+  return filters;
+}
+
 /** Taps a button that asks to sign in, signs in as the sample student, and returns to what they wanted. */
 export async function signInThrough(page: Page, button: string | RegExp) {
   const blocker = page.getByRole("dialog", { name: /^Sign in to/ });

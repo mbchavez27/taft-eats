@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import type { Restaurant } from "~/features/restaurants/domain/restaurant.domain";
 import {
+  countActiveFilters,
   filterRestaurants,
   findMatchingDish,
   hasActiveFilters,
+  listCommonCuisines,
   listCuisines,
   parseFilters,
   withoutFilters,
@@ -85,6 +87,9 @@ describe("filterRestaurants", () => {
     expect(filterRestaurants([cafe], { search: "berta’s CAFÉ" })).toEqual([cafe]);
   });
 
+  it("keeps only open places", () =>
+    expect(filterRestaurants([{ ...silog, isOpen: false }, pares], { search: "", isOpenOnly: true })).toEqual([pares]));
+
   it("searches dishes", () =>
     expect(filterRestaurants([silog, withMenu], { search: "sisig" })).toEqual([withMenu]));
 });
@@ -113,18 +118,43 @@ describe("listCuisines", () => {
     expect(listCuisines([ramen, silog, pares])).toEqual(["Filipino", "Japanese"]));
 });
 
+describe("listCommonCuisines", () => {
+  it("starts with what most places serve, then goes by name", () => {
+    const thai = restaurant("Basil", "Thai", 90, 4);
+    const chinese = restaurant("Dimsum", "Chinese", 90, 4);
+    expect(listCommonCuisines([thai, ramen, silog, chinese, pares])).toEqual(["Filipino", "Chinese", "Japanese", "Thai"]);
+  });
+});
+
 describe("parseFilters", () => {
   const cuisines = ["Filipino", "Japanese"];
 
   it("reads every filter from the address", () =>
     expect(
       parseFilters(new URLSearchParams("search=ramen&budget=200&walk=5&cuisine=Japanese"), cuisines),
-    ).toEqual({ search: "ramen", maxPrice: 200, maxWalkMinutes: 5, cuisine: "Japanese" }));
+    ).toEqual({ search: "ramen", maxPrice: 200, maxWalkMinutes: 5, cuisine: "Japanese", isOpenOnly: false }));
 
   it("ignores values that are not offered", () =>
     expect(
       parseFilters(new URLSearchParams("budget=7&walk=abc&cuisine=Martian"), cuisines),
-    ).toEqual({ search: "" }));
+    ).toEqual({ search: "", isOpenOnly: false }));
+});
+
+describe("open now", () => {
+  it("counts on the map", () =>
+    expect(parseFilters(new URLSearchParams("view=map&open=1"), []).isOpenOnly).toBe(true));
+  it("is ignored in the list, which has no control for it", () =>
+    expect(parseFilters(new URLSearchParams("open=1"), []).isOpenOnly).toBe(false));
+  it("is ignored with another value", () =>
+    expect(parseFilters(new URLSearchParams("view=map&open=maybe"), []).isOpenOnly).toBe(false));
+});
+
+describe("countActiveFilters", () => {
+  it("counts filters but not the search, which has its own box", () => {
+    expect(countActiveFilters({ search: "a" })).toBe(0);
+    expect(countActiveFilters({ search: "a", maxPrice: 100, isOpenOnly: true })).toBe(2);
+    expect(countActiveFilters({ search: "", maxPrice: 100, maxWalkMinutes: 5, cuisine: "Thai", isOpenOnly: true })).toBe(4);
+  });
 });
 
 describe("hasActiveFilters", () => {
@@ -135,7 +165,7 @@ describe("hasActiveFilters", () => {
 
 describe("withoutFilters", () => {
   it("removes search and filters but keeps the view, sort and chosen row", () => {
-    const params = new URLSearchParams("search=a&budget=100&walk=5&cuisine=Thai&view=map&sort=price&landmark=mall&page=2");
+    const params = new URLSearchParams("search=a&budget=100&walk=5&cuisine=Thai&open=1&view=map&sort=price&landmark=mall&page=2");
     expect(withoutFilters(params).toString()).toBe("view=map&sort=price&landmark=mall");
   });
 });

@@ -85,6 +85,12 @@ export function describeHours({ isOpen, closesAt }: Pick<Restaurant, "isOpen" | 
   return isOpen ? `Open until ${formatClosingTime(closesAt)}` : "Closed";
 }
 
+/** "1 place", "20 places" or "No places match". */
+export function describeMatches(count: number): string {
+  if (count === 0) return "No places match";
+  return `${count} ${count === 1 ? "place" : "places"}`;
+}
+
 export function summarizeFeed(restaurants: readonly Restaurant[]): FeedSummary | undefined {
   if (restaurants.length === 0) return undefined;
   return {
