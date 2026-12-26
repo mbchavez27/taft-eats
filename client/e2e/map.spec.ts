@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { expect, openMapFilters, test } from "./fixtures";
+import { expect, openMapFilters, test, useEmptyMap } from "./fixtures";
 
 test("offers a way back when the map service is down", async ({ page }) => {
   await page.goto("/?view=map");
@@ -8,12 +8,6 @@ test("offers a way back when the map service is down", async ({ page }) => {
   await page.getByRole("link", { name: "Back to restaurants" }).click();
   await expect(page.getByRole("heading", { name: "All places" })).toBeVisible();
 });
-
-/** An empty map in place of the outside service, for tests that need pins. */
-async function useEmptyMap(page: Page) {
-  const glyphs = "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf";
-  await page.route(/openfreemap\.org\/styles/, (route) => route.fulfill({ json: { version: 8, glyphs, sources: {}, layers: [] } }));
-}
 
 /** The map is blocked in tests, but the filters around it still work. */
 async function openMap(page: Page) {

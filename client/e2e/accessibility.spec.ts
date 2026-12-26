@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Locator } from "@playwright/test";
-import { expect, openMapFilters, signInThrough, test } from "./fixtures";
+import { expect, openMapFilters, signInThrough, test, useEmptyMap } from "./fixtures";
 
 const addresses = [
   "/",
@@ -59,6 +59,23 @@ test("the filters of the map are accessible", async ({ page }) => {
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations).toEqual([]);
 });
+
+for (const width of [undefined, 320, 768]) {
+  test(`the card of a place on the map is accessible and fits ${width ? `a ${width}px wide screen` : "the screen"}`, async ({ page }) => {
+    if (width) await page.setViewportSize({ width, height: 800 });
+    await useEmptyMap(page);
+    await page.goto("/?view=map&search=sisig");
+    await page.getByRole("region", { name: "Places" }).getByRole("button", { name: /^Kanto Kusina/ }).click();
+    const seeDetails = page.getByRole("link", { name: "See details" });
+    await expect(seeDetails).toBeVisible();
+    await fadedIn(page.locator("main"));
+
+    const { violations } = await new AxeBuilder({ page }).analyze();
+    expect(violations).toEqual([]);
+    const sidewaysScroll = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(sidewaysScroll).toBeLessThanOrEqual(0);
+  });
+}
 
 test("the panel with all reviews is accessible", async ({ page }) => {
   await page.goto("/restaurants/kanto-kusina");

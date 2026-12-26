@@ -30,6 +30,12 @@ export const test = base.extend({
   },
 });
 
+/** An empty map in place of the outside service, for tests that need pins. */
+export async function useEmptyMap(page: Page) {
+  const glyphs = "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf";
+  await page.route(/openfreemap\.org\/styles/, (route) => route.fulfill({ json: { version: 8, glyphs, sources: {}, layers: [] } }));
+}
+
 /** Types in the search box. Phones and tablets have to open it first. */
 export async function searchFor(page: Page, words: string) {
   const openButton = page.getByRole("button", { name: /^Search/ });

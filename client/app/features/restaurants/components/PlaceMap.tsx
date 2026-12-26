@@ -7,6 +7,7 @@ import type { Location, Restaurant } from "../domain/restaurant.domain";
 import LandmarkLabels, { landmarkLabelsId } from "./LandmarkLabels";
 import MapMissing from "./MapMissing";
 import RouteLine from "./RouteLine";
+import VisitorDot from "./VisitorDot";
 import { mapStyle, placeMapSize, warmMapStyle } from "./map-style";
 
 type Props = {
@@ -21,6 +22,7 @@ type Props = {
 export default function PlaceMap({ restaurant: { name, location }, landmarks, route }: Props) {
   const [hasFailed, setHasFailed] = useState(false);
   const hasStyle = useRef(false);
+  const [visitor] = route ?? [];
 
   if (hasFailed) return <MapMissing />;
 
@@ -42,6 +44,7 @@ export default function PlaceMap({ restaurant: { name, location }, landmarks, ro
       >
         <LandmarkLabels landmarks={landmarks} />
         {route && <RouteLine line={route} beforeId={landmarkLabelsId} />}
+        {visitor && <VisitorDot location={visitor} />}
         <Marker {...location} anchor="bottom">
           {/* The words beside the map say the same. */}
           <span aria-hidden="true" className="flex flex-col items-center font-sans">

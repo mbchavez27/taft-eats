@@ -19,6 +19,9 @@
   --font-sans: "Inter Variable", sans-serif;
 }
 
+/* Wide and tall enough for a card with a photo on top of a map. */
+@custom-variant roomy (@media (min-width: 48rem) and (min-height: 42rem));
+
 /* Stretches with the screen and keeps about 87% of it for content. Lines every section up with the navbar. */
 @utility page-container {
   padding-inline: --spacing(5);

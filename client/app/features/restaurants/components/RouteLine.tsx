@@ -1,36 +1,50 @@
-import { Layer, Marker, Source, useMap, type LineLayerSpecification } from "@vis.gl/react-maplibre";
+import { Layer, Source, useMap, type LineLayerSpecification } from "@vis.gl/react-maplibre";
 import { useEffect, useState } from "react";
 import { areaCovering } from "../domain/map-area.domain";
 import type { Location } from "../domain/restaurant.domain";
+
+/** How much of the left and the bottom of a map something covers, in pixels. */
+export type Covered = Readonly<{ left: number; bottom: number }>;
 
 type Props = {
   line: readonly Location[];
   /** The part of the map that stays above the line. */
   beforeId: string;
+  /** What lies on top of the map, so the way stays clear of it. Must stay the same function. */
+  getCovered?: () => Covered;
 };
+
+const nothingCovered = (): Covered => ({ left: 0, bottom: 0 });
 
 const drawingMs = 600;
 const layout = { "line-cap": "round", "line-join": "round" } as const;
 
-/** The way from the visitor to a place. Draws itself from their end, while the map moves out to fit it. */
-export default function RouteLine({ line, beforeId }: Props) {
+/** The way from the visitor to a place, without the dot where they are. Draws itself from their end, while the map moves out to fit it. */
+export default function RouteLine({ line, beforeId, getCovered = nothingCovered }: Props) {
   const { current: map } = useMap();
   const drawn = useDrawnShare(line);
-  const [start] = line;
 
   useEffect(() => {
     const area = areaCovering(line);
     if (!map || !area) return;
     const { southWest, northEast } = area;
+    const covered = getCovered();
     const { clientWidth, clientHeight } = map.getContainer();
+    const width = clientWidth - covered.left;
+    const height = clientHeight - covered.bottom;
     // Room for the names above both ends, and for the credit line at the bottom.
-    const side = Math.min(100, clientWidth / 4);
+    const side = Math.min(100, width / 4);
     map.fitBounds([southWest.longitude, southWest.latitude, northEast.longitude, northEast.latitude], {
-      padding: { top: Math.min(64, clientHeight / 4), bottom: Math.min(48, clientHeight / 5), left: side, right: side },
+      padding: {
+        top: Math.min(64, height / 4),
+        bottom: covered.bottom + Math.min(48, height / 5),
+        left: covered.left + side,
+        right: side,
+      },
       maxZoom: 17,
       duration: drawingMs,
     });
-  }, [map, line]);
+  }, [map, line, getCovered]);
 
   // The colors of surface and primary. The map can't read our tokens.
   const colorUpToHere = (color: string): NonNullable<LineLayerSpecification["paint"]>["line-gradient"] =>
@@ -50,14 +64,6 @@ export default function RouteLine({ line, beforeId }: Props) {
         <Layer id="route-edge" type="line" beforeId={beforeId} layout={layout} paint={{ "line-width": 9, "line-gradient": colorUpToHere("#fffdf8") }} />
         <Layer id="route" type="line" beforeId={beforeId} layout={layout} paint={{ "line-width": 5, "line-gradient": colorUpToHere("#326f33") }} />
       </Source>
-      {start && (
-        <Marker {...start} anchor="bottom">
-          <span aria-hidden="true" className="flex flex-col items-center font-sans">
-            <span className="rounded-md bg-surface px-2 py-0.5 text-sm font-semibold text-ink shadow-md">You</span>
-            <span className="mt-1 -mb-2 block size-4 rounded-full border-3 border-surface bg-gold shadow-md" />
-          </span>
-        </Marker>
-      )}
     </>
   );
 }

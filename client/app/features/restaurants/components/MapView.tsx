@@ -49,7 +49,7 @@ export default function MapView({ restaurants, allRestaurants, listAddress, ...f
       {/* Fills the screen below the title, with room for the start of the list on small screens. */}
       <div
         ref={mapRef}
-        className="mt-3 h-[calc(100svh-19rem)] scroll-mt-20 min-h-80 lg:mt-6 lg:flex lg:h-[calc(100svh-13.5rem)] lg:gap-6"
+        className="mt-3 h-[calc(100svh-19rem)] min-h-104 scroll-mt-20 lg:mt-6 lg:flex lg:h-[calc(100svh-13.5rem)] lg:gap-6"
       >
         {/* The outer box keeps its round corners while the inner one scrolls. */}
         <div className="hidden w-76 shrink-0 overflow-hidden rounded-md border border-line bg-surface lg:block">

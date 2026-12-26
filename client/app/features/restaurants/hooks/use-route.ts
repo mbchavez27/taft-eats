@@ -13,26 +13,27 @@ const loadStreets: Record<StreetArea, () => Promise<{ default: Streets }>> = {
   far: () => import("../data/streets-far.json"),
 };
 
-type Answer = Readonly<{ from: Location; route: Route }>;
+type Answer = Readonly<{ from: Location; to: Location; route: Route }>;
 
-/** The walk from the visitor to a place, once they ask for it. Waits until `isReady`. */
-export function useRoute(to: Location, isReady: boolean): Readonly<{ route: RouteFromVisitor; findMe: () => void }> {
+/** The walk from the visitor to a place, once they ask for it. Waits for a place, and until `isReady`. */
+export function useRoute(to: Location | undefined, isReady: boolean): Readonly<{ route: RouteFromVisitor; findMe: () => void }> {
   const { visitor, ask } = useVisitorLocationOnRequest();
   const [answer, setAnswer] = useState<Answer>();
   const from = visitor.status === "found" ? visitor.location : undefined;
 
   useEffect(() => {
-    if (!from || !isReady) return;
+    if (!from || !to || !isReady) return;
     let isCurrent = true;
     void loadRoute(from, to).then((route) => {
-      if (isCurrent) setAnswer({ from, route });
+      if (isCurrent) setAnswer({ from, to, route });
     });
     return () => {
       isCurrent = false;
     };
   }, [from, to, isReady]);
 
-  return { route: describeRoute(visitor.status, from, answer), findMe: ask };
+  // The way to another place would be wrong, so it never shows, not even for a moment.
+  return { route: describeRoute(visitor.status, from, answer?.to === to ? answer : undefined), findMe: ask };
 }
 
 function describeRoute(
