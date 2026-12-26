@@ -22,7 +22,7 @@ import {
   titleOfLandmark,
   type Landmark,
 } from "../domain/landmark.domain";
-import { filterRestaurants, hasActiveFilters, listCommonCuisines, listCuisines, parseFilters } from "../domain/restaurant-filters.domain";
+import { filterRestaurants, hasActiveFilters, listCommonCuisines, listCommonTags, listCuisines, parseFilters } from "../domain/restaurant-filters.domain";
 import { parseSort, sortOptions, sortRestaurants } from "../domain/restaurant-sort.domain";
 import { summarizeFeed, type Restaurant } from "../domain/restaurant.domain";
 import { useFilterParams } from "../hooks/use-filter-params";
@@ -36,7 +36,9 @@ export default function RestaurantFeed({ restaurants, landmarks }: Props) {
   const placesTitleRef = useRef<HTMLHeadingElement>(null);
   const cuisines = listCuisines(restaurants);
   const { params, changeParam, clearFilters } = useFilterParams();
-  const filters = parseFilters(params, cuisines);
+  const shownLandmarks = landmarksWithFood(landmarks, restaurants);
+  const offered = { cuisines, landmarks: shownLandmarks, tags: listCommonTags(restaurants) };
+  const filters = parseFilters(params, offered);
 
   const matches = filterRestaurants(restaurants, filters);
   const summary = summarizeFeed(matches);
@@ -44,7 +46,6 @@ export default function RestaurantFeed({ restaurants, landmarks }: Props) {
   const view = parseFeedView(params);
   const sort = parseSort(params);
   const { items: places, page, pageCount } = pageOfPlaces(sortRestaurants(matches, sort), params);
-  const shownLandmarks = landmarksWithFood(landmarks, restaurants);
   // Landmarks help with browsing. Someone who filters already knows what they want.
   const isBrowsing = view === "list" && !isFiltered && shownLandmarks.length > 0;
   const landmark = pickLandmark(shownLandmarks, params.get("landmark"));
@@ -69,9 +70,10 @@ export default function RestaurantFeed({ restaurants, landmarks }: Props) {
     return (
       <MapView
         restaurants={matches}
+        allRestaurants={restaurants}
         listAddress={addressForView("list", params)}
         filters={filters}
-        cuisines={listCommonCuisines(restaurants)}
+        offered={{ ...offered, cuisines: listCommonCuisines(restaurants) }}
         onChange={changeParam}
         onClear={clearFilters}
       />

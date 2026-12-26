@@ -5,13 +5,18 @@ import {
   budgetOptions,
   countActiveFilters,
   hasActiveFilters,
+  joinTags,
+  ratingOptions,
   walkMinuteOptions,
   type FilterParam,
+  type OfferedFilters,
   type RestaurantFilters,
 } from "../domain/restaurant-filters.domain";
 import { describeMatches, formatPeso } from "../domain/restaurant.domain";
 import ChoiceGroup from "./ChoiceGroup";
 import CollapseButton from "./CollapseButton";
+import LandmarkRow from "./LandmarkRow";
+import TagChoices from "./TagChoices";
 
 /** The browser's own checkbox, drawn as a switch: a round knob that slides over when it is on. */
 const switchStyle =
@@ -22,23 +27,23 @@ const firstCuisines = 5;
 
 export type MapFiltersProps = {
   filters: RestaurantFilters;
-  cuisines: readonly string[];
+  offered: OfferedFilters;
   matchCount: number;
   onChange: (param: FilterParam, value: string) => void;
   onClear: () => void;
 };
 
 type Props = MapFiltersProps & {
-  /** Puts all but Open now behind a button, where a list below needs the space. */
+  /** Puts all but Open now and Landmark behind a button, where a list below needs the space. */
   isCollapsible?: boolean;
 };
 
 /** Every filter of the map. */
-export default function MapFilters({ filters, cuisines, matchCount, onChange, onClear, isCollapsible = false }: Props) {
+export default function MapFilters({ filters, offered, matchCount, onChange, onClear, isCollapsible = false }: Props) {
   const groupRef = useRef<HTMLDivElement>(null);
   const [isExpanded, setIsExpanded] = useState(false);
-  // Open now stays in sight, so only the ones behind the button count.
-  const hiddenCount = countActiveFilters({ ...filters, isOpenOnly: false });
+  // Open now and Landmark stay in sight, so only the ones behind the button count.
+  const hiddenCount = countActiveFilters({ ...filters, isOpenOnly: false, landmark: undefined });
 
   function handleClear() {
     onClear();
@@ -70,6 +75,9 @@ export default function MapFilters({ filters, cuisines, matchCount, onChange, on
           className={switchStyle}
         />
       </label>
+      <div>
+        <LandmarkRow landmarks={offered.landmarks} chosen={filters.landmark} onChoose={(id) => onChange("landmark", id)} />
+      </div>
       {isCollapsible && (
         // The space belongs to this box, so the row itself keeps its shape.
         <div>
@@ -95,9 +103,20 @@ export default function MapFilters({ filters, cuisines, matchCount, onChange, on
             onChange={(value) => onChange("walk", value)}
           />
           <ChoiceGroup
+            label="Min rating"
+            value={filters.minRating?.toString()}
+            options={ratingOptions.map((rating) => ({ value: String(rating), label: `${rating} and up` }))}
+            onChange={(value) => onChange("rating", value)}
+          />
+          <TagChoices
+            tags={offered.tags}
+            chosen={filters.tags}
+            onChange={(tags) => onChange("tags", joinTags(tags))}
+          />
+          <ChoiceGroup
             label="Cuisine"
             value={filters.cuisine}
-            options={cuisines.map((cuisine) => ({ value: cuisine, label: cuisine }))}
+            options={offered.cuisines.map((cuisine) => ({ value: cuisine, label: cuisine }))}
             firstCount={firstCuisines}
             onChange={(value) => onChange("cuisine", value)}
           />

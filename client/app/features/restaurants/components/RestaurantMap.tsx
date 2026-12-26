@@ -3,8 +3,10 @@ import { Map, Marker, NavigationControl, type MapRef } from "@vis.gl/react-mapli
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 import { useEffect, useRef, useState } from "react";
 import { LuX } from "react-icons/lu";
-import { areaCovering } from "../domain/map-area.domain";
+import { areaAround, type Landmark } from "../domain/landmark.domain";
+import { areaCovering, type MapArea } from "../domain/map-area.domain";
 import { formatPeso, type Restaurant } from "../domain/restaurant.domain";
+import LandmarkLabels from "./LandmarkLabels";
 import MapUnavailable from "./MapUnavailable";
 import { mapStyle, warmMapStyle } from "./map-style";
 import RestaurantDetails from "./RestaurantDetails";
@@ -17,6 +19,11 @@ export type MapSelection = Readonly<{ restaurant: Restaurant; opener: HTMLElemen
 
 type Props = {
   restaurants: readonly Restaurant[];
+  /** Also the ones the filters hide, so only the landmark decides what the map moves to. */
+  allRestaurants: readonly Restaurant[];
+  landmarks: readonly Landmark[];
+  /** The chosen one. The map moves to it. */
+  landmark?: Landmark;
   listAddress: string;
   selection?: MapSelection;
   onSelect: (selection: MapSelection | undefined) => void;
@@ -24,7 +31,16 @@ type Props = {
   onReady: () => void;
 };
 
-export default function RestaurantMap({ restaurants, listAddress, selection, onSelect, onReady }: Props) {
+export default function RestaurantMap({
+  restaurants,
+  allRestaurants,
+  landmarks,
+  landmark,
+  listAddress,
+  selection,
+  onSelect,
+  onReady,
+}: Props) {
   const [hasFailed, setHasFailed] = useState(false);
   const map = useRef<MapRef>(null);
   const hasStyle = useRef(false);
@@ -42,6 +58,15 @@ export default function RestaurantMap({ restaurants, listAddress, selection, onS
       duration: 300,
     });
   }, [selection]);
+
+  // The map already starts at the landmark, so it only moves once another one is chosen.
+  const shownLandmark = useRef(landmark);
+  useEffect(() => {
+    if (shownLandmark.current === landmark) return;
+    shownLandmark.current = landmark;
+    const area = areaToShow(allRestaurants, landmark);
+    if (area) map.current?.fitBounds(boundsOf(area), { ...fitOptions, duration: 500 });
+  }, [allRestaurants, landmark]);
 
   function closeCard() {
     onSelect(undefined);
@@ -61,7 +86,7 @@ export default function RestaurantMap({ restaurants, listAddress, selection, onS
     >
       <Map
         ref={map}
-        initialViewState={startingView(restaurants)}
+        initialViewState={startingView(areaToShow(landmark ? allRestaurants : restaurants, landmark))}
         mapStyle={mapStyle}
         workerUrl={workerUrl}
         attributionControl={{ compact: false }}
@@ -77,6 +102,7 @@ export default function RestaurantMap({ restaurants, listAddress, selection, onS
           if (!hasStyle.current) setHasFailed(true);
         }}
       >
+        <LandmarkLabels landmarks={landmarks} />
         <NavigationControl position="top-right" showCompass={false} />
         {restaurants.map((restaurant) => (
           <Marker
@@ -112,19 +138,19 @@ export default function RestaurantMap({ restaurants, listAddress, selection, onS
   );
 }
 
-function startingView(restaurants: readonly Restaurant[]) {
-  const area = areaCovering(restaurants.map((restaurant) => restaurant.location));
-  if (!area) return defaultView;
-  const { southWest, northEast } = area;
-  return {
-    bounds: [southWest.longitude, southWest.latitude, northEast.longitude, northEast.latitude] as [
-      number,
-      number,
-      number,
-      number,
-    ],
-    fitBoundsOptions: { padding: 56, maxZoom: 16 },
-  };
+/** Keeps pins off the edges, and some streets around a small area. */
+const fitOptions = { padding: 56, maxZoom: 17 };
+
+function areaToShow(restaurants: readonly Restaurant[], landmark: Landmark | undefined): MapArea | undefined {
+  return landmark ? areaAround(landmark, restaurants) : areaCovering(restaurants.map(({ location }) => location));
+}
+
+function boundsOf({ southWest, northEast }: MapArea): [number, number, number, number] {
+  return [southWest.longitude, southWest.latitude, northEast.longitude, northEast.latitude];
+}
+
+function startingView(area: MapArea | undefined) {
+  return area ? { bounds: boundsOf(area), fitBoundsOptions: fitOptions } : defaultView;
 }
 
 type PricePinProps = {

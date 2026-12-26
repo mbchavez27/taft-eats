@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { findMatchingDish } from "../domain/restaurant-filters.domain";
 import { sortRestaurants } from "../domain/restaurant-sort.domain";
 import { formatPeso, formatPriceRange, type Restaurant } from "../domain/restaurant.domain";
@@ -17,9 +17,10 @@ type Props = {
 
 /** The names behind the price pins, open and nearest first. Picking one opens its pin. */
 export default function MapPlaceList({ restaurants, search, selectedId, onSelect }: Props) {
+  // The list is on the page twice, beside the map and below it.
+  const titleId = useId();
   const [isOpened, setIsOpened] = useState(true);
   const [showsAll, setShowsAll] = useState(false);
-  if (restaurants.length === 0) return null;
 
   // The picked one always shows, also when it was picked on the map.
   const shown = sortRestaurants(restaurants, "walk").filter(
@@ -27,8 +28,8 @@ export default function MapPlaceList({ restaurants, search, selectedId, onSelect
   );
 
   return (
-    <section aria-labelledby="map-places" className="mt-4 border-t border-line pt-4">
-      <h2 id="map-places">
+    <section aria-labelledby={titleId}>
+      <h2 id={titleId}>
         <CollapseButton isExpanded={isOpened} onToggle={() => setIsOpened(!isOpened)}>
           Places
         </CollapseButton>

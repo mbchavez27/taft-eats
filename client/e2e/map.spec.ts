@@ -9,6 +9,12 @@ test("offers a way back when the map service is down", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "All places" })).toBeVisible();
 });
 
+/** An empty map in place of the outside service, for tests that need pins. */
+async function useEmptyMap(page: Page) {
+  const glyphs = "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf";
+  await page.route(/openfreemap\.org\/styles/, (route) => route.fulfill({ json: { version: 8, glyphs, sources: {}, layers: [] } }));
+}
+
 /** The map is blocked in tests, but the filters around it still work. */
 async function openMap(page: Page) {
   await page.goto("/?view=map");
@@ -38,6 +44,8 @@ test("a choice keeps its size when chosen, so the others stay in place", async (
   const cuisines = filters.getByRole("group", { name: "Cuisine" });
   const filipino = cuisines.getByRole("radio", { name: "Filipino" });
   const last = cuisines.getByRole("radio").last();
+  // Clicking would scroll there, which also moves everything.
+  await last.scrollIntoViewIfNeeded();
   const before = [await filipino.boundingBox(), await last.boundingBox()];
 
   await filipino.click();
@@ -63,8 +71,7 @@ test("shows a few cuisines first, and always the chosen one", async ({ page }) =
 
 test("picking a place in the list opens its pin", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 760 });
-  // An empty map in place of the outside service.
-  await page.route(/openfreemap\.org/, (route) => route.fulfill({ json: { version: 8, sources: {}, layers: [] } }));
+  await useEmptyMap(page);
   await page.goto("/?view=map&search=sisig");
   const list = page.getByRole("region", { name: "Places" });
   await expect(list.getByRole("listitem")).toHaveCount(2);
@@ -83,7 +90,7 @@ test("picking a place in the list opens its pin", async ({ page }) => {
 
 test("the list of places starts short, and can be closed", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 760 });
-  await page.route(/openfreemap\.org/, (route) => route.fulfill({ json: { version: 8, sources: {}, layers: [] } }));
+  await useEmptyMap(page);
   await page.goto("/?view=map");
   const list = page.getByRole("region", { name: "Places" });
   await expect(list.getByRole("listitem")).toHaveCount(5);
@@ -110,6 +117,58 @@ test("laptops keep the filters closed until asked, and say how many are on", asy
   await expect(filters.getByRole("radio", { name: "₱100" })).toBeChecked();
   await toggle.click();
   await expect(filters.getByRole("radio")).toHaveCount(0);
+});
+
+test("a landmark keeps only its places, together with the other filters", async ({ page }) => {
+  const filters = await openMap(page);
+  const count = filters.getByRole("status");
+  await filters.getByLabel("Landmark").selectOption("Inside Agno");
+  await expect(page).toHaveURL(/landmark=agno/);
+  await expect(count).toHaveText("3 places");
+
+  await filters.getByRole("group", { name: "Max budget" }).getByRole("radio", { name: "₱100" }).click();
+  await expect(page).toHaveURL(/budget=100/);
+  await filters.getByRole("group", { name: "Min rating" }).getByRole("radio", { name: "4.5 and up" }).click();
+  await expect(count).toHaveText("2 places");
+
+  await filters.getByRole("button", { name: "Clear filters" }).click();
+  await expect(count).toHaveText("20 places");
+  await expect(filters.getByLabel("Landmark")).toHaveValue("");
+});
+
+test("needs every tag that is picked", async ({ page }) => {
+  const filters = await openMap(page);
+  const tags = filters.getByRole("group", { name: "Good to know" });
+  await tags.getByRole("checkbox", { name: "Aircon" }).click();
+  await expect(tags.getByRole("checkbox", { name: "Aircon" })).toBeChecked();
+  await tags.getByRole("checkbox", { name: "Good for groups" }).click();
+  await expect(filters.getByRole("status")).toHaveText("3 places");
+});
+
+test("a landmark chosen in the list carries over to the map", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 760 });
+  await useEmptyMap(page);
+  await page.goto("/?landmark=agno");
+  await expect(page.getByRole("region", { name: "Inside Agno" })).toBeVisible();
+  await page.getByRole("link", { name: "Map", exact: true }).click();
+
+  await expect(page.getByRole("region", { name: "Places" }).getByRole("listitem")).toHaveCount(3);
+  await expect(page.getByRole("button", { name: /^Kanto Kusina, from/ })).toBeVisible();
+});
+
+test("small screens list the places below the map, and picking one goes up to its pin", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 740 });
+  await useEmptyMap(page);
+  await page.goto("/?view=map");
+  const list = page.getByRole("region", { name: "Places" });
+  await expect(list.getByRole("listitem")).toHaveCount(5);
+  // The title peeks out under the map, so people know there is more.
+  await expect(list.getByRole("heading")).toBeInViewport({ ratio: 1 });
+
+  const last = list.getByRole("listitem").last().getByRole("button");
+  await last.click();
+  await expect(last).toHaveAttribute("aria-current", "true");
+  await expect(page.getByRole("link", { name: "See details" })).toBeInViewport({ ratio: 1 });
 });
 
 test("says so when nothing matches", async ({ page }) => {
@@ -141,5 +200,5 @@ test("the list keeps its own filters and never hides closed places", async ({ pa
 test("the map has no filters above it", async ({ page }) => {
   await page.goto("/?view=map");
   await expect(page.getByRole("alert")).toBeVisible();
-  await expect(page.getByRole("combobox")).toHaveCount(0);
+  await expect(page.getByRole("combobox", { name: "Cuisine" })).toHaveCount(0);
 });
