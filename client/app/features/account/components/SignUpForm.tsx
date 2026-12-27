@@ -1,10 +1,12 @@
 import { useState, type SubmitEvent } from "react";
+import { LuUserRoundPlus } from "react-icons/lu";
 import { boxStyle } from "~/components/shared/box-style";
-import { solidButtonStyle } from "~/components/shared/button-style";
+import { solidButtonStyle, tiltIconStyle } from "~/components/shared/button-style";
 import Field from "~/components/shared/Field";
 import { useIsBrowser } from "~/hooks/use-is-browser";
 import { readBox } from "~/lib/read-box";
 import { minPasswordLength, readSignUp, type SignUpMistakes } from "../domain/credentials.domain";
+import { maxNameLength } from "../domain/profile.domain";
 import { schoolBadge } from "../domain/school.domain";
 import { useSignIn } from "../hooks/use-sign-in";
 import PasswordField from "./PasswordField";
@@ -24,7 +26,7 @@ export default function SignUpForm() {
       email: readBox(typed, "email"),
       password: readBox(typed, "password"),
     });
-    if (result.ok) return signIn({ name: result.name, school: schoolBadge(result.email) });
+    if (result.ok) return signIn({ name: result.name, email: result.email, method: "Email", school: schoolBadge(result.email) });
 
     setMistakes(result.mistakes);
     const { name, email } = result.mistakes;
@@ -35,7 +37,7 @@ export default function SignUpForm() {
     // `post` keeps the password out of the web address, whatever happens to our own code.
     <form noValidate method="post" onSubmit={handleSubmit} className="space-y-5">
       <Field label="Name" hint="Shown on your reviews" mistake={mistakes.name}>
-        {(box) => <input {...box} name="name" autoComplete="name" maxLength={50} className={`h-11 ${boxStyle}`} />}
+        {(box) => <input {...box} name="name" autoComplete="name" maxLength={maxNameLength} className={`h-11 ${boxStyle}`} />}
       </Field>
       <Field label="Email" mistake={mistakes.email}>
         {(box) => <input {...box} name="email" type="email" autoComplete="email" maxLength={254} className={`h-11 ${boxStyle}`} />}
@@ -43,6 +45,7 @@ export default function SignUpForm() {
       <PasswordField kind="new-password" hint={`At least ${minPasswordLength} characters`} mistake={mistakes.password} />
       {/* Off until our code runs, or the browser would send the password itself. */}
       <button type="submit" disabled={!isBrowser} className={`w-full cursor-pointer ${solidButtonStyle}`}>
+        <LuUserRoundPlus aria-hidden="true" className={tiltIconStyle} />
         Sign up
       </button>
     </form>

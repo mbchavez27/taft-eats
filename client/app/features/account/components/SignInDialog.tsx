@@ -1,7 +1,7 @@
 import { useId, type MouseEvent } from "react";
-import { LuX } from "react-icons/lu";
+import { LuArrowRight, LuX } from "react-icons/lu";
 import { useLocation } from "react-router";
-import { solidButtonStyle } from "~/components/shared/button-style";
+import { arrowIconStyle, solidButtonStyle } from "~/components/shared/button-style";
 import PageLink from "~/components/shared/PageLink";
 import { closeButtonStyle, smallWindowStyle } from "~/components/shared/window-style";
 import { useModal } from "~/hooks/use-modal";
@@ -42,6 +42,7 @@ export default function SignInDialog({ title, reason, errand, onClose }: Props) 
       <p className="mt-1 text-pretty text-ink-soft">{reason}</p>
       <PageLink to="/sign-in" viewTransition state={state} className={`mt-6 w-full ${solidButtonStyle}`}>
         Sign in
+        <LuArrowRight aria-hidden="true" className={arrowIconStyle} />
       </PageLink>
       <PageLink
         to="/sign-up"

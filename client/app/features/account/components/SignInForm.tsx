@@ -1,6 +1,7 @@
 import { useState, type SubmitEvent } from "react";
+import { LuArrowRight } from "react-icons/lu";
 import { boxStyle } from "~/components/shared/box-style";
-import { solidButtonStyle } from "~/components/shared/button-style";
+import { arrowIconStyle, solidButtonStyle } from "~/components/shared/button-style";
 import Field from "~/components/shared/Field";
 import { useIsBrowser } from "~/hooks/use-is-browser";
 import { readBox } from "~/lib/read-box";
@@ -20,7 +21,7 @@ export default function SignInForm() {
     const form = event.currentTarget;
     const typed = new FormData(form);
     const result = readSignIn({ email: readBox(typed, "email"), password: readBox(typed, "password") });
-    if (result.ok) return signIn({ name: nameFromEmail(result.email), school: schoolBadge(result.email) });
+    if (result.ok) return signIn({ name: nameFromEmail(result.email), email: result.email, method: "Email", school: schoolBadge(result.email) });
 
     setMistakes(result.mistakes);
     form.querySelector<HTMLElement>(`[name="${result.mistakes.email ? "email" : "password"}"]`)?.focus();
@@ -36,6 +37,7 @@ export default function SignInForm() {
       {/* Off until our code runs, or the browser would send the password itself. */}
       <button type="submit" disabled={!isBrowser} className={`w-full cursor-pointer ${solidButtonStyle}`}>
         Sign in
+        <LuArrowRight aria-hidden="true" className={arrowIconStyle} />
       </button>
     </form>
   );

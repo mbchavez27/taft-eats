@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addToMenu, readNewItem } from "~/features/restaurants/domain/menu-item.domain";
+import { addToMenu, dishesBy, readNewItem, type AddedDish } from "~/features/restaurants/domain/menu-item.domain";
 import type { MenuGroup } from "~/features/restaurants/domain/restaurant.domain";
 
 const menu: readonly MenuGroup[] = [
@@ -68,4 +68,13 @@ describe("addToMenu", () => {
     expect(addToMenu(menu, "Sweets", item).at(-1)).toEqual({ name: "Sweets", items: [item] }));
 
   it("starts an empty menu", () => expect(addToMenu([], "Sweets", item)).toEqual([{ name: "Sweets", items: [item] }]));
+});
+
+describe("dishesBy", () => {
+  it("lists only what that person added, the last one first", () => {
+    const dish = (name: string, addedBy: string): AddedDish => ({ restaurantId: "x", groupName: "Snacks", item: { name, price: 20 }, addedBy });
+    const added = [dish("Turon", "Ana R."), dish("Kwek-kwek", "Kai M."), dish("Fish balls", "Ana R.")];
+    expect(dishesBy("Ana R.", added).map(({ item }) => item.name)).toEqual(["Fish balls", "Turon"]);
+    expect(added.map(({ item }) => item.name)).toEqual(["Turon", "Kwek-kwek", "Fish balls"]);
+  });
 });

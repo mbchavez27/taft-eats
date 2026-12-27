@@ -1,3 +1,5 @@
+import { tidyLine } from "./profile.domain";
+
 type SignUpFields = Readonly<{ name: string; email: string; password: string }>;
 type SignInFields = Omit<SignUpFields, "name">;
 
@@ -18,7 +20,7 @@ function emailMistake(email: string): string | undefined {
 }
 
 export function readSignUp(fields: SignUpFields): SignUpResult {
-  const name = fields.name.trim().replace(/\s+/g, " ");
+  const name = tidyLine(fields.name);
   const email = fields.email.trim();
   const wrongEmail = emailMistake(email);
   const isTooShort = fields.password.length < minPasswordLength;

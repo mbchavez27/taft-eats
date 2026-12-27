@@ -20,6 +20,20 @@ export function reviewsOf(restaurantId: string, reviews: readonly Review[]): rea
     .sort((a, b) => b.date.localeCompare(a.date));
 }
 
+/** What one person wrote, newest first. The given reviews are in the order they were posted. */
+export function reviewsBy(author: string, posted: readonly Review[]): readonly Review[] {
+  return posted
+    .filter((review) => review.author === author)
+    .reverse()
+    .sort((a, b) => b.date.localeCompare(a.date));
+}
+
+/** Nothing without reviews. */
+export function averageStars(reviews: readonly Pick<Review, "stars">[]): number | undefined {
+  if (reviews.length === 0) return undefined;
+  return reviews.reduce((sum, { stars }) => sum + stars, 0) / reviews.length;
+}
+
 /** How much of the total each number of stars has, from 5 stars to 1. */
 export function starShares(counts: StarCounts): readonly StarShare[] {
   const total = counts.reduce((sum, count) => sum + count, 0);

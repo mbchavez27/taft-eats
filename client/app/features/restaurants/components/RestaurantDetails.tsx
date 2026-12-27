@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { LuArrowRight, LuX } from "react-icons/lu";
-import { solidButtonStyle } from "~/components/shared/button-style";
+import { arrowIconStyle, solidButtonStyle } from "~/components/shared/button-style";
 import { directionsTo } from "../domain/restaurant-page.domain";
 import { describeHours, formatPriceRange, type Restaurant } from "../domain/restaurant.domain";
 import MapAppLink from "./MapAppLink";
@@ -64,7 +64,7 @@ export default function RestaurantDetails({ restaurant, route, isTooFarToWalk, o
         <div className="mt-3 flex flex-wrap gap-2">
           <RestaurantLink restaurantId={id} className={`grow text-[0.9375rem] @max-[17rem]:px-3 md:w-full ${solidButtonStyle}`}>
             See details
-            <LuArrowRight aria-hidden="true" className="size-4 shrink-0 @max-[17rem]:hidden" />
+            <LuArrowRight aria-hidden="true" className={`@max-[17rem]:hidden ${arrowIconStyle}`} />
           </RestaurantLink>
           {/* These are for walking. */}
           {!isTooFarToWalk &&

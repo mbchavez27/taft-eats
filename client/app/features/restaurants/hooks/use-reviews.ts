@@ -1,7 +1,7 @@
-import { createTabStore, useTabValue } from "~/lib/tab-store";
+import { createTabStore, useTabValue, useTabValues } from "~/lib/tab-store";
 import { addReview, dayInManila } from "../domain/new-review.domain";
 import type { Restaurant } from "../domain/restaurant.domain";
-import { reviewsOf, type Review } from "../domain/review.domain";
+import { reviewsBy, reviewsOf, type Review } from "../domain/review.domain";
 
 /** By restaurant id. */
 const postedReviews = createTabStore<Review>();
@@ -28,4 +28,17 @@ export function useReviews({ id, rating }: Pick<Restaurant, "id" | "rating">, sa
   }
 
   return { ...(posted ? addReview(saved, posted) : saved), posted, post };
+}
+
+/** Everything one person wrote since the page was loaded, newest first. */
+export function useYourReviews(name: string | undefined): readonly Review[] {
+  const posted = useTabValues(postedReviews);
+  return name === undefined ? [] : reviewsBy(name, posted);
+}
+
+/** Puts a new name on what someone wrote before. */
+export function renameYourReviews(from: string, to: string) {
+  for (const review of postedReviews.all()) {
+    if (review.author === from) postedReviews.set(review.restaurantId, { ...review, author: to });
+  }
 }

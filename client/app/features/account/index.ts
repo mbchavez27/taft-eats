@@ -1,8 +1,12 @@
 export { default as AccountLink } from "./components/AccountLink";
+export { default as AccountPage } from "./components/AccountPage";
 export { default as AuthPage } from "./components/AuthPage";
+export { default as InformationRows } from "./components/InformationRows";
+export { default as ProfileLayout } from "./components/ProfileLayout";
 export { default as SideAccount } from "./components/SideAccount";
 export { default as SignInDialog } from "./components/SignInDialog";
 export { default as SignInForm } from "./components/SignInForm";
 export { default as SignUpForm } from "./components/SignUpForm";
-export { useAccount } from "./hooks/use-account";
+export { signInForAccount } from "./domain/destination.domain";
+export { isSignedIn, useAccount } from "./hooks/use-account";
 export { finishErrand, useErrand } from "./hooks/use-errand";

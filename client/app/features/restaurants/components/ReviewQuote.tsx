@@ -1,6 +1,7 @@
 import FoodAvatar from "~/components/shared/FoodAvatar";
 import { formatReviewDate, type Review } from "../domain/review.domain";
 import Stars from "./Stars";
+import StudentLink from "./StudentLink";
 
 type Props = {
   review: Review;
@@ -29,10 +30,12 @@ export default function ReviewQuote({ review, isFeatured = false }: Props) {
         </p>
       </div>
       {/* At the bottom, so the names line up when the reviews are side by side. */}
-      <div className={`flex items-center gap-3 ${isFeatured ? "mt-auto pt-6" : "pt-4 md:col-start-1 md:row-start-1 md:self-start md:pt-0"}`}>
+      <div className={`relative flex items-start gap-3 ${isFeatured ? "mt-auto pt-6" : "pt-4 md:col-start-1 md:row-start-1 md:self-start md:pt-0"}`}>
         <FoodAvatar name={author} />
         <div className="min-w-0 text-[0.9375rem] leading-snug">
-          <p className="font-bold wrap-break-word">{author}</p>
+          <p className="font-bold wrap-break-word">
+            <StudentLink name={author} />
+          </p>
           <time dateTime={date} className="text-ink-soft tabular-nums">
             {formatReviewDate(date)}
           </time>

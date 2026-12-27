@@ -9,6 +9,10 @@ const addresses = [
   "/restaurants/kanto-kusina",
   "/restaurants/aling-berta",
   "/restaurants/not-a-place",
+  "/students/ana-r",
+  "/students/aira-p",
+  "/students/nobody",
+  "/sign-in?to=account",
   "/sign-in",
   "/sign-up",
 ];

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatReviewDate, happyPercent, reviewsOf, starShares, viewReviews, type Review } from "~/features/restaurants/domain/review.domain";
+import { averageStars, formatReviewDate, happyPercent, reviewsBy, reviewsOf, starShares, viewReviews, type Review } from "~/features/restaurants/domain/review.domain";
 import { sampleRestaurants } from "~/features/restaurants/mocks/restaurants";
 import { sampleReviews } from "~/features/restaurants/mocks/reviews";
 
@@ -59,6 +59,21 @@ describe("viewReviews", () => {
   it("leaves the original order alone", () => {
     viewReviews(reviews, { sort: "highest" });
     expect(reviews[0]?.id).toBe("newest");
+  });
+});
+
+describe("reviewsBy", () => {
+  it("lists only what that person wrote, the last one first, also on the same day", () => {
+    const posted = [review("a", "x", "2026-11-01"), { ...review("b", "y", "2026-11-02"), author: "Kai M." }, review("c", "z", "2026-11-01"), review("d", "w", "2026-12-01")];
+    expect(reviewsBy("Ana R.", posted).map(({ id }) => id)).toEqual(["d", "c", "a"]);
+    expect(posted.map(({ id }) => id)).toEqual(["a", "b", "c", "d"]);
+  });
+});
+
+describe("averageStars", () => {
+  it("is the middle of all stars, or nothing without any", () => {
+    expect(averageStars([{ stars: 5 }, { stars: 4 }])).toBe(4.5);
+    expect(averageStars([])).toBeUndefined();
   });
 });
 

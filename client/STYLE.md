@@ -111,12 +111,14 @@ A photo that fills a small card (square on phones, 4:3 from `sm`), with only the
 
 ## Buttons
 
-Three looks, from `button-style.ts`, for buttons and for links that act like one. Never green underlined text.
+Four looks, from `button-style.ts`, for buttons and for links that act like one. Never green underlined text.
 
+- Solid and sand buttons are flat, like Apple's: one color, semibold words, no edge, outline or shadow. On hover solid gets a little lighter and sand a little darker, in 200ms. While pressed they shrink to 97% and darken. An arrow in one moves 4px ahead on hover (`arrowIconStyle`), any other icon tilts 12 degrees (`tiltIconStyle`). Nothing moves with reduced motion.
 - **Solid**: `primary` with cream text, for the main next step, such as See details. 44px tall, at least 20px below the text above it, or 8px in the small map card.
 - **Line** (`lineButtonStyle`): semibold `ink` text and a `primary` icon on a 2px line of `primary` at 40%, like the one under the menu headers, with no box, for small helpers beside something else, such as See all, Add an item, Update and Clear filters. On hover a full `primary` line draws itself over it from the left in 300ms. The words stay `ink`, because green words mean a filter is on. 44px tall on phones, 36px from `md`.
-- **Sand** (`tallSandButtonStyle`): `line` at 60% with `ink` text, full `line` on hover. Only for the second choice beside a solid button, such as Cancel, or a lone button that is the main thing to tap.
-- Text is 15px, medium in a box and semibold on a line. A 16px icon helps: an arrow for where it leads, an ✕ to clear. Corners are `rounded-md`.
+- **Sweep** (`sweepToLightStyle`, `sweepToGreenStyle`): the pair on the green band of an account, "Edit profile" in `primary` and "Sign out" in `surface` with a 2px `primary` edge. On hover the color of the other sweeps in from the left in 300ms, like the line of a line button.
+- **Sand** (`tallSandButtonStyle`): `line` at 60% with `ink` text, 85% on hover. Only for the second choice beside a solid button, such as Cancel, or a lone button that is the main thing to tap.
+- Text is semibold, 16px in a box and 15px on a line. A 16px icon helps: an arrow for where it leads, an ✕ to clear. Corners are `rounded-md`.
 
 ## Form controls
 
@@ -175,6 +177,24 @@ Color transitions of 200ms at most, and none when the visitor prefers reduced mo
 - The Google button follows Google's rules: white, a `#747775` outline, `#1f1f1f` words and their logo as it is, served from our own site. These colors are used nowhere else. It is for every Google account. A small line under it says that any school email near Taft gets a badge.
 - Someone with a school email has a small outlined badge beside their name (`SchoolBadge`) in the sidebar, and the same words without the outline under the name in the account card, whether they typed the email or used Google. Schools on or near Taft have their own name on it, such as "DLSU" or "Benilde" (the list is in `school.domain.ts`). Any other `.edu` email says "Student". Once there is a backend, a typed email must be confirmed before it gets one.
 - A password is hidden, with "Show" inside the box. It needs 8 characters and has no other rules. Never keep it, show it elsewhere or put it in the web address.
+
+## Account page
+
+- `/account` uses the full width (`handle.isFullWidth`). At the top is a `primary-soft` band from edge to edge with everything in the middle: the food picture (96px, 112px from `md`) in a 4px `surface` edge, tilted 4 degrees until hovered, the name (30px, 48px from `md`), the school badge, the bio, and "Edit profile" with "Sign out" beside it. Whatever is missing is left out. The 12 foods lie faintly behind it (`FoodPattern`, `primary` at 15%), mostly at the sides. Phones show 8 of them, so none is behind the words.
+- What someone did is shown as big numbers with small labels and thin lines between: reviews, their average, dishes and places added. They only show once there is something to count.
+- Below, "Account information" stands on the left from `lg`, a third wide, and what they posted on the right, with a standing `line` between them. Smaller screens stack them. No cards.
+- Each row of information starts with an icon in a 40px `primary-soft` square, or Google's logo. The label is small and `ink-soft`, the value below it 18px semibold.
+- On the right are "Your reviews", "Dishes you added" and "Restaurants you added". Reviews and dishes start with a photo of the place, 72px, 96px from `md` (`PlaceThumb`), which zooms a little when the link beside it is hovered and opens the place too. Dishes have dots leading to a `primary` price, like a menu. Restaurants use the cards of the home page. For now everyone also gets a few made-up posts in all three (`mocks/your-posts.ts`), and nobody can add a restaurant yet.
+- Only the name and bio can be edited, in a small window. The email can't, because the school badge depends on it. A new name also goes on earlier reviews and dishes.
+- Opening it, the profile grows from 94% in 350ms and the rest rises 24px after it. Both leave in 100ms. Nothing moves with reduced motion.
+- It is only for people who are signed in. Everyone else goes to `/sign-in?to=account`, which says "Sign in to see your account." and leads back after signing in or up. Signing out there goes home. The server must check this too once there is a backend. Never show a button for something that doesn't work yet, such as changing a password.
+
+## Pages of other people
+
+- `/students/<name>` is the page of someone else (`ProfileLayout`, shared with `/account`). Everyone can open it. The name and food picture on a review lead there (`StudentLink`), and your own name leads to `/account`.
+- It looks the same without any buttons in the band. "About Ana" takes the place of "Account information", with the school, favorite food (what they reviewed most) and the month of their first review. The lists say "Ana's reviews", "Dishes Ana added" and "Restaurants Ana added". Empty ones are left out.
+- An email and how someone signs in are private. The server must never send them for someone else, not even hidden.
+- A list of reviews shows 5, then "View more".
 
 ## App icon
 

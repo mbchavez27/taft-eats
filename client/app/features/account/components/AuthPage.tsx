@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Link, useLocation } from "react-router";
 import { lineButtonStyle, tallSandButtonStyle } from "~/components/shared/button-style";
+import { readDestination } from "../domain/destination.domain";
 import { useAccount } from "../hooks/use-account";
 import GoogleButton from "./GoogleButton";
 import SchoolBadge from "./SchoolBadge";
@@ -23,7 +24,9 @@ type Props = {
 /** What sign in and sign up share: the form, then Google below it. */
 export default function AuthPage({ page, title, children, other }: Props) {
   const account = useAccount();
-  const state: unknown = useLocation().state;
+  const location = useLocation();
+  const state: unknown = location.state;
+  const destination = readDestination(location.search);
 
   return (
     <main className="page-container pt-8 pb-14 md:pt-12">
@@ -41,6 +44,7 @@ export default function AuthPage({ page, title, children, other }: Props) {
           </>
         ) : (
           <>
+            {destination && <p className="mt-1.5 text-pretty text-ink-soft">{destination.reason}</p>}
             <div className="mt-6">{children}</div>
             <p className="my-5 flex items-center gap-3 text-sm text-ink-soft before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">
               or
@@ -52,7 +56,7 @@ export default function AuthPage({ page, title, children, other }: Props) {
             <p className="mt-6 text-center text-[0.9375rem]">
               {other.question}{" "}
               {/* Takes the place of this page, so going back still leads to where they came from. */}
-              <Link to={other.address} state={state} replace viewTransition className={`ml-1.5 ${lineButtonStyle}`}>
+              <Link to={{ pathname: other.address, search: location.search }} state={state} replace viewTransition className={`ml-1.5 ${lineButtonStyle}`}>
                 {other.label}
               </Link>
             </p>
