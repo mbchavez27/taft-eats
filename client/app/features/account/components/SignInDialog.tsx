@@ -40,11 +40,12 @@ export default function SignInDialog({ title, reason, errand, onClose }: Props) 
         </button>
       </div>
       <p className="mt-1 text-pretty text-ink-soft">{reason}</p>
-      <PageLink to="/sign-in" state={state} className={`mt-6 w-full ${solidButtonStyle}`}>
+      <PageLink to="/sign-in" viewTransition state={state} className={`mt-6 w-full ${solidButtonStyle}`}>
         Sign in
       </PageLink>
       <PageLink
         to="/sign-up"
+        viewTransition
         state={state}
         className="mt-1 flex min-h-11 items-center justify-center rounded-md font-medium text-primary outline-primary transition-colors hover:bg-primary-soft active:opacity-70"
       >

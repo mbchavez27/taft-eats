@@ -108,6 +108,7 @@ export default function AccountLink() {
       ) : (
         <PageLink
           to="/sign-in"
+          viewTransition
           aria-current={isCurrentPage ? "page" : undefined}
           aria-expanded={isCurrentPage ? undefined : isCardShown}
           aria-label="Sign in"

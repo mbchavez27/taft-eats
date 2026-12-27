@@ -26,11 +26,12 @@ export default function AccountActions({ onChoose }: Props) {
         </button>
       ) : (
         <>
-          <PageLink to="/sign-in" onClick={onChoose} className={`w-full ${solidButtonStyle}`}>
+          <PageLink to="/sign-in" viewTransition onClick={onChoose} className={`w-full ${solidButtonStyle}`}>
             Sign in
           </PageLink>
           <PageLink
             to="/sign-up"
+            viewTransition
             onClick={onChoose}
             className="mt-1 flex min-h-11 items-center justify-center rounded-md font-medium text-primary outline-primary transition-colors hover:bg-primary-soft active:opacity-70"
           >

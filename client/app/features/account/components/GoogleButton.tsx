@@ -1,8 +1,9 @@
 import { useIsBrowser } from "~/hooks/use-is-browser";
+import { schoolBadge } from "../domain/school.domain";
 import { useSignIn } from "../hooks/use-sign-in";
 
 /** What Google will tell us about someone. A sample DLSU student until there is a backend. */
-const sampleStudent = { name: "Kai M.", isFromDlsu: true };
+const sampleStudent = { name: "Kai M.", school: schoolBadge("kai@dlsu.edu.ph") };
 
 /** Follows Google's rules for this button: white, their gray outline, and their logo as it is. */
 export default function GoogleButton() {

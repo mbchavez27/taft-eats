@@ -21,9 +21,9 @@ test("signs up with a name, email and password, and never sends the password", a
 
   await expect(page.getByRole("heading", { level: 1, name: "Where to eat" })).toBeVisible();
   await openAccount(page);
-  // The name alone, without a DLSU badge. Only Google can tell that.
+  // The name alone, without a badge, because this isn't a school email.
   await expect(page.getByText("Ana Cruz", { exact: true }).filter({ visible: true }).last()).toBeVisible();
-  await expect(page.getByText("Ana CruzDLSU")).toHaveCount(0);
+  await expect(page.getByText(/^Ana Cruz(DLSU|Benilde|Student)$/)).toHaveCount(0);
   expect(sent.filter((request) => request.includes(password))).toEqual([]);
 });
 
@@ -50,6 +50,18 @@ test("signs in with an email and password", async ({ page }) => {
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByRole("main").getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Where to eat" })).toBeVisible();
+});
+
+test("a typed school email gets a badge", async ({ page }) => {
+  await page.goto("/sign-up");
+  await page.getByLabel("Name").fill("Ana Cruz");
+  await page.getByLabel("Email").fill("ana@benilde.edu.ph");
+  await page.getByLabel("Password", { exact: true }).fill(password);
+  await page.getByLabel("Password", { exact: true }).press("Enter");
+
+  await expect(page.getByRole("heading", { level: 1, name: "Where to eat" })).toBeVisible();
+  await openAccount(page);
+  await expect(page.getByText("Ana CruzBenilde", { exact: true }).filter({ visible: true })).toBeVisible();
 });
 
 test("Google shows that someone is from DLSU", async ({ page }) => {

@@ -1,6 +1,6 @@
 import { useAccount } from "../hooks/use-account";
 import AccountActions from "./AccountActions";
-import DlsuBadge from "./DlsuBadge";
+import SchoolBadge from "./SchoolBadge";
 
 /** The bottom of the sidebar: who is signed in, and the ways in or out. */
 export default function SideAccount() {
@@ -11,7 +11,7 @@ export default function SideAccount() {
       {account && (
         <p className="pb-3 font-bold tracking-tight wrap-break-word">
           {account.name}
-          {account.isFromDlsu && <DlsuBadge />}
+          {account.school && <SchoolBadge school={account.school} />}
         </p>
       )}
       <AccountActions />

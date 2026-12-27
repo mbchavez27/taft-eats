@@ -5,6 +5,7 @@ import Field from "~/components/shared/Field";
 import { useIsBrowser } from "~/hooks/use-is-browser";
 import { readBox } from "~/lib/read-box";
 import { nameFromEmail, readSignIn, type SignInMistakes } from "../domain/credentials.domain";
+import { schoolBadge } from "../domain/school.domain";
 import { useSignIn } from "../hooks/use-sign-in";
 import PasswordField from "./PasswordField";
 
@@ -19,7 +20,7 @@ export default function SignInForm() {
     const form = event.currentTarget;
     const typed = new FormData(form);
     const result = readSignIn({ email: readBox(typed, "email"), password: readBox(typed, "password") });
-    if (result.ok) return signIn({ name: nameFromEmail(result.email) });
+    if (result.ok) return signIn({ name: nameFromEmail(result.email), school: schoolBadge(result.email) });
 
     setMistakes(result.mistakes);
     form.querySelector<HTMLElement>(`[name="${result.mistakes.email ? "email" : "password"}"]`)?.focus();

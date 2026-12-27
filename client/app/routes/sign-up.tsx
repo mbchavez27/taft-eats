@@ -6,7 +6,7 @@ export function meta() {
 
 export default function SignUp() {
   return (
-    <AuthPage title="Sign up" other={{ question: "Already have an account?", label: "Sign in", address: "/sign-in" }}>
+    <AuthPage page="sign-up" title="Sign up" other={{ question: "Already have an account?", label: "Sign in", address: "/sign-in" }}>
       <SignUpForm />
     </AuthPage>
   );

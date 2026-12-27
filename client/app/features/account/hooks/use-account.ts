@@ -2,8 +2,8 @@ import { createTabStore, useTabValue } from "~/lib/tab-store";
 
 export type Account = Readonly<{
   name: string;
-  /** Only when Google confirmed their DLSU account. */
-  isFromDlsu?: boolean;
+  /** What their school badge says. The backend must confirm the email is theirs before giving one. */
+  school?: string | undefined;
 }>;
 
 const current = "current";

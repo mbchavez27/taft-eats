@@ -5,6 +5,7 @@ import Field from "~/components/shared/Field";
 import { useIsBrowser } from "~/hooks/use-is-browser";
 import { readBox } from "~/lib/read-box";
 import { minPasswordLength, readSignUp, type SignUpMistakes } from "../domain/credentials.domain";
+import { schoolBadge } from "../domain/school.domain";
 import { useSignIn } from "../hooks/use-sign-in";
 import PasswordField from "./PasswordField";
 
@@ -23,7 +24,7 @@ export default function SignUpForm() {
       email: readBox(typed, "email"),
       password: readBox(typed, "password"),
     });
-    if (result.ok) return signIn({ name: result.name });
+    if (result.ok) return signIn({ name: result.name, school: schoolBadge(result.email) });
 
     setMistakes(result.mistakes);
     const { name, email } = result.mistakes;
