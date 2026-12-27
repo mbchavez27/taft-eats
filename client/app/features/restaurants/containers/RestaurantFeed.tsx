@@ -26,6 +26,8 @@ import { filterRestaurants, hasActiveFilters, listCommonCuisines, listCommonTags
 import { parseSort, sortOptions, sortRestaurants } from "../domain/restaurant-sort.domain";
 import { summarizeFeed, type Restaurant } from "../domain/restaurant.domain";
 import { useFilterParams } from "../hooks/use-filter-params";
+import { useIsSwitchingView } from "../hooks/use-is-switching-view";
+import { usePageTurn } from "../hooks/use-page-turn";
 import { useRowScroll } from "../hooks/use-row-scroll";
 import { useVisitorLocation, type VisitorLocation } from "../hooks/use-visitor-location";
 
@@ -46,6 +48,8 @@ export default function RestaurantFeed({ restaurants, landmarks }: Props) {
   const view = parseFeedView(params);
   const sort = parseSort(params);
   const { items: places, page, pageCount } = pageOfPlaces(sortRestaurants(matches, sort), params);
+  const turn = usePageTurn(page);
+  const isSwitchingView = useIsSwitchingView();
   // Landmarks help with browsing. Someone who filters already knows what they want.
   const isBrowsing = view === "list" && !isFiltered && shownLandmarks.length > 0;
   const landmark = pickLandmark(shownLandmarks, params.get("landmark"));
@@ -68,20 +72,22 @@ export default function RestaurantFeed({ restaurants, landmarks }: Props) {
 
   if (view === "map") {
     return (
-      <MapView
-        restaurants={matches}
-        allRestaurants={restaurants}
-        listAddress={addressForView("list", params)}
-        filters={filters}
-        offered={{ ...offered, cuisines: listCommonCuisines(restaurants) }}
-        onChange={changeParam}
-        onClear={clearFilters}
-      />
+      <div className={isSwitchingView ? "[view-transition-name:map-view]" : undefined}>
+        <MapView
+          restaurants={matches}
+          allRestaurants={restaurants}
+          listAddress={addressForView("list", params)}
+          filters={filters}
+          offered={{ ...offered, cuisines: listCommonCuisines(restaurants) }}
+          onChange={changeParam}
+          onClear={clearFilters}
+        />
+      </div>
     );
   }
 
   return (
-    <>
+    <div className={isSwitchingView ? "[view-transition-name:list-view]" : undefined}>
       {/* Filters come first, so they stay put when the landmarks make way for Clear filters.
           The row starts 8px early (6px below `lg`) to line the first icon up with the title. */}
       <div className="mt-4 -ml-1.5 flex flex-wrap items-end gap-x-1 md:mt-6 md:gap-y-1 lg:-ml-2 lg:gap-x-4">
@@ -152,7 +158,8 @@ export default function RestaurantFeed({ restaurants, landmarks }: Props) {
               </div>
             </div>
             <div className="mt-2 md:mt-3">
-              <RestaurantGrid restaurants={places} search={filters.search} />
+              {/* A new grid for every page, so the animation plays each time. */}
+              <RestaurantGrid key={page} restaurants={places} search={filters.search} turn={turn} />
             </div>
             {pageCount > 1 && (
               <div className="mt-6 flex justify-center">
@@ -162,7 +169,7 @@ export default function RestaurantFeed({ restaurants, landmarks }: Props) {
           </section>
         )}
       </div>
-    </>
+    </div>
   );
 }
 

@@ -309,6 +309,71 @@
   animation: rise 320ms 180ms var(--page-ease) both;
 }
 
+/* Two views that trade places: sign in and the list are on the left, sign up and the map on the right.
+   Each view has its own name and each direction its own fade, because of Safari. See the note at the top. */
+@keyframes left-arrives {
+  from {
+    opacity: 0;
+    translate: -2.5rem 0;
+  }
+}
+
+@keyframes left-leaves {
+  to {
+    opacity: 0;
+    translate: -2.5rem 0;
+  }
+}
+
+@keyframes right-arrives {
+  from {
+    opacity: 0;
+    translate: 2.5rem 0;
+  }
+}
+
+@keyframes right-leaves {
+  to {
+    opacity: 0;
+    translate: 2.5rem 0;
+  }
+}
+
+::view-transition-old(sign-in-page),
+::view-transition-old(list-view) {
+  animation: left-leaves 150ms ease-in both;
+}
+
+::view-transition-new(sign-in-page),
+::view-transition-new(list-view) {
+  animation: left-arrives 350ms 100ms var(--page-ease) both;
+}
+
+::view-transition-old(sign-up-page),
+::view-transition-old(map-view) {
+  animation: right-leaves 150ms ease-in both;
+}
+
+::view-transition-new(sign-up-page),
+::view-transition-new(map-view) {
+  animation: right-arrives 350ms 100ms var(--page-ease) both;
+}
+
+/* Turning a page of landmarks or places. No wider than the space beside the cards on phones. */
+@keyframes turn-next {
+  from {
+    opacity: 0;
+    translate: 1.25rem 0;
+  }
+}
+
+@keyframes turn-previous {
+  from {
+    opacity: 0;
+    translate: -1.25rem 0;
+  }
+}
+
 /* The navbar stays on top and just switches, or its icons would show twice. */
 ::view-transition-group(navbar) {
   z-index: 4;

@@ -1,5 +1,6 @@
 import { useId, useState } from "react";
 import { pageIndexOf, pagesOf, type Landmark } from "../domain/landmark.domain";
+import { usePageTurn } from "../hooks/use-page-turn";
 import LandmarkButtons from "./LandmarkButtons";
 import PageArrows from "./PageArrows";
 import { groupLabelStyle } from "./control-style";
@@ -25,6 +26,8 @@ export default function LandmarkBar({ landmarks, chosen, onChoose }: Props) {
     if (chosenPage !== undefined) setPage(chosenPage);
   }
 
+  const turn = usePageTurn(page);
+
   return (
     // On phones the line reaches the screen edge.
     <div className="-mr-5 min-w-0 grow basis-full max-md:mt-2 sm:-mr-10 md:mr-0 md:flex md:items-center md:gap-x-2 xl:basis-auto">
@@ -36,6 +39,7 @@ export default function LandmarkBar({ landmarks, chosen, onChoose }: Props) {
           landmarks={landmarks}
           chosen={chosen}
           page={page}
+          turn={turn}
           labelId={labelId}
           onChoose={onChoose}
         />

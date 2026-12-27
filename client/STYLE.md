@@ -131,6 +131,9 @@ Three looks, from `button-style.ts`, for buttons and for links that act like one
 
 Color transitions of 200ms at most, and none when the visitor prefers reduced motion.
 
+- The list and the map slide past each other: the old one leaves in 150ms and the new one arrives in 350ms, the map from the right and the list from the left, like their order in the navbar. Sign in and sign up move the same way.
+- Turning a page of landmarks or places slides the new ones in 20px in 350ms, from the side of the arrow that was pressed. Phones swipe the landmarks instead. Nothing moves when the page first opens.
+
 ## Restaurant page
 
 - A click or tap anywhere on a card opens `/restaurants/<id>`. The page uses the full width: the photo touches both edges and cream covers the Taft photo at the sides (`handle.isFullWidth` on the route). Text keeps the `page-container` spacing.
@@ -167,11 +170,11 @@ Color transitions of 200ms at most, and none when the visitor prefers reduced mo
 
 ## Sign in and sign up
 
-- One column, 384px at most, in the middle of the page (`AuthPage`). It is flat, without a card. From top to bottom: the title, "Continue with Google", a line with "or", the form, and a line button to the other page.
-- The Google button follows Google's rules: white, a `#747775` outline, `#1f1f1f` words and their logo as it is, served from our own site. These colors are used nowhere else. It is for every Google account. A small line under it tells DLSU students which one to use.
-- Someone whose DLSU account Google confirmed has a small outlined "DLSU" badge beside their name (`DlsuBadge`), in the account card and the sidebar. Never give it for an address that was only typed.
+- One column, 384px at most, in the middle of the page (`AuthPage`). It is flat, without a card. From top to bottom: the title, the form, a line with "or", "Continue with Google", and a line button to the other page, in the middle.
+- Switching between the two slides them past each other: the old one leaves in 150ms and the new one arrives in 350ms, sign up from the right and sign in from the left. They arrive the same way from the navbar, the sidebar and the sign in window. Nothing moves with reduced motion.
+- The Google button follows Google's rules: white, a `#747775` outline, `#1f1f1f` words and their logo as it is, served from our own site. These colors are used nowhere else. It is for every Google account. A small line under it says that any school email near Taft gets a badge.
+- Someone with a school email has a small outlined badge beside their name (`SchoolBadge`), in the account card and the sidebar, whether they typed the email or used Google. Schools on or near Taft have their own name on it, such as "DLSU" or "Benilde" (the list is in `school.domain.ts`). Any other `.edu` email says "Student". Once there is a backend, a typed email must be confirmed before it gets one.
 - A password is hidden, with "Show" inside the box. It needs 8 characters and has no other rules. Never keep it, show it elsewhere or put it in the web address.
-- Until there is a backend, a line at the top says it is a preview and not to use a real password.
 
 ## App icon
 

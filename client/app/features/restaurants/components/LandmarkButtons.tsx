@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { pageIndexOf, type Landmark } from "../domain/landmark.domain";
+import type { PageTurn } from "../hooks/use-page-turn";
 import { controlStyle } from "./control-style";
 
 type Props = {
@@ -7,13 +8,21 @@ type Props = {
   chosen?: Landmark;
   /** Counts from 0. Phones show every page in one line. */
   page: number;
+  /** The side a new page slides in from. */
+  turn?: PageTurn;
   /** The visible label beside the buttons. */
   labelId: string;
   onChoose: (id: string) => void;
 };
 
+// Plays by itself whenever a hidden button shows up. Phones have no pages to turn.
+const turnStyles = {
+  next: "motion-safe:md:animate-[turn-next_350ms_var(--page-ease)_backwards]",
+  previous: "motion-safe:md:animate-[turn-previous_350ms_var(--page-ease)_backwards]",
+};
+
 /** Landmark names side by side. Pressing the chosen one again lets go of it. */
-export default function LandmarkButtons({ landmarks, chosen, page, labelId, onChoose }: Props) {
+export default function LandmarkButtons({ landmarks, chosen, page, turn, labelId, onChoose }: Props) {
   const listRef = useRef<HTMLDivElement>(null);
 
   // Keeps the choice in view on phones. Scrolls only this line, never the page.
@@ -40,7 +49,7 @@ export default function LandmarkButtons({ landmarks, chosen, page, labelId, onCh
             aria-label={landmark.fullName}
             aria-pressed={isChosen}
             onClick={() => onChoose(isChosen ? "" : landmark.id)}
-            className={`inline-flex shrink-0 cursor-pointer max-md:focus-visible:-outline-offset-2 ${isOnPage ? "" : "md:hidden"} ${controlStyle(isChosen)}`}
+            className={`inline-flex shrink-0 cursor-pointer max-md:focus-visible:-outline-offset-2 ${isOnPage ? (turn ? turnStyles[turn] : "") : "md:hidden"} ${controlStyle(isChosen)}`}
           >
             {/* The hidden heavier copy (`after`) saves room, so nothing shifts when one is chosen. */}
             <span

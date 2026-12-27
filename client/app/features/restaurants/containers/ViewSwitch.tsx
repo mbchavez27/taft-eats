@@ -30,6 +30,7 @@ export default function ViewSwitch() {
         <PageLink
           key={view}
           to={to}
+          viewTransition={!isCurrent}
           aria-label={label}
           aria-current={isCurrent ? "true" : undefined}
           className={`group relative flex h-9 items-center justify-center rounded-md text-sm font-medium transition-[width,color] active:opacity-70 ${motion} ${isCurrent ? "w-32 text-primary" : "w-11 text-surface"}`}

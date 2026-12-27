@@ -4,6 +4,14 @@ import { expect, searchFor, test } from "./fixtures";
 const places = (page: Page) => page.getByRole("region", { name: /All places|Matching places/ });
 const cards = (page: Page) => places(page).getByRole("article");
 
+/** Waits for an animation, which leaves no trace once it ends. */
+const seeAnimation = (page: Page, name: string) =>
+  page.waitForFunction(
+    (wanted) => document.getAnimations().some((animation) => animation instanceof CSSAnimation && animation.animationName === wanted),
+    name,
+    { timeout: 3000 },
+  );
+
 test.beforeEach(async ({ page }) => {
   await page.goto("/", { waitUntil: "networkidle" });
 });
@@ -64,6 +72,26 @@ test("shows the rest on the next page and goes back up", async ({ page }) => {
 
   await expect(cards(page)).toHaveCount(5);
   await expect(page.getByRole("heading", { name: "All places" })).toBeInViewport();
+});
+
+test("pages of places slide in from the side of the arrow", async ({ page }) => {
+  await Promise.all([seeAnimation(page, "turn-next"), page.getByRole("button", { name: "Next page of places" }).click()]);
+  await Promise.all([seeAnimation(page, "turn-previous"), page.getByRole("button", { name: "Previous page of places" }).click()]);
+  await expect(cards(page)).toHaveCount(15);
+});
+
+test("pages of landmarks slide in from the side of the arrow", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 760 });
+  await Promise.all([seeAnimation(page, "turn-next"), page.getByRole("button", { name: "Next landmarks" }).click()]);
+  await Promise.all([seeAnimation(page, "turn-previous"), page.getByRole("button", { name: "Previous landmarks" }).click()]);
+});
+
+test("the list and the map slide past each other", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 760 });
+  await Promise.all([seeAnimation(page, "right-arrives"), page.getByRole("link", { name: "Map", exact: true }).click()]);
+  await expect(page).toHaveURL(/view=map/);
+  await Promise.all([seeAnimation(page, "left-arrives"), page.getByRole("link", { name: "Restaurants", exact: true }).click()]);
+  await expect(cards(page)).toHaveCount(15);
 });
 
 test("shows the food at a landmark", async ({ page }) => {
