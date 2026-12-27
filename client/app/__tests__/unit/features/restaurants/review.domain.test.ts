@@ -4,7 +4,7 @@ import { sampleRestaurants } from "~/features/restaurants/mocks/restaurants";
 import { sampleReviews } from "~/features/restaurants/mocks/reviews";
 
 function review(id: string, restaurantId: string, date: string): Review {
-  return { id, restaurantId, author: "Ana R.", stars: 5, text: "Good.", date };
+  return { id, restaurantId, authorId: "ana", author: "Ana R.", stars: 5, text: "Good.", date };
 }
 
 describe("reviewsOf", () => {
@@ -64,8 +64,8 @@ describe("viewReviews", () => {
 
 describe("reviewsBy", () => {
   it("lists only what that person wrote, the last one first, also on the same day", () => {
-    const posted = [review("a", "x", "2026-11-01"), { ...review("b", "y", "2026-11-02"), author: "Kai M." }, review("c", "z", "2026-11-01"), review("d", "w", "2026-12-01")];
-    expect(reviewsBy("Ana R.", posted).map(({ id }) => id)).toEqual(["d", "c", "a"]);
+    const posted = [review("a", "x", "2026-11-01"), { ...review("b", "y", "2026-11-02"), authorId: "other-ana" }, review("c", "z", "2026-11-01"), review("d", "w", "2026-12-01")];
+    expect(reviewsBy("ana", posted).map(({ id }) => id)).toEqual(["d", "c", "a"]);
     expect(posted.map(({ id }) => id)).toEqual(["a", "b", "c", "d"]);
   });
 });

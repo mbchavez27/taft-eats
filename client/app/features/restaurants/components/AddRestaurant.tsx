@@ -3,7 +3,7 @@ import { LuPlus } from "react-icons/lu";
 import { lineButtonStyle } from "~/components/shared/button-style";
 import { finishErrand, SignInDialog, useAccount, useErrand } from "~/features/account";
 import type { Landmark } from "../domain/landmark.domain";
-import type { Restaurant } from "../domain/restaurant.domain";
+import type { Restaurant, SavedRestaurant } from "../domain/restaurant.domain";
 import type { AddRestaurantDialogProps } from "./AddRestaurantDialog";
 import AddRestaurantMissing from "./AddRestaurantMissing";
 
@@ -16,7 +16,7 @@ type Props = {
   /** Every place, also the ones a filter hides. */
   restaurants: readonly Restaurant[];
   landmarks: readonly Landmark[];
-  onAdd: (addedBy: string, restaurant: Restaurant) => void;
+  onAdd: (addedBy: string, restaurant: SavedRestaurant) => void;
 };
 
 /** The button for a place that is missing, and its form. Asks people to sign in first. */
@@ -54,7 +54,7 @@ export default function AddRestaurant({ restaurants, landmarks, onAdd }: Props) 
           <AddRestaurantDialog
             restaurants={restaurants}
             landmarks={landmarks}
-            onAdd={(restaurant) => onAdd(account.name, restaurant)}
+            onAdd={(restaurant) => onAdd(account.id, restaurant)}
             onClose={handleClose}
           />
         </Suspense>

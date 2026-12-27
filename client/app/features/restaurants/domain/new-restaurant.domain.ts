@@ -1,7 +1,8 @@
 import { metersBetween } from "./distance.domain";
+import { readHours, type HoursFields, type HoursMistakes } from "./new-hours.domain";
 import { isAroundTaft, minutesBetween, type Landmark } from "./landmark.domain";
 import { addToMenu, readNewItem, type NewItemMistakes } from "./menu-item.domain";
-import { formatPeso, type Location, type MenuGroup, type Photo, type Restaurant } from "./restaurant.domain";
+import { formatPeso, type Location, type MenuGroup, type Photo, type SavedRestaurant } from "./restaurant.domain";
 import { findNonsense } from "./real-answer.domain";
 import { isSameName, readPrice, tidy, wrongPrice } from "./typed-text";
 
@@ -17,7 +18,7 @@ export type NewRestaurantFields = Readonly<{
   dishes: readonly Readonly<{ name: string; type: string; price: string }>[];
   cheapest: string;
   priciest: string;
-  closesAt: string;
+  hours: HoursFields;
   /** One we know, or `noBuilding`. */
   buildingId: string;
   /** The only one that can stay empty. */
@@ -27,34 +28,35 @@ export type NewRestaurantFields = Readonly<{
 }>;
 
 /** A place, with who added it. */
-export type AddedRestaurant = Readonly<{ restaurant: Restaurant; addedBy: string }>;
+export type AddedRestaurant = Readonly<{ restaurant: SavedRestaurant; addedBy: string }>;
 
 /** What to fix, in words, by box. */
 export type NewRestaurantMistakes = Readonly<
-  Partial<Record<"name" | "cuisine" | "photos" | "menuPhotos" | "cheapest" | "priciest" | "closesAt" | "pin" | "buildingId" | "whereToLook", string>> & {
+  Partial<Record<"name" | "cuisine" | "photos" | "menuPhotos" | "cheapest" | "priciest" | "pin" | "buildingId" | "whereToLook", string>> & {
     /** By row, with nothing for the ones that are right. */
     dishes?: readonly (NewItemMistakes | undefined)[];
+    hours?: HoursMistakes;
   }
 >;
 
 export type NewRestaurantResult =
-  | Readonly<{ ok: true; restaurant: Restaurant }>
+  | Readonly<{ ok: true; restaurant: SavedRestaurant }>
   | Readonly<{ ok: false; mistakes: NewRestaurantMistakes }>;
 
-type Around = Readonly<{ restaurants: readonly Restaurant[]; landmarks: readonly Landmark[]; now: Date }>;
+type Around = Readonly<{ restaurants: readonly SavedRestaurant[]; landmarks: readonly Landmark[] }>;
 
 /** Two doors closer than this, with one name, are the same place. */
 const sameSpotMeters = 100;
 /** Farther than this, the pin can't be inside the building. */
 const insideMeters = 300;
 
-export function readNewRestaurant(fields: NewRestaurantFields, { restaurants, landmarks, now }: Around): NewRestaurantResult {
+export function readNewRestaurant(fields: NewRestaurantFields, { restaurants, landmarks }: Around): NewRestaurantResult {
   const name = tidy(fields.name);
   const typedCuisine = tidy(fields.cuisine);
   const whereToLook = tidy(fields.whereToLook);
   const min = readPrice(fields.cheapest);
   const max = readPrice(fields.priciest);
-  const closesAt = /^([01]\d|2[0-3]):[0-5]\d$/.test(fields.closesAt) ? fields.closesAt : undefined;
+  const week = readHours(fields.hours);
   const building = landmarks.find(({ id, kind }) => kind === "building" && id === fields.buildingId);
   const { pin, photos } = fields;
   const [firstMenuPhoto, ...otherMenuPhotos] = fields.menuPhotos;
@@ -81,7 +83,7 @@ export function readNewRestaurant(fields: NewRestaurantFields, { restaurants, la
     min === undefined ||
     max === undefined ||
     isUpsideDown ||
-    !closesAt ||
+    !week.ok ||
     !pin ||
     pinMistake ||
     !hasChosenBuilding ||
@@ -99,7 +101,7 @@ export function readNewRestaurant(fields: NewRestaurantFields, { restaurants, la
         ...(min === undefined && { cheapest: wrongPrice }),
         ...(max === undefined && { priciest: wrongPrice }),
         ...(isUpsideDown && { priciest: `Enter ${formatPeso(min)} or more.` }),
-        ...(!closesAt && { closesAt: "Enter when it closes." }),
+        ...(!week.ok && { hours: week.mistakes }),
         ...(pinMistake && { pin: pinMistake }),
         ...(!hasChosenBuilding && { buildingId: "Choose a building, or that it isn't in one." }),
         ...(lookMistake && { whereToLook: lookMistake }),
@@ -119,8 +121,7 @@ export function readNewRestaurant(fields: NewRestaurantFields, { restaurants, la
       location: pin,
       ...(whereToLook && { whereToLook }),
       ...(building && { landmarkId: building.id }),
-      isOpen: isBeforeClosing(closesAt, now),
-      closesAt,
+      hours: week.hours,
       isClaimed: false,
       tags: [],
       menu,
@@ -154,7 +155,7 @@ function readDishes(rows: NewRestaurantFields["dishes"]): Readonly<{ menu: reado
 }
 
 /** "Kuya's Grill" becomes "kuyas-grill", or "kuyas-grill-2" when that is taken. */
-function freeId(name: string, restaurants: readonly Restaurant[]): string {
+function freeId(name: string, restaurants: readonly SavedRestaurant[]): string {
   const words = name
     .normalize("NFD")
     .replace(/[\p{M}'’]/gu, "")
@@ -166,16 +167,4 @@ function freeId(name: string, restaurants: readonly Restaurant[]): string {
   let id = base;
   for (let number = 2; taken.has(id); number++) id = `${base}-${number}`;
   return id;
-}
-
-const manilaTime = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "Asia/Manila" });
-
-/** Nobody says when a place opens, so a day counts from 5 AM. Closing at 2 AM then is late at night, not early. */
-function isBeforeClosing(closesAt: string, now: Date): boolean {
-  return minutesSinceFive(manilaTime.format(now)) < minutesSinceFive(closesAt);
-}
-
-function minutesSinceFive(time: string): number {
-  const [hour = 0, minute = 0] = time.split(":").map(Number);
-  return ((hour + 19) % 24) * 60 + minute;
 }

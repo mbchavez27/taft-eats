@@ -26,7 +26,7 @@ import {
 } from "../domain/landmark.domain";
 import { filterRestaurants, hasActiveFilters, listCommonCuisines, listCommonTags, listCuisines, parseFilters } from "../domain/restaurant-filters.domain";
 import { parseSort, sortOptions, sortRestaurants } from "../domain/restaurant-sort.domain";
-import { summarizeFeed, type Restaurant } from "../domain/restaurant.domain";
+import { summarizeFeed, type Restaurant, type SavedRestaurant } from "../domain/restaurant.domain";
 import { useFilterParams } from "../hooks/use-filter-params";
 import { useIsSwitchingView } from "../hooks/use-is-switching-view";
 import { usePageTurn } from "../hooks/use-page-turn";
@@ -39,7 +39,7 @@ type Props = { restaurants: readonly Restaurant[]; landmarks: readonly Landmark[
 export default function RestaurantFeed({ restaurants, landmarks }: Props) {
   const filtersRef = useRef<HTMLDivElement>(null);
   const placesTitleRef = useRef<HTMLHeadingElement>(null);
-  const [added, setAdded] = useState<Restaurant>();
+  const [added, setAdded] = useState<SavedRestaurant>();
   const cuisines = listCuisines(restaurants);
   const { params, changeParam, clearFilters } = useFilterParams();
   const shownLandmarks = landmarksWithFood(landmarks, restaurants);
@@ -61,7 +61,7 @@ export default function RestaurantFeed({ restaurants, landmarks }: Props) {
   const featured = pickFeatured(restaurants, landmarks, landmark, visitor);
   const scroll = useRowScroll(isBrowsing ? featured.title : undefined);
 
-  function handleAdd(addedBy: string, restaurant: Restaurant) {
+  function handleAdd(addedBy: string, restaurant: SavedRestaurant) {
     addRestaurant(addedBy, restaurant);
     setAdded(restaurant);
   }

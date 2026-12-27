@@ -1,11 +1,11 @@
 import { useIsBrowser } from "~/hooks/use-is-browser";
 import { schoolBadge } from "../domain/school.domain";
-import type { Account } from "../hooks/use-account";
+import type { NewAccount } from "../hooks/use-account";
 import { useSignIn } from "../hooks/use-sign-in";
 
 /** What Google will tell us about someone. A sample DLSU student until there is a backend. */
 const sampleEmail = "kai@dlsu.edu.ph";
-const sampleStudent: Account = { name: "Kai M.", email: sampleEmail, method: "Google", school: schoolBadge(sampleEmail) };
+const sampleStudent: NewAccount = { name: "Kai M.", email: sampleEmail, method: "Google", school: schoolBadge(sampleEmail) };
 
 /** Follows Google's rules for this button: white, their gray outline, and their logo as it is. */
 export default function GoogleButton() {

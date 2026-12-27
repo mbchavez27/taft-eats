@@ -1,26 +1,17 @@
 import { describe, expect, it } from "vitest";
 import type { Review } from "~/features/restaurants/domain/review.domain";
-import { addressOfStudent, favoriteFood, findStudent, firstNameOf, reviewingSince, studentIdOf } from "~/features/restaurants/domain/student.domain";
+import { addressOfStudent, favoriteFood, findStudent, firstNameOf, reviewingSince } from "~/features/restaurants/domain/student.domain";
 import { sampleReviews } from "~/features/restaurants/mocks/reviews";
 
-function review(id: string, restaurantId: string, date: string, author = "Ana R."): Review {
-  return { id, restaurantId, author, stars: 5, text: "Good.", date };
+function review(id: string, restaurantId: string, date: string, authorId = "ana-r", author = "Ana R."): Review {
+  return { id, restaurantId, authorId, author, stars: 5, text: "Good.", date };
 }
 
-const reviews = [review("a", "x", "2026-10-01"), review("b", "y", "2026-12-01"), review("c", "x", "2026-11-01"), review("d", "x", "2026-12-02", "Kai M.")];
+const reviews = [review("a", "x", "2026-10-01"), review("b", "y", "2026-12-01"), review("c", "x", "2026-11-01"), review("d", "x", "2026-12-02", "student-1")];
 
-describe("studentIdOf", () => {
-  it.each([
-    ["Ana R.", "ana-r"],
-    ["  Niño  Peña ", "nino-pena"],
-    ["Villanueva-Santos", "villanueva-santos"],
-    ["李 明", "李-明"],
-  ])("turns %j into %j", (name, id) => expect(studentIdOf(name)).toBe(id));
-
-  it("is different for every sample student", () => {
-    const names = new Set(sampleReviews.map(({ author }) => author));
-    expect(new Set([...names].map(studentIdOf)).size).toBe(names.size);
-  });
+it("gives every sample student their own id", () => {
+  const idsOf = new Map(sampleReviews.map(({ author, authorId }) => [author, authorId]));
+  expect(new Set(idsOf.values()).size).toBe(idsOf.size);
 });
 
 it("puts other letters safely in an address", () => expect(addressOfStudent("李")).toBe("/students/%E6%9D%8E"));
@@ -28,7 +19,7 @@ it("puts other letters safely in an address", () => expect(addressOfStudent("李
 it("finds the first name", () => expect(firstNameOf("Ana R.")).toBe("Ana"));
 
 describe("findStudent", () => {
-  it("has the newest review of each place, newest first", () => {
+  it("has the newest review of each place, newest first, without the ones of someone with the same name", () => {
     const student = findStudent("ana-r", reviews);
     expect(student?.name).toBe("Ana R.");
     expect(student?.reviews.map(({ id }) => id)).toEqual(["b", "c"]);

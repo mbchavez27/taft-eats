@@ -1,18 +1,8 @@
-import type { Restaurant } from "./restaurant.domain";
+import type { SavedRestaurant } from "./restaurant.domain";
 import type { Review } from "./review.domain";
 
-/** "Ana R." becomes "ana-r". Reviews only know names for now. Switch to user ids with the backend, because people can share a name. */
-export function studentIdOf(name: string): string {
-  return name
-    .normalize("NFD")
-    .replace(/\p{M}/gu, "")
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}]+/gu, "-")
-    .replace(/^-|-$/g, "");
-}
-
-export function addressOfStudent(name: string): string {
-  return `/students/${encodeURIComponent(studentIdOf(name))}`;
+export function addressOfStudent(id: string): string {
+  return `/students/${encodeURIComponent(id)}`;
 }
 
 export function firstNameOf(name: string): string {
@@ -20,6 +10,7 @@ export function firstNameOf(name: string): string {
 }
 
 export type Student = Readonly<{
+  id: string;
   name: string;
   /** Newest first, one per place. */
   reviews: readonly Review[];
@@ -27,17 +18,17 @@ export type Student = Readonly<{
 
 /** Someone who wrote at least one review. */
 export function findStudent(id: string, reviews: readonly Review[]): Student | undefined {
-  const name = reviews.find(({ author }) => studentIdOf(author) === id)?.author;
+  const newestFirst = reviews.filter(({ authorId }) => authorId === id).sort((a, b) => b.date.localeCompare(a.date));
+  const name = newestFirst[0]?.author;
   if (name === undefined) return undefined;
 
-  const newestFirst = reviews.filter(({ author }) => author === name).sort((a, b) => b.date.localeCompare(a.date));
   const places = new Set<string>();
   const onePerPlace = newestFirst.filter(({ restaurantId }) => !places.has(restaurantId) && places.add(restaurantId));
-  return { name, reviews: onePerPlace };
+  return { id, name, reviews: onePerPlace };
 }
 
 /** The kind of food they reviewed most. */
-export function favoriteFood(reviews: readonly Review[], restaurants: readonly Pick<Restaurant, "id" | "cuisine">[]): string | undefined {
+export function favoriteFood(reviews: readonly Review[], restaurants: readonly Pick<SavedRestaurant, "id" | "cuisine">[]): string | undefined {
   const counts = new Map<string, number>();
   for (const { restaurantId } of reviews) {
     const cuisine = restaurants.find(({ id }) => id === restaurantId)?.cuisine;

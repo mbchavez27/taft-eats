@@ -1,11 +1,11 @@
 import { useLocation, useNavigate } from "react-router";
 import { readDestination } from "../domain/destination.domain";
 import { readErrand } from "../domain/errand.domain";
-import { signInAs, type Account } from "./use-account";
+import { signInAs, type NewAccount } from "./use-account";
 import { rememberErrand } from "./use-errand";
 
 /** Signs someone in and takes them back to what they wanted to see or do, or home. */
-export function useSignIn(): (account: Account) => void {
+export function useSignIn(): (account: NewAccount) => void {
   const navigate = useNavigate();
   const location = useLocation();
   const state: unknown = location.state;

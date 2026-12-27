@@ -1,4 +1,4 @@
-import { describeHours, formatPeso, formatPriceRange, type MenuItem, type Restaurant } from "../domain/restaurant.domain";
+import { formatPeso, formatPriceRange, type MenuItem, type Restaurant } from "../domain/restaurant.domain";
 import { useOpenedCard, type CardList } from "../hooks/use-opened-card";
 import ClaimBadge from "./ClaimBadge";
 import PlacePhoto from "./PlacePhoto";
@@ -81,7 +81,7 @@ export default function RestaurantCard({ restaurant, list, matchingDish }: Props
             </p>
             <p>
               {rating ? `${rating.reviewCount} reviews` : "No reviews yet"}
-              {isOpen && ` · ${describeHours(restaurant)}`}
+              {isOpen && ` · ${restaurant.hoursText}`}
             </p>
             {tags.length > 0 && (
               <p className="mt-2 flex flex-wrap gap-1.5 text-xs font-medium">

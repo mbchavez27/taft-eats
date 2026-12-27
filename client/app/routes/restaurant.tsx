@@ -8,6 +8,7 @@ import {
   sampleLandmarks,
   sampleRestaurants,
   sampleReviews,
+  useRestaurant,
   useRestaurants,
 } from "~/features/restaurants";
 import type { Route } from "./+types/restaurant";
@@ -38,7 +39,7 @@ export async function clientLoader({ params, serverLoader }: Route.ClientLoaderA
 
 export default function Restaurant({ loaderData }: Route.ComponentProps) {
   const restaurants = useRestaurants(sampleRestaurants);
-  const { restaurant } = loaderData;
+  const restaurant = useRestaurant(loaderData.restaurant);
 
   return (
     <main>

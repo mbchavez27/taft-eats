@@ -17,7 +17,7 @@ const featuredStyle =
 
 /** One review: the stars, then what they said, then who said it. */
 export default function ReviewQuote({ review, isFeatured = false }: Props) {
-  const { author, stars, text, date } = review;
+  const { authorId, author, stars, text, date } = review;
 
   return (
     <article className={isFeatured ? "flex h-full flex-col" : "md:grid md:grid-cols-[12rem_1fr] md:gap-x-8 lg:grid-cols-[14rem_1fr]"}>
@@ -34,7 +34,7 @@ export default function ReviewQuote({ review, isFeatured = false }: Props) {
         <FoodAvatar name={author} />
         <div className="min-w-0 text-[0.9375rem] leading-snug">
           <p className="font-bold wrap-break-word">
-            <StudentLink name={author} />
+            <StudentLink id={authorId} name={author} />
           </p>
           <time dateTime={date} className="text-ink-soft tabular-nums">
             {formatReviewDate(date)}

@@ -8,5 +8,5 @@ export { default as SignInDialog } from "./components/SignInDialog";
 export { default as SignInForm } from "./components/SignInForm";
 export { default as SignUpForm } from "./components/SignUpForm";
 export { signInForAccount } from "./domain/destination.domain";
-export { isSignedIn, useAccount } from "./hooks/use-account";
+export { findPublicProfile, isSignedIn, useAccount } from "./hooks/use-account";
 export { finishErrand, useErrand } from "./hooks/use-errand";

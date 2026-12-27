@@ -3,6 +3,8 @@ import type { StarCounts } from "./restaurant.domain";
 export type Review = Readonly<{
   id: string;
   restaurantId: string;
+  authorId: string;
+  /** Their name, which other people can have too. */
   author: string;
   /** From 1 to 5. */
   stars: number;
@@ -21,9 +23,9 @@ export function reviewsOf(restaurantId: string, reviews: readonly Review[]): rea
 }
 
 /** What one person wrote, newest first. The given reviews are in the order they were posted. */
-export function reviewsBy(author: string, posted: readonly Review[]): readonly Review[] {
+export function reviewsBy(authorId: string, posted: readonly Review[]): readonly Review[] {
   return posted
-    .filter((review) => review.author === author)
+    .filter((review) => review.authorId === authorId)
     .reverse()
     .sort((a, b) => b.date.localeCompare(a.date));
 }

@@ -19,6 +19,7 @@ import { shownMenuPhotos, type Restaurant } from "../domain/restaurant.domain";
 import type { Review } from "../domain/review.domain";
 import { useCurrentSection } from "../hooks/use-current-section";
 import { useHasArrived } from "../hooks/use-has-arrived";
+import { useAccount } from "~/features/account";
 import { useIsBrowser } from "~/hooks/use-is-browser";
 import { useMenu } from "../hooks/use-menu";
 import { useReviews } from "../hooks/use-reviews";
@@ -43,10 +44,11 @@ type Props = {
 export default function RestaurantPage({ restaurant, reviews: savedReviews, landmarks, restaurants }: Props) {
   const pageRef = useRef<HTMLDivElement>(null);
   const { current, choose } = useCurrentSection(pageRef, sections);
+  const account = useAccount();
   const isBrowser = useIsBrowser();
   const hasArrived = useHasArrived(addressOfRestaurant(restaurant.id));
   const { menu, addItem } = useMenu(restaurant);
-  const { rating, reviews, posted, post } = useReviews(restaurant, savedReviews);
+  const { rating, reviews, yours, post } = useReviews(restaurant, savedReviews, account?.id);
   const { route, findMe } = useRoute(restaurant.location, hasArrived);
   const nearbyPlaces = placesNear(restaurant, restaurants);
 
@@ -73,8 +75,8 @@ export default function RestaurantPage({ restaurant, reviews: savedReviews, land
           <ReviewList
             rating={rating}
             reviews={reviews}
-            postedId={posted?.id}
-            writing={<WriteReview key={restaurant.id} restaurant={restaurant} isFirst={!rating} posted={posted} onPost={post} />}
+            postedId={yours?.id}
+            writing={<WriteReview key={restaurant.id} restaurant={restaurant} isFirst={!rating} yours={yours} onPost={post} />}
           />
         </PageSection>
         <PageSection title="Location">

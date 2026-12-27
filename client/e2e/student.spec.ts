@@ -47,3 +47,40 @@ test("says so when nobody has that name", async ({ page }) => {
   expect(response?.status()).toBe(404);
   await expect(page.getByRole("heading", { level: 1, name: "We couldn't find this person" })).toBeVisible();
 });
+
+test("two people on one device have their own reviews, also with the same name", async ({ page }) => {
+  await page.goto("/restaurants/kanto-kusina");
+  await signInThrough(page, "Give 4 stars");
+  const form = page.getByRole("dialog", { name: "Your review" });
+  await form.getByLabel("What should other students know?").fill("Ask for extra sauce.");
+  await form.getByRole("button", { name: "Post review" }).click();
+  await expect(form).toBeHidden();
+
+  await page.getByRole("article").getByRole("link", { name: "Kai M." }).first().click();
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await page.getByRole("link", { name: "Kanto Kusina" }).first().click();
+  await page.getByRole("button", { name: "Give 2 stars" }).click();
+  await page.getByRole("dialog", { name: "Sign in to write a review" }).getByRole("link", { name: "Sign up" }).click();
+  await page.getByLabel("Name").fill("Kai M.");
+  await page.getByLabel("Email").fill("other@gmail.com");
+  await page.getByLabel("Password", { exact: true }).fill("long enough");
+  await page.getByRole("main").getByRole("button", { name: "Sign up" }).click();
+
+  // Nothing of the first person is in the form.
+  const words = form.getByLabel("What should other students know?");
+  await expect(words).toHaveValue("");
+  await words.fill("Too salty for me.");
+  await form.getByRole("button", { name: "Post review" }).click();
+  await expect(form).toBeHidden();
+  await expect(page.getByRole("button", { name: "See all 130" })).toBeVisible();
+  const reviews = page.getByRole("article");
+  await expect(reviews.nth(0)).toContainText("Too salty for me.");
+  await expect(reviews.nth(1)).toContainText("Ask for extra sauce.");
+
+  // The same name, but the page of the other one.
+  await reviews.nth(1).getByRole("link", { name: "Kai M." }).click();
+  await expect(page).toHaveURL(/\/students\/student-1$/);
+  await expect(page.getByRole("region", { name: "Kai's reviews" })).toContainText("Ask for extra sauce.");
+  await expect(page.getByRole("region", { name: "Kai's reviews" })).not.toContainText("Too salty for me.");
+  await expect(page.getByRole("main")).not.toContainText(/@/);
+});

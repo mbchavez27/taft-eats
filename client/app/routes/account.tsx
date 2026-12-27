@@ -2,11 +2,12 @@ import { redirect } from "react-router";
 import { AccountPage, isSignedIn, signInForAccount, useAccount } from "~/features/account";
 import {
   averageStars,
-  renameYourPosts,
+  renameYourReviews,
   sampleRestaurants,
   sampleYourDishes,
   sampleYourRestaurants,
   sampleYourReviews,
+  useOpenNow,
   useRestaurants,
   useYourDishes,
   useYourRestaurants,
@@ -37,13 +38,13 @@ export function clientLoader() {
 }
 
 export default function Account() {
-  const name = useAccount()?.name;
+  const yourId = useAccount()?.id;
   const restaurants = useRestaurants(sampleRestaurants);
-  const posted = useYourReviews(name);
+  const posted = useYourReviews(yourId);
   // Their own come first, then the made-up ones. One review per place, like everywhere else.
   const reviews = [...posted, ...sampleYourReviews.filter((sample) => !posted.some(({ restaurantId }) => restaurantId === sample.restaurantId))];
-  const dishes = [...useYourDishes(name), ...sampleYourDishes];
-  const added = [...useYourRestaurants(name), ...sampleYourRestaurants];
+  const dishes = [...useYourDishes(yourId), ...sampleYourDishes];
+  const added = useOpenNow([...useYourRestaurants(yourId), ...sampleYourRestaurants]);
 
   return (
     <main>
@@ -54,7 +55,7 @@ export default function Account() {
           { title: "Dishes you added", list: <YourDishes dishes={dishes} restaurants={restaurants} /> },
           { title: "Restaurants you added", list: <YourRestaurants restaurants={added} /> },
         ]}
-        onRename={renameYourPosts}
+        onRename={renameYourReviews}
       />
     </main>
   );

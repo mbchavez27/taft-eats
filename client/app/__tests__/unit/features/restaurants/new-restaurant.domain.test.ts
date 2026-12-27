@@ -1,11 +1,17 @@
 import { describe, expect, it } from "vitest";
+import { dayNames } from "~/features/restaurants/domain/hours.domain";
+import type { HoursFields } from "~/features/restaurants/domain/new-hours.domain";
 import { readNewRestaurant, type NewRestaurantFields } from "~/features/restaurants/domain/new-restaurant.domain";
-import type { Restaurant } from "~/features/restaurants/domain/restaurant.domain";
+import type { SavedRestaurant } from "~/features/restaurants/domain/restaurant.domain";
 import { sampleLandmarks } from "~/features/restaurants/mocks/landmarks";
 
 const photo = { small: "blob:a", medium: "blob:a", large: "blob:a" };
 const agno = { latitude: 14.5677, longitude: 120.9911 };
 const dlsu = { latitude: 14.5648, longitude: 120.9932 };
+
+function everyDay(opens: string, closes: string): HoursFields {
+  return { isSame: true, opens, closes, days: dayNames.map(() => ({ isOpen: true, opens: "", closes: "" })) };
+}
 
 const typed: NewRestaurantFields = {
   name: "  Kuya's   Grill ",
@@ -18,16 +24,14 @@ const typed: NewRestaurantFields = {
   pin: agno,
   cheapest: "₱80",
   priciest: "1,200",
-  closesAt: "21:00",
+  hours: everyDay("08:00", "21:00"),
 };
 
-const noonInManila = new Date("2026-12-28T04:00:00Z");
-
-function read(changes: Partial<NewRestaurantFields> = {}, restaurants: readonly Restaurant[] = [], now = noonInManila) {
-  return readNewRestaurant({ ...typed, ...changes }, { restaurants, landmarks: sampleLandmarks, now });
+function read(changes: Partial<NewRestaurantFields> = {}, restaurants: readonly SavedRestaurant[] = []) {
+  return readNewRestaurant({ ...typed, ...changes }, { restaurants, landmarks: sampleLandmarks });
 }
 
-function added(...options: Parameters<typeof read>): Restaurant {
+function added(...options: Parameters<typeof read>): SavedRestaurant {
   const result = read(...options);
   if (!result.ok) throw new Error(JSON.stringify(result.mistakes));
   return result.restaurant;
@@ -52,7 +56,7 @@ describe("readNewRestaurant", () => {
       menu: [{ name: "Noodles and pasta", items: [{ name: "Lomi", price: 85 }] }],
       whereToLook: "Stall 3",
       isClaimed: false,
-      closesAt: "21:00",
+      hours: dayNames.map(() => ({ opens: "08:00", closes: "21:00" })),
     });
   });
 
@@ -68,8 +72,8 @@ describe("readNewRestaurant", () => {
   });
 
   it("asks for everything but where to look", () => {
-    const empty = { name: " ", cuisine: "", photos: [], menuPhotos: [], dishes: [{ name: "", type: "", price: " " }], buildingId: "", whereToLook: "", cheapest: "", priciest: "", closesAt: "", pin: undefined };
-    expect(Object.keys(mistakes(empty))).toEqual(["name", "cuisine", "photos", "menuPhotos", "dishes", "cheapest", "priciest", "closesAt", "pin", "buildingId"]);
+    const empty = { name: " ", cuisine: "", photos: [], menuPhotos: [], dishes: [{ name: "", type: "", price: " " }], buildingId: "", whereToLook: "", cheapest: "", priciest: "", hours: everyDay("", ""), pin: undefined };
+    expect(Object.keys(mistakes(empty))).toEqual(["name", "cuisine", "photos", "menuPhotos", "dishes", "cheapest", "priciest", "hours", "pin", "buildingId"]);
     expect(added({ whereToLook: " " }).whereToLook).toBeUndefined();
   });
 
@@ -77,8 +81,6 @@ describe("readNewRestaurant", () => {
     expect(mistakes({ cheapest: "100", priciest: "99" })).toEqual({ priciest: "Enter ₱100 or more." });
     expect(added({ cheapest: "100", priciest: "100" }).price).toEqual({ min: 100, max: 100 });
   });
-
-  it.each(["9 PM", "24:00", "21:60"])("doesn't take %j as a time", (closesAt) => expect(mistakes({ closesAt })).toHaveProperty("closesAt"));
 
   it("wants at least one whole dish, and skips empty rows", () => {
     expect(mistakes({ dishes: [] }).dishes?.[0]?.name).toBe("Add at least one dish.");
@@ -109,16 +111,4 @@ describe("readNewRestaurant", () => {
     ["Niño Café", "nino-cafe"],
     ["李記", "place"],
   ])("turns %j into the address %j", (name, id) => expect(added({ name }).id).toBe(id));
-
-  it.each([
-    ["12:00", "21:00", true],
-    ["21:00", "21:00", false],
-    ["23:30", "02:00", true],
-    ["01:30", "02:00", true],
-    ["02:30", "02:00", false],
-    ["23:59", "00:00", true],
-    ["00:30", "00:00", false],
-  ])("at %s, a place that closes at %s is open: %s", (time, closesAt, isOpen) => {
-    expect(added({ closesAt }, [], new Date(`2026-12-28T${time}:00+08:00`)).isOpen).toBe(isOpen);
-  });
 });

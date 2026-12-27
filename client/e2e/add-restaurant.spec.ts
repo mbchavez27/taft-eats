@@ -28,6 +28,7 @@ async function addKuyas(page: Page) {
   await form.getByLabel("Where to look (optional)").fill("Stall 30");
   await form.getByLabel("Cheapest meal").fill("70");
   await form.getByLabel("Priciest meal").fill("150");
+  await form.getByLabel("Opens at").fill("10:00");
   await form.getByLabel("Closes at").fill("23:00");
   // Tests are as fast as bots, so the form asks them to press again.
   await expect(async () => {
@@ -200,4 +201,28 @@ test("keeps the button and the sort on one line", async ({ page }) => {
     expect(Math.abs(button.y + button.height / 2 - (sort.y + sort.height / 2))).toBeLessThan(6);
     expect(button.x + button.width).toBeLessThanOrEqual(sort.x);
   }
+});
+
+test("takes other hours for some days, and shows them on the page", async ({ page, context }) => {
+  await standAtAgno(context);
+  await page.goto("/");
+  await signInThrough(page, "Add a restaurant");
+  const form = formOf(page);
+  await form.getByLabel("Opens at").fill("10:00");
+  await form.getByLabel("Closes at").fill("23:00");
+  await form.getByText("Sun", { exact: true }).click();
+  await expect(form.getByRole("checkbox", { name: "Sunday" })).not.toBeChecked();
+  await form.getByLabel("Some days have different hours").check();
+  await expect(form.getByRole("group", { name: "Sunday" })).toHaveCount(0);
+  const saturday = form.getByRole("group", { name: "Saturday" });
+  await expect(saturday.getByLabel("Opens at")).toHaveValue("10:00");
+  await saturday.getByLabel("Closes at").fill("");
+  await form.getByRole("button", { name: "Add restaurant" }).click();
+  await expect(saturday.getByText("Enter when it closes.")).toBeVisible();
+  await expect(form).toHaveCSS("opacity", "1");
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await saturday.getByLabel("Closes at").fill("15:00");
+  await form.getByLabel("Some days have different hours").uncheck();
+  await form.getByLabel("Some days have different hours").check();
+  await expect(saturday.getByLabel("Closes at")).toHaveValue("15:00");
 });

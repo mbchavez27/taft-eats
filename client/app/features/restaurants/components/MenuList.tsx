@@ -69,7 +69,7 @@ export default function MenuList({ menu, onAdd }: Props) {
         <AddItemDialog
           menu={menu}
           onAdd={(groupName, item) => {
-            onAdd(account.name, groupName, item);
+            onAdd(account.id, groupName, item);
             setNews(`Added ${item.name} to ${groupName}.`);
           }}
           onClose={handleClose}

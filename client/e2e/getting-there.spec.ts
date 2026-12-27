@@ -30,3 +30,20 @@ test("leads to a place close by, and back", async ({ page }) => {
   await page.getByRole("link", { name: "Back", exact: true }).click();
   await expect(page).toHaveURL(/kanto-kusina$/);
 });
+
+test("shows the hours of the week", async ({ page }) => {
+  await page.goto("/restaurants/kanto-kusina");
+  const hours = page.getByRole("definition").filter({ hasText: "Open until 9 PM" });
+  await expect(hours).toContainText("Mon to Sat7 AM to 9 PM");
+  await expect(hours).toContainText("SunClosed");
+});
+
+for (const [place, words, times] of [
+  ["noodle-nook", "Closed until 5 PM", "5 PM to 1 AM"],
+  ["umi-corner", "Closed until Tue 11 AM", "MonClosed"],
+] as const) {
+  test(`says when ${place} opens again`, async ({ page }) => {
+    await page.goto(`/restaurants/${place}`);
+    await expect(page.getByRole("definition").filter({ hasText: words })).toContainText(times);
+  });
+}

@@ -14,20 +14,19 @@ import WriteReviewDialog from "./WriteReviewDialog";
 type Props = {
   restaurant: Pick<Restaurant, "id" | "name">;
   isFirst: boolean;
-  /** The one written since the page was loaded. */
-  posted?: Review;
-  onPost: (author: string, stars: number, text: string) => void;
+  /** What the person who is signed in wrote before. */
+  yours?: Review;
+  onPost: (author: Readonly<{ id: string; name: string }>, stars: number, text: string) => void;
 };
 
 /** Looks like a box to type in, with five stars. Both start a review. Asks people to sign in first. Later it shows their own review. */
-export default function WriteReview({ restaurant, isFirst, posted, onPost }: Props) {
+export default function WriteReview({ restaurant, isFirst, yours, onPost }: Props) {
   const { id, name } = restaurant;
   const account = useAccount();
   const errand = useErrand("review");
   const boxRef = useRef<HTMLDivElement>(null);
   const [started, setStarted] = useState<Readonly<{ stars?: number }>>();
   const [news, setNews] = useState("");
-  const yours = account && posted;
   // After signing in, it goes on with the stars they had tapped.
   const opened = started ?? (account && errand);
 
@@ -101,11 +100,11 @@ export default function WriteReview({ restaurant, isFirst, posted, onPost }: Pro
           <WriteReviewDialog
             placeName={name}
             firstStars={opened.stars}
-            firstText={readDraft(id) ?? posted?.text ?? ""}
-            onType={(text) => keepDraft(id, text)}
+            firstText={readDraft(id, account.id) ?? yours?.text ?? ""}
+            onType={(text) => keepDraft(id, account.id, text)}
             onPost={(stars, text) => {
-              onPost(account.name, stars, text);
-              setNews(posted ? "Your changes are in." : "Thanks! Your review is in.");
+              onPost(account, stars, text);
+              setNews(yours ? "Your changes are in." : "Thanks! Your review is in.");
             }}
             onClose={handleClose}
           />

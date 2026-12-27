@@ -1,5 +1,5 @@
 import type { AddedDish } from "../domain/menu-item.domain";
-import type { Restaurant } from "../domain/restaurant.domain";
+import type { SavedRestaurant } from "../domain/restaurant.domain";
 import type { Review } from "../domain/review.domain";
 import { sampleRestaurants } from "./restaurants";
 
@@ -7,12 +7,14 @@ import { sampleRestaurants } from "./restaurants";
  * Made-up posts that everyone gets on their page, for designing it. Remove once the backend
  * exists. They only show there, never on the page of a place.
  */
+const authorId = "sample-student";
 const author = "Sample student";
 
 export const sampleYourReviews: readonly Review[] = [
   {
     id: "yours-1",
     restaurantId: "slurp-society",
+    authorId,
     author,
     stars: 5,
     text: "The broth is rich and the noodles have a good bite. Worth the walk after a long exam.",
@@ -21,6 +23,7 @@ export const sampleYourReviews: readonly Review[] = [
   {
     id: "yours-2",
     restaurantId: "study-cup",
+    authorId,
     author,
     stars: 4,
     text: "Quiet enough to finish a paper, and there are outlets by the window. Coffee is a bit pricey.",
@@ -29,6 +32,7 @@ export const sampleYourReviews: readonly Review[] = [
   {
     id: "yours-3",
     restaurantId: "wing-theory",
+    authorId,
     author,
     stars: 3,
     text: "Good flavors, but we waited 25 minutes at lunch. Better in the afternoon.",
@@ -45,10 +49,10 @@ const dishNames: readonly Readonly<{ restaurantId: string; name: string }>[] = [
 
 export const sampleYourDishes: readonly AddedDish[] = dishNames.flatMap(({ restaurantId, name }) =>
   (sampleRestaurants.find(({ id }) => id === restaurantId)?.menu ?? []).flatMap(({ name: groupName, items }) =>
-    items.filter((item) => item.name === name).map((item) => ({ restaurantId, groupName, item, addedBy: author })),
+    items.filter((item) => item.name === name).map((item) => ({ restaurantId, groupName, item, addedBy: authorId })),
   ),
 );
 
 const addedIds = ["tita-nena", "wrap-star", "waffle-ward"];
 
-export const sampleYourRestaurants: readonly Restaurant[] = sampleRestaurants.filter(({ id }) => addedIds.includes(id));
+export const sampleYourRestaurants: readonly SavedRestaurant[] = sampleRestaurants.filter(({ id }) => addedIds.includes(id));

@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode, type SubmitEvent } from "react";
 import { flushSync } from "react-dom";
 import type { IconType } from "react-icons";
-import { LuMapPin, LuStore, LuUtensils } from "react-icons/lu";
+import { LuClock, LuMapPin, LuStore, LuUtensils } from "react-icons/lu";
 import { boxStyle } from "~/components/shared/box-style";
 import { solidButtonStyle, tallSandButtonStyle } from "~/components/shared/button-style";
 import Field from "~/components/shared/Field";
@@ -10,13 +10,16 @@ import { useModal } from "~/hooks/use-modal";
 import { readBox } from "~/lib/read-box";
 import type { Landmark } from "../domain/landmark.domain";
 import { looksAutomated } from "../domain/real-answer.domain";
+import { dayNames } from "../domain/hours.domain";
+import type { HoursFields } from "../domain/new-hours.domain";
 import { noBuilding, readNewRestaurant, type NewRestaurantMistakes } from "../domain/new-restaurant.domain";
 import { listCuisines } from "../domain/restaurant-filters.domain";
-import { maxBannerPhotos, maxMenuPhotos, type Location, type Photo, type Restaurant } from "../domain/restaurant.domain";
+import { maxBannerPhotos, maxMenuPhotos, type Location, type Photo, type Restaurant, type SavedRestaurant } from "../domain/restaurant.domain";
 import AddRestaurantHeader from "./AddRestaurantHeader";
 import ChoiceBox from "./ChoiceBox";
 import DishRows, { readDishRows } from "./DishRows";
 import { partTitleStyle } from "./part-title-style";
+import HoursPicker from "./HoursPicker";
 import PhotoPicker from "./PhotoPicker";
 import PinPicker from "./PinPicker";
 import SelectBox from "./SelectBox";
@@ -24,12 +27,15 @@ import SelectBox from "./SelectBox";
 export type AddRestaurantDialogProps = {
   restaurants: readonly Restaurant[];
   landmarks: readonly Landmark[];
-  onAdd: (restaurant: Restaurant) => void;
+  onAdd: (restaurant: SavedRestaurant) => void;
   onClose: () => void;
 };
 
 /** De La Salle University, for when there is no campus. */
 const defaultStart: Location = { latitude: 14.5648, longitude: 120.9932 };
+
+/** Most places open every day, so people only turn off the days it is closed. */
+const everyDay: HoursFields = { isSame: true, opens: "", closes: "", days: dayNames.map(() => ({ isOpen: true, opens: "", closes: "" })) };
 
 const lineStyle = `h-11 ${boxStyle}`;
 const pairStyle = "grid grid-cols-1 gap-x-6 gap-y-6 sm:grid-cols-2 lg:gap-x-8";
@@ -46,6 +52,7 @@ export default function AddRestaurantDialog({ restaurants, landmarks, onAdd, onC
   const [photos, setPhotos] = useState<readonly Photo[]>([]);
   const [menuPhotos, setMenuPhotos] = useState<readonly Photo[]>([]);
   const [pin, setPin] = useState<Location>();
+  const [hours, setHours] = useState<HoursFields>(everyDay);
   const isAdded = useRef(false);
   const openedAt = useRef(0);
   const trapRef = useRef<HTMLInputElement>(null);
@@ -84,12 +91,12 @@ export default function AddRestaurantDialog({ restaurants, landmarks, onAdd, onC
         dishes: readDishRows(typed),
         cheapest: readBox(typed, "cheapest"),
         priciest: readBox(typed, "priciest"),
-        closesAt: readBox(typed, "closesAt"),
+        hours,
         buildingId,
         whereToLook: readBox(typed, "whereToLook"),
         pin,
       },
-      { restaurants, landmarks, now: new Date() },
+      { restaurants, landmarks },
     );
 
     if (result.ok) {
@@ -141,10 +148,6 @@ export default function AddRestaurantDialog({ restaurants, landmarks, onAdd, onC
                 />
               )}
             </Field>
-            <Field label="Closes at" mistake={mistakes.closesAt}>
-              {/* iPhones center the time and move it up without these. */}
-              {(box) => <input {...box} type="time" name="closesAt" className={`appearance-none leading-[2.625rem] [&::-webkit-date-and-time-value]:text-left ${lineStyle}`} />}
-            </Field>
           </div>
           <PhotoPicker
             label="Photos of the food or the place"
@@ -175,6 +178,9 @@ export default function AddRestaurantDialog({ restaurants, landmarks, onAdd, onC
               {(box) => <input {...box} name="priciest" inputMode="numeric" maxLength={10} autoComplete="off" className={lineStyle} />}
             </Field>
           </div>
+        </Part>
+        <Part title="Hours" Icon={LuClock} description="When it's open, so nobody walks there for nothing.">
+          <HoursPicker hours={hours} mistakes={mistakes.hours} onChange={setHours} />
         </Part>
         <Part title="Location" Icon={LuMapPin} description="Where the door is, so nobody gets lost.">
           <div className={pairStyle}>

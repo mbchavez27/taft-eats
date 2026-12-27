@@ -21,11 +21,11 @@ export const foodTypes: readonly string[] = [
 export type NewItemFields = Readonly<{ name: string; price: string; groupName: string; description: string }>;
 
 /** A dish, with who put it on which menu. */
-export type AddedDish = Readonly<{ restaurantId: string; groupName: string; item: MenuItem; addedBy: string }>;
+export type AddedDish = Readonly<{ restaurantId: string; groupName: string; item: MenuItem; /** The id of a person. */ addedBy: string }>;
 
 /** What one person added, the last one first. The given dishes are in the order they were added. */
-export function dishesBy(name: string, added: readonly AddedDish[]): readonly AddedDish[] {
-  return added.filter(({ addedBy }) => addedBy === name).reverse();
+export function dishesBy(personId: string, added: readonly AddedDish[]): readonly AddedDish[] {
+  return added.filter(({ addedBy }) => addedBy === personId).reverse();
 }
 
 /** What to fix, in words, by box. */

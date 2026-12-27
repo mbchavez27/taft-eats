@@ -2,6 +2,16 @@ import { test as base, expect, type Page } from "@playwright/test";
 
 export { expect } from "@playwright/test";
 
+/** What is open depends on the time, so every test starts at the same one. The clock still runs. Only in the browser: the server keeps the real time. */
+function startAtMondayNoon(noon: number) {
+  const RealDate = Date;
+  const shift = noon - RealDate.now();
+  window.Date = new Proxy(RealDate, {
+    construct: (target, values: [] | [number]) => (values.length === 0 ? new target(target.now() + shift) : new target(...values)),
+    get: (target, key) => (key === "now" ? () => target.now() + shift : (Reflect.get(target, key) as unknown)),
+  });
+}
+
 /**
  * Every test runs without the outside map service, so its bad days never fail ours. A test also
  * fails when the page has a hidden error or a missing file of ours, even if it looks fine.
@@ -23,6 +33,7 @@ export const test = base.extend({
       if (isOurs && !isPage && response.status() >= 400) problems.push(`${response.status()}: ${response.url()}`);
     });
 
+    await page.addInitScript(startAtMondayNoon, Date.parse("2026-12-28T12:30:00+08:00"));
     await page.route(/openfreemap\.org/, (route) => route.abort());
     await use(page);
 

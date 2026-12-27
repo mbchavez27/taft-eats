@@ -1,10 +1,11 @@
 import { LuArrowRight, LuCalendarDays, LuGraduationCap, LuUtensils } from "react-icons/lu";
 import { data, isRouteErrorResponse, Link } from "react-router";
 import { arrowIconStyle, solidButtonStyle } from "~/components/shared/button-style";
-import { InformationRows, ProfileLayout } from "~/features/account";
+import { findPublicProfile, InformationRows, ProfileLayout } from "~/features/account";
 import {
   averageStars,
   favoriteFood,
+  findPostedReviews,
   findStudent,
   firstNameOf,
   reviewingSince,
@@ -13,6 +14,8 @@ import {
   sampleStudentDetails,
   sampleYourDishes,
   sampleYourRestaurants,
+  useOpenNow,
+  useRestaurants,
   YourDishes,
   YourRestaurants,
   YourReviews,
@@ -33,8 +36,16 @@ export function loader({ params }: Route.LoaderArgs) {
   return { student: { ...student, ...sampleStudentDetails(student.name) } };
 }
 
+/** People who signed in since the page was loaded are only in this browser tab. Remove once the backend saves them. */
+export async function clientLoader({ params, serverLoader }: Route.ClientLoaderArgs) {
+  const profile = findPublicProfile(params.studentId);
+  return profile ? { student: { ...profile, reviews: findPostedReviews(profile.id) } } : serverLoader();
+}
+
 export default function Student({ loaderData }: Route.ComponentProps) {
   const { student } = loaderData;
+  const restaurants = useRestaurants(sampleRestaurants);
+  const added = useOpenNow(sampleYourRestaurants);
   const { reviews } = student;
   const firstName = firstNameOf(student.name);
 
@@ -42,7 +53,7 @@ export default function Student({ loaderData }: Route.ComponentProps) {
     <main>
       {/* The key starts over when one person leads to another. */}
       <ProfileLayout
-        key={student.name}
+        key={student.id}
         person={student}
         numbers={{
           reviews: reviews.length,
@@ -56,17 +67,17 @@ export default function Student({ loaderData }: Route.ComponentProps) {
             <InformationRows
               rows={[
                 { label: "School", value: student.school, icon: <LuGraduationCap /> },
-                { label: "Favorite food", value: favoriteFood(reviews, sampleRestaurants), icon: <LuUtensils /> },
+                { label: "Favorite food", value: favoriteFood(reviews, restaurants), icon: <LuUtensils /> },
                 { label: "Reviewing since", value: reviewingSince(reviews), icon: <LuCalendarDays /> },
               ]}
             />
           ),
         }}
         posts={[
-          { title: `${firstName}'s reviews`, list: <YourReviews reviews={reviews} restaurants={sampleRestaurants} /> },
+          { title: `${firstName}'s reviews`, list: <YourReviews reviews={reviews} restaurants={restaurants} /> },
           // Leave a list out when it is empty, once these are real.
-          { title: `Dishes ${firstName} added`, list: <YourDishes dishes={sampleYourDishes} restaurants={sampleRestaurants} /> },
-          { title: `Restaurants ${firstName} added`, list: <YourRestaurants restaurants={sampleYourRestaurants} /> },
+          { title: `Dishes ${firstName} added`, list: <YourDishes dishes={sampleYourDishes} restaurants={restaurants} /> },
+          { title: `Restaurants ${firstName} added`, list: <YourRestaurants restaurants={added} /> },
         ]}
       />
     </main>

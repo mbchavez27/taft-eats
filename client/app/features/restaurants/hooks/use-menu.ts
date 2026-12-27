@@ -28,12 +28,7 @@ export function useMenu({ id, menu: savedMenu = noMenu }: Pick<Restaurant, "id" 
 }
 
 /** Every dish one person added since the page was loaded, the last one first. */
-export function useYourDishes(name: string | undefined): readonly AddedDish[] {
+export function useYourDishes(yourId: string | undefined): readonly AddedDish[] {
   const added = useTabValues(addedDishes);
-  return name === undefined ? [] : dishesBy(name, added);
-}
-
-/** Puts a new name on the dishes someone added before. */
-export function renameYourDishes(from: string, to: string) {
-  for (const dish of addedDishes.all()) if (dish.addedBy === from) addDish({ ...dish, addedBy: to });
+  return yourId === undefined ? [] : dishesBy(yourId, added);
 }

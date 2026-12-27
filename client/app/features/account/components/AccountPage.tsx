@@ -9,7 +9,7 @@ import ProfileLayout from "./ProfileLayout";
 
 type Props = Pick<ComponentProps<typeof ProfileLayout>, "numbers" | "posts"> & {
   /** Changes the name on what they posted before. */
-  onRename: (from: string, to: string) => void;
+  onRename: (id: string, name: string) => void;
 };
 
 /** Someone's own page, with what is private and the buttons to change it. */
@@ -52,7 +52,7 @@ export default function AccountPage({ numbers, posts, onRename }: Props) {
         <EditProfileDialog
           account={account}
           onSave={(name, bio) => {
-            onRename(account.name, name);
+            onRename(account.id, name);
             updateAccount({ name, bio });
           }}
           onClose={handleClose}

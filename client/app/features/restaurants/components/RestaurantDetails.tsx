@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { LuArrowRight, LuX } from "react-icons/lu";
 import { arrowIconStyle, solidButtonStyle } from "~/components/shared/button-style";
 import { directionsTo } from "../domain/restaurant-page.domain";
-import { describeHours, formatPriceRange, type Restaurant } from "../domain/restaurant.domain";
+import { formatPriceRange, type Restaurant } from "../domain/restaurant.domain";
 import MapAppLink from "./MapAppLink";
 import PlacePhoto from "./PlacePhoto";
 import RestaurantLink from "./RestaurantLink";
@@ -56,7 +56,7 @@ export default function RestaurantDetails({ restaurant, route, isTooFarToWalk, o
               · {cuisine}
             </p>
             <p>
-              {formatPriceRange(price)} · <span className={isOpen ? "" : "font-semibold"}>{describeHours(restaurant)}</span>
+              {formatPriceRange(price)} · <span className={isOpen ? "" : "font-semibold"}>{restaurant.hoursText}</span>
             </p>
           </div>
         </div>
