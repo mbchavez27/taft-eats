@@ -1,11 +1,11 @@
 import { useRef, useState } from "react";
 import { LuPencil } from "react-icons/lu";
 import { lineButtonStyle } from "~/components/shared/button-style";
+import FoodAvatar from "~/components/shared/FoodAvatar";
 import { finishErrand, SignInDialog, useAccount, useErrand } from "~/features/account";
 import type { Restaurant } from "../domain/restaurant.domain";
 import type { Review } from "../domain/review.domain";
 import { keepDraft, readDraft } from "../hooks/use-reviews";
-import FoodAvatar from "./FoodAvatar";
 import { partTitleStyle } from "./part-title-style";
 import StarButtons from "./StarButtons";
 import Stars from "./Stars";

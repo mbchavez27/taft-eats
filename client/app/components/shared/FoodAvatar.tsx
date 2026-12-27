@@ -13,7 +13,7 @@ import {
   LuSandwich,
   LuSoup,
 } from "react-icons/lu";
-import { numberFromName } from "../domain/review.domain";
+import { numberFromName } from "~/lib/number-from-name";
 
 type Props = { name: string };
 

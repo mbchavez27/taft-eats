@@ -1,5 +1,5 @@
+import FoodAvatar from "~/components/shared/FoodAvatar";
 import { formatReviewDate, type Review } from "../domain/review.domain";
-import FoodAvatar from "./FoodAvatar";
 import Stars from "./Stars";
 
 type Props = {

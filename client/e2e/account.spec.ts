@@ -72,6 +72,24 @@ test("Google shows that someone is from DLSU", async ({ page }) => {
   await expect(page.getByText("Kai M.DLSU", { exact: true }).filter({ visible: true })).toBeVisible();
 });
 
+test("the card in the navbar says why to sign in, then who is signed in", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 760 });
+  await page.goto("/", { waitUntil: "networkidle" });
+  const navbar = page.getByRole("navigation", { name: "Main" });
+  await navbar.getByRole("link", { name: "Sign in" }).first().hover();
+  await expect(navbar.getByText("Hungry around Taft?")).toBeVisible();
+  await expect(navbar.getByText("Sign in to review places and add dishes.")).toBeVisible();
+  await expect(navbar.getByRole("link", { name: "Sign in" })).toHaveCount(2);
+  await navbar.getByRole("link", { name: "Sign up" }).click();
+  await expect(page).toHaveURL(/\/sign-up$/);
+
+  await page.getByRole("button", { name: "Continue with Google" }).click();
+  await navbar.getByRole("button", { name: "Your account: Kai M." }).hover();
+  await expect(navbar.getByText("Kai M.DLSU", { exact: true })).toBeVisible();
+  await expect(navbar.getByRole("link", { name: "View account" })).toHaveAttribute("href", "/account");
+  await expect(navbar.getByRole("button", { name: "Sign out" })).toBeVisible();
+});
+
 test("shows and hides the password", async ({ page }) => {
   await page.goto("/sign-in");
   const box = page.getByLabel("Password", { exact: true });
