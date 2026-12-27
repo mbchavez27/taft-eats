@@ -1,12 +1,15 @@
 import { LuArrowRight } from "react-icons/lu";
 import { data, isRouteErrorResponse, Link } from "react-router";
-import { solidButtonStyle } from "~/components/shared/button-style";
+import { arrowIconStyle, solidButtonStyle } from "~/components/shared/button-style";
 import {
+  findAddedRestaurant,
   findRestaurant,
   RestaurantPage,
   sampleLandmarks,
   sampleRestaurants,
   sampleReviews,
+  useRestaurant,
+  useRestaurants,
 } from "~/features/restaurants";
 import type { Route } from "./+types/restaurant";
 
@@ -28,8 +31,15 @@ export function loader({ params }: Route.LoaderArgs) {
   return { restaurant };
 }
 
+/** Places added since the page was loaded are only in this browser tab. Remove once the backend saves them. */
+export async function clientLoader({ params, serverLoader }: Route.ClientLoaderArgs) {
+  const added = findAddedRestaurant(params.restaurantId);
+  return added ? { restaurant: added } : serverLoader();
+}
+
 export default function Restaurant({ loaderData }: Route.ComponentProps) {
-  const { restaurant } = loaderData;
+  const restaurants = useRestaurants(sampleRestaurants);
+  const restaurant = useRestaurant(loaderData.restaurant);
 
   return (
     <main>
@@ -39,7 +49,7 @@ export default function Restaurant({ loaderData }: Route.ComponentProps) {
         restaurant={restaurant}
         reviews={sampleReviews}
         landmarks={sampleLandmarks}
-        restaurants={sampleRestaurants}
+        restaurants={restaurants}
       />
     </main>
   );
@@ -61,7 +71,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
         className={`mt-5 text-[0.9375rem] ${solidButtonStyle}`}
       >
         See all restaurants
-        <LuArrowRight aria-hidden="true" className="size-4 shrink-0" />
+        <LuArrowRight aria-hidden="true" className={arrowIconStyle} />
       </Link>
     </main>
   );

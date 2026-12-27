@@ -3,6 +3,8 @@ import type { StarCounts } from "./restaurant.domain";
 export type Review = Readonly<{
   id: string;
   restaurantId: string;
+  authorId: string;
+  /** Their name, which other people can have too. */
   author: string;
   /** From 1 to 5. */
   stars: number;
@@ -18,6 +20,20 @@ export function reviewsOf(restaurantId: string, reviews: readonly Review[]): rea
   return reviews
     .filter((review) => review.restaurantId === restaurantId)
     .sort((a, b) => b.date.localeCompare(a.date));
+}
+
+/** What one person wrote, newest first. The given reviews are in the order they were posted. */
+export function reviewsBy(authorId: string, posted: readonly Review[]): readonly Review[] {
+  return posted
+    .filter((review) => review.authorId === authorId)
+    .reverse()
+    .sort((a, b) => b.date.localeCompare(a.date));
+}
+
+/** Nothing without reviews. */
+export function averageStars(reviews: readonly Pick<Review, "stars">[]): number | undefined {
+  if (reviews.length === 0) return undefined;
+  return reviews.reduce((sum, { stars }) => sum + stars, 0) / reviews.length;
 }
 
 /** How much of the total each number of stars has, from 5 stars to 1. */
@@ -50,15 +66,6 @@ export function viewReviews(reviews: readonly Review[], { stars, sort = "newest"
   const chosen = reviews.filter((review) => stars === undefined || review.stars === stars);
   if (sort === "newest") return chosen;
   return chosen.sort((a, b) => (sort === "highest" ? b.stars - a.stars : a.stars - b.stars));
-}
-
-/** A whole number that is always the same for the same name, and very different for similar names. */
-export function numberFromName(name: string): number {
-  let number = 2166136261;
-  for (const letter of name) number = Math.imul(number ^ (letter.codePointAt(0) ?? 0), 16777619);
-  // The last steps mix it again, or short names would end up close together.
-  number = Math.imul(number ^ (number >>> 15), 2246822507);
-  return (number ^ (number >>> 13)) >>> 0;
 }
 
 // A fixed time zone, so the server and every phone show the same day.

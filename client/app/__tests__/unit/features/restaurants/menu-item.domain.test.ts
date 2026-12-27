@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addToMenu, readNewItem } from "~/features/restaurants/domain/menu-item.domain";
+import { addToMenu, dishesBy, readNewItem, type AddedDish } from "~/features/restaurants/domain/menu-item.domain";
 import type { MenuGroup } from "~/features/restaurants/domain/restaurant.domain";
 
 const menu: readonly MenuGroup[] = [
@@ -24,13 +24,13 @@ describe("readNewItem", () => {
   it("accepts a new group", () =>
     expect(readNewItem({ ...fields, groupName: "Sweets" }, menu)).toMatchObject({ ok: true, groupName: "Sweets" }));
 
-  it.each(["1", "99999", "₱1,200"])("accepts %s as a price", (price) =>
+  it.each(["5", "10000", "₱1,200"])("accepts %s as a price", (price) =>
     expect(readNewItem({ ...fields, price }, menu)).toMatchObject({ ok: true }));
 
-  it.each(["", "0", "-5", "12.50", "100000", "free"])("explains that %j is not a price", (price) =>
+  it.each(["", "0", "4", "-5", "12.50", "10001", "free"])("explains that %j is not a price", (price) =>
     expect(readNewItem({ ...fields, price }, menu)).toEqual({
       ok: false,
-      mistakes: { price: "Enter a whole number from 1 to 99,999." },
+      mistakes: { price: "Whole pesos, 5 to 10,000." },
     }));
 
   it("explains every empty box at once", () =>
@@ -38,10 +38,18 @@ describe("readNewItem", () => {
       ok: false,
       mistakes: {
         name: "Enter the name of the item.",
-        price: "Enter a whole number from 1 to 99,999.",
-        groupName: "Choose a group, or name a new one.",
+        price: "Whole pesos, 5 to 10,000.",
+        groupName: "Choose a food type, or name a new one.",
       },
     }));
+
+  it("refuses made-up words in every box", () => {
+    const mistake = "This doesn't look real. Check it and try again.";
+    expect(readNewItem({ name: "asdf", price: "20", groupName: "hahaha", description: "aaaaa" }, menu)).toEqual({
+      ok: false,
+      mistakes: { name: mistake, groupName: mistake, description: mistake },
+    });
+  });
 
   it("refuses an item the group already has", () =>
     expect(readNewItem({ ...fields, name: "TURON" }, menu)).toEqual({
@@ -68,4 +76,13 @@ describe("addToMenu", () => {
     expect(addToMenu(menu, "Sweets", item).at(-1)).toEqual({ name: "Sweets", items: [item] }));
 
   it("starts an empty menu", () => expect(addToMenu([], "Sweets", item)).toEqual([{ name: "Sweets", items: [item] }]));
+});
+
+describe("dishesBy", () => {
+  it("lists only what that person added, the last one first", () => {
+    const dish = (name: string, addedBy: string): AddedDish => ({ restaurantId: "x", groupName: "Snacks", item: { name, price: 20 }, addedBy });
+    const added = [dish("Turon", "Ana R."), dish("Kwek-kwek", "Kai M."), dish("Fish balls", "Ana R.")];
+    expect(dishesBy("Ana R.", added).map(({ item }) => item.name)).toEqual(["Fish balls", "Turon"]);
+    expect(added.map(({ item }) => item.name)).toEqual(["Turon", "Kwek-kwek", "Fish balls"]);
+  });
 });

@@ -1,6 +1,6 @@
-import type { Location, Restaurant } from "./restaurant.domain";
+import type { Location, SavedRestaurant } from "./restaurant.domain";
 
-export function findRestaurant(restaurants: readonly Restaurant[], id: string): Restaurant | undefined {
+export function findRestaurant(restaurants: readonly SavedRestaurant[], id: string): SavedRestaurant | undefined {
   return restaurants.find((restaurant) => restaurant.id === id);
 }
 

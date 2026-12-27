@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { addReview, dayInManila, describeLength, maxReviewLength, readNewReview } from "~/features/restaurants/domain/new-review.domain";
 import type { Review } from "~/features/restaurants/domain/review.domain";
 
-const old: Review = { id: "old", restaurantId: "a", author: "Ana R.", stars: 5, text: "Good.", date: "2026-12-08" };
-const yours: Review = { id: "yours", restaurantId: "a", author: "Kai M.", stars: 2, text: "Slow.", date: "2026-12-01" };
+const old: Review = { id: "old", restaurantId: "a", authorId: "ana", author: "Ana R.", stars: 5, text: "Good.", date: "2026-12-08" };
+const yours: Review = { id: "yours", restaurantId: "a", authorId: "kai", author: "Kai M.", stars: 2, text: "Slow.", date: "2026-12-01" };
 const saved = { rating: { average: 5, reviewCount: 1, starCounts: [1, 0, 0, 0, 0] }, reviews: [old] } as const;
 
 describe("readNewReview", () => {

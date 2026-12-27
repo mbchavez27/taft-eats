@@ -1,4 +1,5 @@
 import { metersBetween, walkingMinutes } from "./distance.domain";
+import { areaCovering, type MapArea } from "./map-area.domain";
 import { sortRestaurants } from "./restaurant-sort.domain";
 import type { Location, Restaurant } from "./restaurant.domain";
 
@@ -26,17 +27,27 @@ const maxWalks = 3;
 const closeByMinutes = 10;
 const maxCloseBy = 3;
 
+/** Inside a building, or near a school. */
+export function isAtLandmark(landmark: Landmark, { landmarkId, location }: Pick<Restaurant, "landmarkId" | "location">): boolean {
+  return landmark.kind === "building"
+    ? landmarkId === landmark.id
+    : metersBetween(location, landmark.location) <= nearbyMeters;
+}
+
+/** The part of the map that shows a landmark with all its food. */
+export function areaAround(landmark: Landmark, restaurants: readonly Restaurant[]): MapArea | undefined {
+  return areaCovering([landmark.location, ...restaurantsAt(landmark, restaurants).map(({ location }) => location)]);
+}
+
 /** What to eat at a landmark, open places first. */
 export function restaurantsAt(
   landmark: Landmark,
   restaurants: readonly Restaurant[],
 ): readonly Restaurant[] {
-  const matches = restaurants.filter((restaurant) =>
-    landmark.kind === "building"
-      ? restaurant.landmarkId === landmark.id
-      : metersBetween(restaurant.location, landmark.location) <= nearbyMeters,
+  return sortRestaurants(
+    restaurants.filter((restaurant) => isAtLandmark(landmark, restaurant)),
+    undefined,
   );
-  return sortRestaurants(matches, undefined);
 }
 
 export function landmarksWithFood(
@@ -73,7 +84,7 @@ export function isAroundTaft(location: Location, landmarks: readonly Landmark[])
 
 /** Where a place is in words: "Inside SM Green Taft" or "Near DLSU, De La Salle University". */
 export function describePlace(
-  { landmarkId, location }: Restaurant,
+  { landmarkId, location }: Pick<Restaurant, "landmarkId" | "location">,
   landmarks: readonly Landmark[],
 ): string | undefined {
   const building = landmarks.find(({ id }) => id === landmarkId);
@@ -123,6 +134,6 @@ export function placesNear({ id, location }: Pick<Restaurant, "id" | "location">
 }
 
 /** An estimate, because streets are longer than a straight line. */
-function minutesBetween(a: Location, b: Location): number {
+export function minutesBetween(a: Location, b: Location): number {
   return walkingMinutes(metersBetween(a, b) * 1.3);
 }

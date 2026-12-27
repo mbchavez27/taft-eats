@@ -1,11 +1,11 @@
 import { useId, useState, type SubmitEvent } from "react";
 import { LuX } from "react-icons/lu";
+import { boxStyle } from "~/components/shared/box-style";
 import { solidButtonStyle, tallSandButtonStyle } from "~/components/shared/button-style";
+import Field from "~/components/shared/Field";
 import { closeButtonStyle, windowStyle } from "~/components/shared/window-style";
 import { useModal } from "~/hooks/use-modal";
 import { describeLength, readNewReview, type NewReviewMistakes } from "../domain/new-review.domain";
-import { boxStyle } from "./box-style";
-import Field from "./Field";
 import { partTitleStyle } from "./part-title-style";
 import StarPicker from "./StarPicker";
 
@@ -91,7 +91,6 @@ export default function WriteReviewDialog({ placeName, firstStars, firstText, on
               Cancel
             </button>
           </div>
-          <p className="mt-4 text-sm text-ink-soft">Only a preview for now. It disappears when you reload.</p>
         </div>
       </form>
     </dialog>

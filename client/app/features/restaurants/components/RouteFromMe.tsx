@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { LuLocateFixed } from "react-icons/lu";
 import { lineButtonStyle } from "~/components/shared/button-style";
 import { formatMeters, formatMinutes, walkingMinutes } from "../domain/distance.domain";
@@ -6,7 +7,13 @@ import type { Location } from "../domain/restaurant.domain";
 import type { RouteFromVisitor } from "../hooks/use-route";
 import MapAppLink from "./MapAppLink";
 
-type Props = { route: RouteFromVisitor; destination: Location; onFindMe: () => void };
+type Props = {
+  route: RouteFromVisitor;
+  destination: Location;
+  onFindMe: () => void;
+  /** On the big map, where another button already updates the location. */
+  isShort?: boolean;
+};
 
 const problems: Partial<Record<RouteFromVisitor["status"], string>> = {
   noLocation: "We couldn't get your location.",
@@ -15,8 +22,16 @@ const problems: Partial<Record<RouteFromVisitor["status"], string>> = {
 };
 
 /** Draws the way from the visitor on the map, and says how long it is for people who can't see it. */
-export default function RouteFromMe({ route, destination, onFindMe }: Props) {
+export default function RouteFromMe({ route, destination, onFindMe, isShort = false }: Props) {
+  const [hasPressed, setHasPressed] = useState(false);
   const isFinding = route.status === "finding" || (route.status === "found" && route.isUpdating);
+  // Once pressed it stays, so nobody using a keyboard loses their place.
+  const hasButton = !isShort || hasPressed || ["off", "noLocation", "none"].includes(route.status);
+
+  function handleFindMe() {
+    setHasPressed(true);
+    onFindMe();
+  }
 
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-3 text-[0.9375rem]">
@@ -27,7 +42,7 @@ export default function RouteFromMe({ route, destination, onFindMe }: Props) {
             <span className="text-ink-soft tabular-nums"> · {formatMeters(route.meters)}</span>
           </>
         ) : (
-          problems[route.status]
+          (problems[route.status] ?? (!hasButton && "Finding the way…"))
         )}
       </p>
       {route.status === "tooFar" && (
@@ -35,11 +50,12 @@ export default function RouteFromMe({ route, destination, onFindMe }: Props) {
           Get directions on Google Maps
         </MapAppLink>
       )}
-      {/* Always the same button, so nobody using a keyboard loses their place. */}
-      <button type="button" aria-disabled={isFinding} onClick={onFindMe} className={lineButtonStyle}>
-        <LuLocateFixed aria-hidden="true" className="size-4 shrink-0" />
-        {isFinding ? "Finding you…" : buttonText(route.status)}
-      </button>
+      {hasButton && (
+        <button type="button" aria-disabled={isFinding} onClick={handleFindMe} className={lineButtonStyle}>
+          <LuLocateFixed aria-hidden="true" className="size-4 shrink-0" />
+          {isFinding ? "Finding you…" : buttonText(route.status)}
+        </button>
+      )}
     </div>
   );
 }

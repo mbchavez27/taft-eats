@@ -2,10 +2,11 @@ import { describe, expect, it } from "vitest";
 import { readErrand } from "~/features/account/domain/errand.domain";
 
 describe("readErrand", () => {
-  it("reads a review and an item", () => {
+  it("reads a review, an item and a restaurant", () => {
     expect(readErrand({ errand: { visit: "abc", action: "review", stars: 4 } })).toEqual({ visit: "abc", action: "review", stars: 4 });
     expect(readErrand({ errand: { visit: "abc", action: "review" } })).toEqual({ visit: "abc", action: "review" });
     expect(readErrand({ errand: { visit: "abc", action: "item" } })).toEqual({ visit: "abc", action: "item" });
+    expect(readErrand({ errand: { visit: "abc", action: "restaurant" } })).toEqual({ visit: "abc", action: "restaurant" });
   });
 
   it.each([

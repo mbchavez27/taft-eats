@@ -14,7 +14,19 @@ import { RestaurantSearch, ViewMenu, ViewSwitch } from "~/features/restaurants";
 import { useIsFullWidth } from "~/hooks/use-is-full-width";
 import { useSwipeBack } from "~/hooks/use-swipe-back";
 import type { Route } from "./+types/root";
+import { styleGuardScript } from "./lib/security-headers";
+import { startOfMinute } from "./lib/start-of-minute";
 import "./app.css";
+
+/** The time for the first render, so the server and the browser agree on what is open. */
+export function loader() {
+  return { now: startOfMinute(Date.now()) };
+}
+
+/** After that, the browser has its own clock. */
+export function shouldRevalidate() {
+  return false;
+}
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const isFullWidth = useIsFullWidth();
@@ -34,7 +46,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <body>
         {/* Chrome can start before the styles arrive, then animates the navbar from its unstyled look.
             A script always waits for the styles, so nothing after this one shows too early. */}
-        <script>{"0"}</script>
+        <script>{styleGuardScript}</script>
         <Navbar
           search={<RestaurantSearch />}
           viewSwitch={<ViewSwitch />}

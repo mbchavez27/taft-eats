@@ -9,7 +9,7 @@ import { partTitleStyle } from "./part-title-style";
 type Props = {
   menu: readonly MenuGroup[];
   /** Absent when only the owner can add to the menu. */
-  onAdd?: (groupName: string, item: MenuItem) => void;
+  onAdd?: (addedBy: string, groupName: string, item: MenuItem) => void;
 };
 
 /** Everything a place serves, like a printed menu. Each group reads straight down, with prices lined up on the right. */
@@ -69,7 +69,7 @@ export default function MenuList({ menu, onAdd }: Props) {
         <AddItemDialog
           menu={menu}
           onAdd={(groupName, item) => {
-            onAdd(groupName, item);
+            onAdd(account.id, groupName, item);
             setNews(`Added ${item.name} to ${groupName}.`);
           }}
           onClose={handleClose}

@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Locator } from "@playwright/test";
-import { expect, signInThrough, test } from "./fixtures";
+import { expect, openMapFilters, signInThrough, test, useEmptyMap } from "./fixtures";
 
 const addresses = [
   "/",
@@ -9,6 +9,10 @@ const addresses = [
   "/restaurants/kanto-kusina",
   "/restaurants/aling-berta",
   "/restaurants/not-a-place",
+  "/students/ana-r",
+  "/students/aira-p",
+  "/students/nobody",
+  "/sign-in?to=account",
   "/sign-in",
   "/sign-up",
 ];
@@ -48,6 +52,43 @@ test("the form to add an item is accessible, also with mistakes", async ({ page 
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations).toEqual([]);
 });
+
+for (const name of ["Sign in", "Sign up"]) {
+  test(`${name} is accessible, also with mistakes`, async ({ page }) => {
+    await page.goto(name === "Sign in" ? "/sign-in" : "/sign-up");
+    await page.getByRole("main").getByRole("button", { name }).click();
+    await expect(page.getByText("Enter your email.")).toBeVisible();
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  });
+}
+
+test("the filters of the map are accessible", async ({ page }) => {
+  await page.goto("/?view=map&budget=100&open=1");
+  await expect(page.getByRole("alert")).toBeVisible();
+  await openMapFilters(page);
+  const panel = page.getByRole("dialog", { name: "Filters" });
+  if (await panel.isVisible()) await fadedIn(panel);
+
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations).toEqual([]);
+});
+
+for (const width of [undefined, 320, 768]) {
+  test(`the card of a place on the map is accessible and fits ${width ? `a ${width}px wide screen` : "the screen"}`, async ({ page }) => {
+    if (width) await page.setViewportSize({ width, height: 800 });
+    await useEmptyMap(page);
+    await page.goto("/?view=map&search=sisig");
+    await page.getByRole("region", { name: "Places" }).getByRole("button", { name: /^Kanto Kusina/ }).click();
+    const seeDetails = page.getByRole("link", { name: "See details" });
+    await expect(seeDetails).toBeVisible();
+    await fadedIn(page.locator("main"));
+
+    const { violations } = await new AxeBuilder({ page }).analyze();
+    expect(violations).toEqual([]);
+    const sidewaysScroll = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(sidewaysScroll).toBeLessThanOrEqual(0);
+  });
+}
 
 test("the panel with all reviews is accessible", async ({ page }) => {
   await page.goto("/restaurants/kanto-kusina");

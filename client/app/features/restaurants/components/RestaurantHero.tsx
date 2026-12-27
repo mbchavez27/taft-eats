@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { bannerPhotos, describeHours, formatPriceRange, type Restaurant } from "../domain/restaurant.domain";
+import { bannerPhotos, formatPriceRange, type Restaurant } from "../domain/restaurant.domain";
 import { usePhotoSwipe } from "../hooks/use-photo-swipe";
 import ClaimBadge from "./ClaimBadge";
 import PageArrows from "./PageArrows";
@@ -47,7 +47,7 @@ export default function RestaurantHero({ restaurant, backLink }: Props) {
               · {formatPriceRange(price)} · {cuisine}
             </p>
             <p className="mt-1 md:text-lg">
-              <span className={isOpen ? "" : "font-semibold"}>{describeHours(restaurant)}</span> · {walkMinutes} min walk
+              <span className={isOpen ? "" : "font-semibold"}>{restaurant.hoursText}</span> · {walkMinutes} min walk
             </p>
             {tags.length > 0 && (
               <ul className="mt-4 flex flex-wrap gap-2 text-sm font-medium">

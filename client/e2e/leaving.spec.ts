@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { expect, test } from "./fixtures";
+import { expect, searchFor, test } from "./fixtures";
 
 /** Counts page animations, which leave no trace once they end. */
 async function openRestaurant(page: Page) {
@@ -53,8 +53,7 @@ const waysOut: { name: string; leave: (page: Page) => Promise<void>; address: Re
   {
     name: "search",
     leave: async (page) => {
-      await page.getByRole("button", { name: "Search" }).click();
-      await page.getByRole("searchbox").fill("silog");
+      await searchFor(page, "silog");
       await page.keyboard.press("Enter");
     },
     address: /search=silog/,

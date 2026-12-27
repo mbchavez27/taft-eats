@@ -1,3 +1,5 @@
+import type { OpenNow, WeekHours } from "./hours.domain";
+
 export type PriceRange = Readonly<{ min: number; max: number }>;
 
 export type Location = Readonly<{ latitude: number; longitude: number }>;
@@ -18,7 +20,8 @@ export type StarCounts = readonly [number, number, number, number, number];
 /** Addresses of the same photo, 640, 1280 and 2560 pixels wide. */
 export type Photo = Readonly<{ small: string; medium: string; large: string }>;
 
-export type Restaurant = Readonly<{
+/** What we save about a place. */
+export type SavedRestaurant = Readonly<{
   id: string;
   name: string;
   cuisine: string;
@@ -32,9 +35,7 @@ export type Restaurant = Readonly<{
   whereToLook?: string;
   /** The building it is inside, when it is in a known one. */
   landmarkId?: string;
-  isOpen: boolean;
-  /** 24-hour time, such as "21:00". */
-  closesAt: string;
+  hours: WeekHours;
   /** Whether the owner looks after this page. Until then, anyone can add to the menu. */
   isClaimed: boolean;
   /** Short facts such as "Aircon", most useful first. */
@@ -49,14 +50,17 @@ export type Restaurant = Readonly<{
   photos?: readonly Photo[];
 }>;
 
+/** A place at this moment, because whether it is open changes with the time. */
+export type Restaurant = SavedRestaurant & OpenNow;
+
 /** More would make people swipe instead of read. */
-const maxBannerPhotos = 3;
+export const maxBannerPhotos = 3;
 
 export function bannerPhotos({ photos = [] }: Pick<Restaurant, "photos">): readonly Photo[] {
   return photos.slice(0, maxBannerPhotos);
 }
 
-const maxMenuPhotos = 10;
+export const maxMenuPhotos = 10;
 
 export function shownMenuPhotos({ menuPhotos }: Pick<Restaurant, "menuPhotos">): readonly Photo[] {
   return menuPhotos.slice(0, maxMenuPhotos);
@@ -74,15 +78,10 @@ export function formatPriceRange({ min, max }: PriceRange): string {
   return min === max ? formatPeso(min) : `${formatPeso(min)}–${pesoAmount.format(max)}`;
 }
 
-/** "21:00" becomes "9 PM", and "20:30" becomes "8:30 PM". */
-export function formatClosingTime(time: string): string {
-  const [hour = 0, minute = 0] = time.split(":").map(Number);
-  const minutes = minute === 0 ? "" : `:${String(minute).padStart(2, "0")}`;
-  return `${hour % 12 || 12}${minutes} ${hour < 12 ? "AM" : "PM"}`;
-}
-
-export function describeHours({ isOpen, closesAt }: Pick<Restaurant, "isOpen" | "closesAt">): string {
-  return isOpen ? `Open until ${formatClosingTime(closesAt)}` : "Closed";
+/** "1 place", "20 places" or "No places match". */
+export function describeMatches(count: number): string {
+  if (count === 0) return "No places match";
+  return `${count} ${count === 1 ? "place" : "places"}`;
 }
 
 export function summarizeFeed(restaurants: readonly Restaurant[]): FeedSummary | undefined {

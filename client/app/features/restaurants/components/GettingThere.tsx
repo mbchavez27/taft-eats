@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
 import type { IconType } from "react-icons";
 import { LuClock, LuFootprints, LuSignpost } from "react-icons/lu";
+import { describeWeek } from "../domain/hours.domain";
 import { describePlace, walksFrom, type Landmark } from "../domain/landmark.domain";
-import { describeHours, type Restaurant } from "../domain/restaurant.domain";
+import { type Restaurant } from "../domain/restaurant.domain";
 import DirectionsLinks from "./DirectionsLinks";
 import { partTitleStyle } from "./part-title-style";
 
@@ -32,7 +33,15 @@ export default function GettingThere({ restaurant, landmarks, map, route, isTooF
             </Detail>
           )}
           <Detail label="Hours" Icon={LuClock}>
-            {describeHours(restaurant)}
+            <p className={restaurant.isOpen ? "font-semibold text-primary" : "font-semibold"}>{restaurant.hoursText}</p>
+            <ul className="mt-1.5 space-y-1.5">
+              {describeWeek(restaurant.hours).map(({ days, times }) => (
+                <li key={days} className="flex flex-wrap justify-between gap-x-4">
+                  <span>{days}</span>
+                  <span className="text-ink-soft tabular-nums">{times}</span>
+                </li>
+              ))}
+            </ul>
           </Detail>
           {walks.length > 0 && (
             <Detail label="On foot" Icon={LuFootprints}>

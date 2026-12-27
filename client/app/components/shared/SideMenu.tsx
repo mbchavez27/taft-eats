@@ -1,5 +1,6 @@
-import { useEffect, type MouseEvent, type ReactNode } from "react";
+import { type MouseEvent, type ReactNode } from "react";
 import { LuMenu, LuX } from "react-icons/lu";
+import { useCloseOnLaptop } from "~/hooks/use-close-on-laptop";
 import { useDialog } from "~/hooks/use-modal";
 import NavTooltip from "./NavTooltip";
 
@@ -9,22 +10,13 @@ type Props = {
   account: ReactNode;
 };
 
-/** Matches `lg`, where the full navbar takes over. */
-const fullNavbar = "(min-width: 64rem)";
-
 /**
  * A burger icon that opens a sidebar from the right, for phones and tablets.
  * The browser's own dialog keeps the keyboard inside, closes on Escape and returns focus.
  */
 export default function SideMenu({ children, account }: Props) {
   const { dialogRef, open, close } = useDialog();
-
-  // Turning a tablet sideways can bring the full navbar back. An open sidebar would block it.
-  useEffect(() => {
-    const query = window.matchMedia(fullNavbar);
-    query.addEventListener("change", close);
-    return () => query.removeEventListener("change", close);
-  }, [close]);
+  useCloseOnLaptop(close);
 
   function handleClick(event: MouseEvent<HTMLDialogElement>) {
     const isBackdrop = event.target === event.currentTarget;

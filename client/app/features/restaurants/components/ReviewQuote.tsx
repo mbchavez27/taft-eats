@@ -1,6 +1,7 @@
+import FoodAvatar from "~/components/shared/FoodAvatar";
 import { formatReviewDate, type Review } from "../domain/review.domain";
-import FoodAvatar from "./FoodAvatar";
 import Stars from "./Stars";
+import StudentLink from "./StudentLink";
 
 type Props = {
   review: Review;
@@ -16,7 +17,7 @@ const featuredStyle =
 
 /** One review: the stars, then what they said, then who said it. */
 export default function ReviewQuote({ review, isFeatured = false }: Props) {
-  const { author, stars, text, date } = review;
+  const { authorId, author, stars, text, date } = review;
 
   return (
     <article className={isFeatured ? "flex h-full flex-col" : "md:grid md:grid-cols-[12rem_1fr] md:gap-x-8 lg:grid-cols-[14rem_1fr]"}>
@@ -29,10 +30,12 @@ export default function ReviewQuote({ review, isFeatured = false }: Props) {
         </p>
       </div>
       {/* At the bottom, so the names line up when the reviews are side by side. */}
-      <div className={`flex items-center gap-3 ${isFeatured ? "mt-auto pt-6" : "pt-4 md:col-start-1 md:row-start-1 md:self-start md:pt-0"}`}>
+      <div className={`relative flex items-start gap-3 ${isFeatured ? "mt-auto pt-6" : "pt-4 md:col-start-1 md:row-start-1 md:self-start md:pt-0"}`}>
         <FoodAvatar name={author} />
         <div className="min-w-0 text-[0.9375rem] leading-snug">
-          <p className="font-bold wrap-break-word">{author}</p>
+          <p className="font-bold wrap-break-word">
+            <StudentLink id={authorId} name={author} />
+          </p>
           <time dateTime={date} className="text-ink-soft tabular-nums">
             {formatReviewDate(date)}
           </time>

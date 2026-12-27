@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { formatReviewDate, happyPercent, numberFromName, reviewsOf, starShares, viewReviews, type Review } from "~/features/restaurants/domain/review.domain";
+import { averageStars, formatReviewDate, happyPercent, reviewsBy, reviewsOf, starShares, viewReviews, type Review } from "~/features/restaurants/domain/review.domain";
 import { sampleRestaurants } from "~/features/restaurants/mocks/restaurants";
 import { sampleReviews } from "~/features/restaurants/mocks/reviews";
 
 function review(id: string, restaurantId: string, date: string): Review {
-  return { id, restaurantId, author: "Ana R.", stars: 5, text: "Good.", date };
+  return { id, restaurantId, authorId: "ana", author: "Ana R.", stars: 5, text: "Good.", date };
 }
 
 describe("reviewsOf", () => {
@@ -62,22 +62,18 @@ describe("viewReviews", () => {
   });
 });
 
-describe("numberFromName", () => {
-  it("is always the same for the same name", () => expect(numberFromName("Ana R.")).toBe(numberFromName("Ana R.")));
-
-  it("is a whole number, also for an empty name or other letters", () => {
-    for (const name of ["", "Ñino", "李"]) expect(Number.isSafeInteger(numberFromName(name)) && numberFromName(name) >= 0, name).toBe(true);
+describe("reviewsBy", () => {
+  it("lists only what that person wrote, the last one first, also on the same day", () => {
+    const posted = [review("a", "x", "2026-11-01"), { ...review("b", "y", "2026-11-02"), authorId: "other-ana" }, review("c", "z", "2026-11-01"), review("d", "w", "2026-12-01")];
+    expect(reviewsBy("ana", posted).map(({ id }) => id)).toEqual(["d", "c", "a"]);
+    expect(posted.map(({ id }) => id)).toEqual(["a", "b", "c", "d"]);
   });
+});
 
-  it("spreads the sample names over the 12 foods and both colors", () => {
-    const names = [...new Set(sampleReviews.map(({ author }) => author))];
-    const uses = Array.from({ length: 12 }, (_, food) => names.filter((name) => numberFromName(name) % 12 === food).length);
-    const greens = names.filter((name) => Math.floor(numberFromName(name) / 12) % 2 === 0).length;
-
-    expect(Math.min(...uses)).toBeGreaterThan(0);
-    expect(Math.max(...uses)).toBeLessThan(names.length / 4);
-    expect(greens / names.length).toBeGreaterThan(0.3);
-    expect(greens / names.length).toBeLessThan(0.7);
+describe("averageStars", () => {
+  it("is the middle of all stars, or nothing without any", () => {
+    expect(averageStars([{ stars: 5 }, { stars: 4 }])).toBe(4.5);
+    expect(averageStars([])).toBeUndefined();
   });
 });
 

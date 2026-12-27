@@ -1,8 +1,11 @@
 import type { Review } from "../domain/review.domain";
+import { sampleStudentId } from "./students";
 import { sampleRestaurants } from "./restaurants";
 
+type UnsignedReview = Omit<Review, "authorId">;
+
 /** Written for one place each. */
-const writtenReviews: readonly Review[] = [
+const writtenReviews: readonly UnsignedReview[] = [
   {
     id: "kanto-kusina-1",
     restaurantId: "kanto-kusina",
@@ -391,7 +394,7 @@ const authors = [
 const dayMs = 24 * 60 * 60 * 1000;
 
 /** Older reviews that bring a place up to the numbers in its rating. */
-function fillerReviews({ id, rating }: (typeof sampleRestaurants)[number]): readonly Review[] {
+function fillerReviews({ id, rating }: (typeof sampleRestaurants)[number]): readonly UnsignedReview[] {
   if (!rating) return [];
   const written = writtenReviews.filter((review) => review.restaurantId === id);
   const oldest = Math.min(...written.map((review) => Date.parse(review.date)));
@@ -413,4 +416,7 @@ function fillerReviews({ id, rating }: (typeof sampleRestaurants)[number]): read
 }
 
 /** Made-up reviews by made-up students. Replace with API data once the backend exists. */
-export const sampleReviews: readonly Review[] = [...writtenReviews, ...sampleRestaurants.flatMap(fillerReviews)];
+export const sampleReviews: readonly Review[] = [...writtenReviews, ...sampleRestaurants.flatMap(fillerReviews)].map((review) => ({
+  ...review,
+  authorId: sampleStudentId(review.author),
+}));

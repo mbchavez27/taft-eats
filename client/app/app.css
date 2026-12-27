@@ -19,6 +19,9 @@
   --font-sans: "Inter Variable", sans-serif;
 }
 
+/* Wide and tall enough for a card with a photo on top of a map. */
+@custom-variant roomy (@media (min-width: 48rem) and (min-height: 42rem));
+
 /* Stretches with the screen and keeps about 87% of it for content. Lines every section up with the navbar. */
 @utility page-container {
   padding-inline: --spacing(5);
@@ -304,6 +307,92 @@
 
 :root[data-full-width]::view-transition-new(restaurant-body) {
   animation: rise 320ms 180ms var(--page-ease) both;
+}
+
+/* The account page. The profile grows in on its green band, and the rest rises after it. */
+@keyframes profile-arrives {
+  from {
+    opacity: 0;
+    scale: 0.94;
+  }
+}
+
+::view-transition-new(account-profile) {
+  animation: profile-arrives 350ms 100ms var(--page-ease) both;
+}
+
+::view-transition-new(account-body) {
+  animation: rise 320ms 180ms var(--page-ease) both;
+}
+
+::view-transition-old(account-profile),
+::view-transition-old(account-body) {
+  animation: disappear 100ms ease-out both;
+}
+
+/* Two views that trade places: sign in and the list are on the left, sign up and the map on the right.
+   Each view has its own name and each direction its own fade, because of Safari. See the note at the top. */
+@keyframes left-arrives {
+  from {
+    opacity: 0;
+    translate: -2.5rem 0;
+  }
+}
+
+@keyframes left-leaves {
+  to {
+    opacity: 0;
+    translate: -2.5rem 0;
+  }
+}
+
+@keyframes right-arrives {
+  from {
+    opacity: 0;
+    translate: 2.5rem 0;
+  }
+}
+
+@keyframes right-leaves {
+  to {
+    opacity: 0;
+    translate: 2.5rem 0;
+  }
+}
+
+::view-transition-old(sign-in-page),
+::view-transition-old(list-view) {
+  animation: left-leaves 150ms ease-in both;
+}
+
+::view-transition-new(sign-in-page),
+::view-transition-new(list-view) {
+  animation: left-arrives 350ms 100ms var(--page-ease) both;
+}
+
+::view-transition-old(sign-up-page),
+::view-transition-old(map-view) {
+  animation: right-leaves 150ms ease-in both;
+}
+
+::view-transition-new(sign-up-page),
+::view-transition-new(map-view) {
+  animation: right-arrives 350ms 100ms var(--page-ease) both;
+}
+
+/* Turning a page of landmarks or places. No wider than the space beside the cards on phones. */
+@keyframes turn-next {
+  from {
+    opacity: 0;
+    translate: 1.25rem 0;
+  }
+}
+
+@keyframes turn-previous {
+  from {
+    opacity: 0;
+    translate: -1.25rem 0;
+  }
 }
 
 /* The navbar stays on top and just switches, or its icons would show twice. */
