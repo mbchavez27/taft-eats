@@ -1,6 +1,7 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { LuArrowUpDown, LuX } from "react-icons/lu";
 import { lineButtonStyle } from "~/components/shared/button-style";
+import AddRestaurant from "../components/AddRestaurant";
 import FeaturedRow from "../components/FeaturedRow";
 import FeedSummaryLine from "../components/FeedSummaryLine";
 import LandmarkBar from "../components/LandmarkBar";
@@ -9,6 +10,7 @@ import MapView from "../components/MapView";
 import PageArrows from "../components/PageArrows";
 import RestaurantFilters from "../components/RestaurantFilters";
 import RestaurantGrid from "../components/RestaurantGrid";
+import RestaurantLink from "../components/RestaurantLink";
 import SelectMenu from "../components/SelectMenu";
 import { pageOfPlaces } from "../domain/feed-pages.domain";
 import { addressForView, parseFeedView } from "../domain/feed-view.domain";
@@ -28,6 +30,7 @@ import { summarizeFeed, type Restaurant } from "../domain/restaurant.domain";
 import { useFilterParams } from "../hooks/use-filter-params";
 import { useIsSwitchingView } from "../hooks/use-is-switching-view";
 import { usePageTurn } from "../hooks/use-page-turn";
+import { addRestaurant } from "../hooks/use-restaurants";
 import { useRowScroll } from "../hooks/use-row-scroll";
 import { useVisitorLocation, type VisitorLocation } from "../hooks/use-visitor-location";
 
@@ -36,6 +39,7 @@ type Props = { restaurants: readonly Restaurant[]; landmarks: readonly Landmark[
 export default function RestaurantFeed({ restaurants, landmarks }: Props) {
   const filtersRef = useRef<HTMLDivElement>(null);
   const placesTitleRef = useRef<HTMLHeadingElement>(null);
+  const [added, setAdded] = useState<Restaurant>();
   const cuisines = listCuisines(restaurants);
   const { params, changeParam, clearFilters } = useFilterParams();
   const shownLandmarks = landmarksWithFood(landmarks, restaurants);
@@ -56,6 +60,11 @@ export default function RestaurantFeed({ restaurants, landmarks }: Props) {
   const { visitor, ask } = useVisitorLocation();
   const featured = pickFeatured(restaurants, landmarks, landmark, visitor);
   const scroll = useRowScroll(isBrowsing ? featured.title : undefined);
+
+  function handleAdd(addedBy: string, restaurant: Restaurant) {
+    addRestaurant(addedBy, restaurant);
+    setAdded(restaurant);
+  }
 
   function handleClear() {
     clearFilters();
@@ -140,13 +149,18 @@ export default function RestaurantFeed({ restaurants, landmarks }: Props) {
             action={featured.help && <LocationButton help={featured.help} onAsk={ask} />}
           />
         )}
-        {summary && (
-          <section aria-labelledby="all-places">
-            <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-4">
+        {/* Also without any matches, because that is when someone misses a place. */}
+        <section aria-labelledby={summary && "all-places"}>
+          <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-4">
+            {summary && (
               <h2 ref={placesTitleRef} id="all-places" tabIndex={-1} className="scroll-mt-20 rounded-md text-xl md:text-2xl font-bold tracking-tight">
                 {isFiltered ? "Matching places" : "All places"}
               </h2>
-              <div className="-mr-1.5 lg:-mr-2">
+            )}
+            {/* Phones have no room beside the title, so there these get their own line. */}
+            <div className="-mr-1.5 flex basis-full flex-wrap items-center justify-between gap-x-5 sm:basis-auto lg:-mr-2">
+              <AddRestaurant restaurants={restaurants} landmarks={landmarks} onAdd={handleAdd} />
+              {summary && (
                 <SelectMenu
                   label="Sort by"
                   name="sort"
@@ -155,19 +169,33 @@ export default function RestaurantFeed({ restaurants, landmarks }: Props) {
                   options={sortOptions}
                   onChange={(value) => changeParam("sort", value)}
                 />
-              </div>
+              )}
             </div>
+          </div>
+          {/* Always there, so screen readers notice when it gets words. The new card can be on another page, so it has a link. */}
+          <p role="status" className="font-medium text-primary not-empty:mt-2">
+            {added && (
+              <>
+                Added {added.name}.{" "}
+                <RestaurantLink restaurantId={added.id} className="rounded-md underline underline-offset-4 outline-primary hover:text-ink">
+                  See <span className="sr-only">{added.name}</span>
+                  <span aria-hidden="true">it</span>
+                </RestaurantLink>
+              </>
+            )}
+          </p>
+          {summary && (
             <div className="mt-2 md:mt-3">
               {/* A new grid for every page, so the animation plays each time. */}
               <RestaurantGrid key={page} restaurants={places} search={filters.search} turn={turn} />
             </div>
-            {pageCount > 1 && (
-              <div className="mt-6 flex justify-center">
-                <PageArrows of="page of places" page={page} pageCount={pageCount} onChange={handlePageChange} />
-              </div>
-            )}
-          </section>
-        )}
+          )}
+          {pageCount > 1 && (
+            <div className="mt-6 flex justify-center">
+              <PageArrows of="page of places" page={page} pageCount={pageCount} onChange={handlePageChange} />
+            </div>
+          )}
+        </section>
       </div>
     </div>
   );

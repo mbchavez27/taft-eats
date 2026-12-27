@@ -7,7 +7,9 @@ import {
   sampleYourDishes,
   sampleYourRestaurants,
   sampleYourReviews,
+  useRestaurants,
   useYourDishes,
+  useYourRestaurants,
   useYourReviews,
   YourDishes,
   YourRestaurants,
@@ -36,19 +38,21 @@ export function clientLoader() {
 
 export default function Account() {
   const name = useAccount()?.name;
+  const restaurants = useRestaurants(sampleRestaurants);
   const posted = useYourReviews(name);
   // Their own come first, then the made-up ones. One review per place, like everywhere else.
   const reviews = [...posted, ...sampleYourReviews.filter((sample) => !posted.some(({ restaurantId }) => restaurantId === sample.restaurantId))];
   const dishes = [...useYourDishes(name), ...sampleYourDishes];
+  const added = [...useYourRestaurants(name), ...sampleYourRestaurants];
 
   return (
     <main>
       <AccountPage
-        numbers={{ reviews: reviews.length, averageStars: averageStars(reviews), dishes: dishes.length, restaurants: sampleYourRestaurants.length }}
+        numbers={{ reviews: reviews.length, averageStars: averageStars(reviews), dishes: dishes.length, restaurants: added.length }}
         posts={[
-          { title: "Your reviews", list: <YourReviews reviews={reviews} restaurants={sampleRestaurants} /> },
-          { title: "Dishes you added", list: <YourDishes dishes={dishes} restaurants={sampleRestaurants} /> },
-          { title: "Restaurants you added", list: <YourRestaurants restaurants={sampleYourRestaurants} /> },
+          { title: "Your reviews", list: <YourReviews reviews={reviews} restaurants={restaurants} /> },
+          { title: "Dishes you added", list: <YourDishes dishes={dishes} restaurants={restaurants} /> },
+          { title: "Restaurants you added", list: <YourRestaurants restaurants={added} /> },
         ]}
         onRename={renameYourPosts}
       />

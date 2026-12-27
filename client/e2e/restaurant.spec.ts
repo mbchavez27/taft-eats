@@ -175,10 +175,10 @@ test("anyone signed in can add an item to the menu of a place not claimed yet", 
 
   await open.click();
   await form.getByLabel("Name", { exact: true }).fill("Turon");
-  await form.getByLabel("Group", { exact: true }).selectOption("New group");
-  await form.getByLabel("Name of the new group").fill("Sweets");
+  await form.getByLabel("Food type", { exact: true }).selectOption("New type");
+  await form.getByLabel("Food type", { exact: true }).fill("Sweets");
   await form.getByRole("button", { name: "Add to menu" }).click();
-  await expect(form.getByText("Enter a whole number from 1 to 99,999.")).toBeVisible();
+  await expect(form.getByText("Whole pesos, 5 to 10,000.")).toBeVisible();
   await expect(form.getByLabel("Price")).toBeFocused();
 
   await form.getByLabel("Price").fill("25");

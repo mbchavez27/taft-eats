@@ -91,7 +91,6 @@ export default function WriteReviewDialog({ placeName, firstStars, firstText, on
               Cancel
             </button>
           </div>
-          <p className="mt-4 text-sm text-ink-soft">Only a preview for now. It disappears when you reload.</p>
         </div>
       </form>
     </dialog>

@@ -11,6 +11,7 @@ export { averageStars } from "./domain/review.domain";
 export { favoriteFood, findStudent, firstNameOf, reviewingSince } from "./domain/student.domain";
 export { renameYourPosts } from "./hooks/rename-your-posts";
 export { useYourDishes } from "./hooks/use-menu";
+export { findAddedRestaurant, useRestaurants, useYourRestaurants } from "./hooks/use-restaurants";
 export { useYourReviews } from "./hooks/use-reviews";
 export { sampleLandmarks } from "./mocks/landmarks";
 export { sampleRestaurants } from "./mocks/restaurants";

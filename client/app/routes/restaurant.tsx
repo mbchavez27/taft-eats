@@ -2,11 +2,13 @@ import { LuArrowRight } from "react-icons/lu";
 import { data, isRouteErrorResponse, Link } from "react-router";
 import { arrowIconStyle, solidButtonStyle } from "~/components/shared/button-style";
 import {
+  findAddedRestaurant,
   findRestaurant,
   RestaurantPage,
   sampleLandmarks,
   sampleRestaurants,
   sampleReviews,
+  useRestaurants,
 } from "~/features/restaurants";
 import type { Route } from "./+types/restaurant";
 
@@ -28,7 +30,14 @@ export function loader({ params }: Route.LoaderArgs) {
   return { restaurant };
 }
 
+/** Places added since the page was loaded are only in this browser tab. Remove once the backend saves them. */
+export async function clientLoader({ params, serverLoader }: Route.ClientLoaderArgs) {
+  const added = findAddedRestaurant(params.restaurantId);
+  return added ? { restaurant: added } : serverLoader();
+}
+
 export default function Restaurant({ loaderData }: Route.ComponentProps) {
+  const restaurants = useRestaurants(sampleRestaurants);
   const { restaurant } = loaderData;
 
   return (
@@ -39,7 +48,7 @@ export default function Restaurant({ loaderData }: Route.ComponentProps) {
         restaurant={restaurant}
         reviews={sampleReviews}
         landmarks={sampleLandmarks}
-        restaurants={sampleRestaurants}
+        restaurants={restaurants}
       />
     </main>
   );

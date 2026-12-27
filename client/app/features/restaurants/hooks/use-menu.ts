@@ -10,7 +10,8 @@ const changedMenus = createTabStore<readonly MenuGroup[]>();
 /** By place, group and dish, which is only once on a menu. */
 const addedDishes = createTabStore<AddedDish>();
 
-function addDish(dish: AddedDish) {
+/** Remembers who added a dish. Its menu is kept with its place. */
+export function addDish(dish: AddedDish) {
   addedDishes.set(`${dish.restaurantId}/${dish.groupName}/${dish.item.name}`, dish);
 }
 

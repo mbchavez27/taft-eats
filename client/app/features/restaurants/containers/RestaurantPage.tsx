@@ -25,7 +25,7 @@ import { useReviews } from "../hooks/use-reviews";
 import { useRoute } from "../hooks/use-route";
 
 // The map library is large, so it stays out of the page's own code. Without it, a short message takes its place.
-const PlaceMap = lazy(() => import("../components/PlaceMap").catch(() => ({ default: MapMissing })));
+const PlaceMap = lazy(() => import("../components/PlaceMap").catch(() => ({ default: () => <MapMissing /> })));
 
 const mapSpace = <div className={`rounded-md bg-line/60 ${placeMapSize}`} />;
 

@@ -84,7 +84,7 @@ export function isAroundTaft(location: Location, landmarks: readonly Landmark[])
 
 /** Where a place is in words: "Inside SM Green Taft" or "Near DLSU, De La Salle University". */
 export function describePlace(
-  { landmarkId, location }: Restaurant,
+  { landmarkId, location }: Pick<Restaurant, "landmarkId" | "location">,
   landmarks: readonly Landmark[],
 ): string | undefined {
   const building = landmarks.find(({ id }) => id === landmarkId);
@@ -134,6 +134,6 @@ export function placesNear({ id, location }: Pick<Restaurant, "id" | "location">
 }
 
 /** An estimate, because streets are longer than a straight line. */
-function minutesBetween(a: Location, b: Location): number {
+export function minutesBetween(a: Location, b: Location): number {
   return walkingMinutes(metersBetween(a, b) * 1.3);
 }

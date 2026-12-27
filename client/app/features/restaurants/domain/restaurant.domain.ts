@@ -50,13 +50,13 @@ export type Restaurant = Readonly<{
 }>;
 
 /** More would make people swipe instead of read. */
-const maxBannerPhotos = 3;
+export const maxBannerPhotos = 3;
 
 export function bannerPhotos({ photos = [] }: Pick<Restaurant, "photos">): readonly Photo[] {
   return photos.slice(0, maxBannerPhotos);
 }
 
-const maxMenuPhotos = 10;
+export const maxMenuPhotos = 10;
 
 export function shownMenuPhotos({ menuPhotos }: Pick<Restaurant, "menuPhotos">): readonly Photo[] {
   return menuPhotos.slice(0, maxMenuPhotos);

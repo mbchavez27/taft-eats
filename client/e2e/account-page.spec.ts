@@ -81,8 +81,8 @@ test("lists the dishes they added, also under a new name", async ({ page }) => {
   const form = page.getByRole("dialog", { name: "Add an item" });
   await form.getByLabel("Name", { exact: true }).fill("Lugaw with egg");
   await form.getByLabel("Price in pesos").fill("45");
-  if (await form.getByLabel("Group", { exact: true }).isVisible()) await form.getByLabel("Group", { exact: true }).selectOption("New group");
-  await form.getByLabel("Name of the new group").fill("Merienda");
+  await form.getByLabel("Food type", { exact: true }).selectOption("New type");
+  await form.getByLabel("Food type", { exact: true }).fill("Merienda");
   await form.getByRole("button", { name: "Add to menu" }).click();
   await expect(form).toBeHidden();
   await viewAccount(page);
