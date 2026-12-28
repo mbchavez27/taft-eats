@@ -24,12 +24,12 @@ export default function AddRestaurant({ restaurants, landmarks, onAdd }: Props) 
   const buttonRef = useRef<HTMLButtonElement>(null);
   const account = useAccount();
   const errand = useErrand("restaurant");
-  const [isAdding, setIsAdding] = useState(false);
-  // After signing in, it goes on by itself.
-  const isOpen = isAdding || (account !== undefined && errand !== undefined);
+  const [isOpen, setIsOpen] = useState(false);
+  // After signing in, it goes on by itself, and stays open if their session ends.
+  if (account && errand && !isOpen) setIsOpen(true);
 
   function handleClose() {
-    setIsAdding(false);
+    setIsOpen(false);
     finishErrand();
     // Safari doesn't return to a button that was tapped.
     buttonRef.current?.focus({ preventScroll: true });
@@ -37,7 +37,7 @@ export default function AddRestaurant({ restaurants, landmarks, onAdd }: Props) 
 
   return (
     <>
-      <button ref={buttonRef} type="button" aria-haspopup="dialog" onClick={() => setIsAdding(true)} className={lineButtonStyle}>
+      <button ref={buttonRef} type="button" aria-haspopup="dialog" onClick={() => setIsOpen(true)} className={lineButtonStyle}>
         <LuPlus aria-hidden="true" className="size-4 shrink-0" />
         Add a restaurant
       </button>

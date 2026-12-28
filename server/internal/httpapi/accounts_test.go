@@ -92,7 +92,7 @@ func TestAccountAnswers(t *testing.T) {
 			// Only the last one is from our own host.
 			request.Header.Set("X-Forwarded-For", "1.2.3.4, 9.9.9.9")
 			response := httptest.NewRecorder()
-			New(fakeStore{}, accounts, &fakePosting{}, Options{SecureCookies: true, SampleSignIn: true}, slog.New(slog.DiscardHandler)).ServeHTTP(response, request)
+			New(fakeStore{}, accounts, &fakePosting{}, &fakePhotos{}, Options{SecureCookies: true, SampleSignIn: true}, slog.New(slog.DiscardHandler)).ServeHTTP(response, request)
 
 			if accounts.asked != test.asked {
 				t.Errorf("asked %q, want %q", accounts.asked, test.asked)
@@ -124,7 +124,7 @@ func TestOnRealSite(t *testing.T) {
 			request := httptest.NewRequestWithContext(t.Context(), http.MethodPost, test.path, strings.NewReader("{}"))
 			request.Header.Set("Sec-Fetch-Site", test.from)
 			response := httptest.NewRecorder()
-			New(fakeStore{}, accounts, &fakePosting{}, Options{SecureCookies: true}, slog.New(slog.DiscardHandler)).ServeHTTP(response, request)
+			New(fakeStore{}, accounts, &fakePosting{}, &fakePhotos{}, Options{SecureCookies: true}, slog.New(slog.DiscardHandler)).ServeHTTP(response, request)
 			if response.Code != test.status || accounts.asked != "" {
 				t.Errorf("got status %d and asked %q", response.Code, accounts.asked)
 			}

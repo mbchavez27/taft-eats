@@ -30,6 +30,7 @@ async function addKuyas(page: Page) {
   await form.getByLabel("Priciest meal").fill("150");
   await form.getByLabel("Opens at").fill("10:00");
   await form.getByLabel("Closes at").fill("23:00");
+  await expect(form.getByRole("status").filter({ hasText: "are saved" })).toHaveCount(2);
   // Tests are as fast as bots, so the form asks them to press again.
   await expect(async () => {
     await form.getByRole("button", { name: "Add restaurant" }).click({ timeout: 500 });
@@ -53,7 +54,7 @@ test("adds a place that people can open", async ({ page, context }) => {
   await expect(page.getByText("Pork sinigang")).toBeVisible();
   await expect(page.getByRole("button", { name: /^Open menu page/ })).toHaveCount(2);
   await expect(page.getByText("Inside Agno Food Court")).toBeVisible();
-  await expect.poll(() => page.locator('img[src^="blob:"]').first().evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+  await expect.poll(() => page.locator('img[src^="/photos/"]').first().evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
   await expect(page.getByText("Stall 30")).toBeVisible();
 
   // The server doesn't have it yet, so whoever adds to it hears that.

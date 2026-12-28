@@ -8,6 +8,9 @@ services:
     environment:
       APP_ENV: test
       DATABASE_URL: postgres://test:test@db:5432/taft_eats_test?sslmode=disable
+    # Only in memory, like the database. For the user that the server runs as.
+    tmpfs:
+      - /data/photos:uid=65532,gid=65532
     ports:
       - "127.0.0.1:8081:8080"
     depends_on:

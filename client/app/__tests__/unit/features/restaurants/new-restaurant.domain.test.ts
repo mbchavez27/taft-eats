@@ -5,7 +5,8 @@ import { readNewRestaurant, type NewRestaurantFields } from "~/features/restaura
 import type { SavedRestaurant } from "~/features/restaurants/domain/restaurant.domain";
 import type { Landmark } from "~/features/restaurants/domain/landmark.domain";
 
-const photo = { small: "blob:a", medium: "blob:a", large: "blob:a" };
+const picked = { key: "a", url: "blob:a", id: "one" };
+const photo = { small: "/photos/one/small", medium: "/photos/one/medium", large: "/photos/one/large" };
 const agno = { latitude: 14.5677, longitude: 120.9911 };
 const dlsu = { latitude: 14.5648, longitude: 120.9932 };
 const landmarks: readonly Landmark[] = [
@@ -20,8 +21,8 @@ function everyDay(opens: string, closes: string): HoursFields {
 const typed: NewRestaurantFields = {
   name: "  Kuya's   Grill ",
   cuisine: "filipino",
-  photos: [photo],
-  menuPhotos: [photo],
+  photos: [picked],
+  menuPhotos: [picked],
   dishes: [{ name: " Lomi ", type: "Noodles and pasta", price: "₱85" }],
   buildingId: "agno",
   whereToLook: "Beside the gate",
@@ -62,6 +63,12 @@ describe("readNewRestaurant", () => {
       isClaimed: false,
       hours: dayNames.map(() => ({ opens: "08:00", closes: "21:00" })),
     });
+  });
+
+  it("waits for every photo", () => {
+    const sending = { key: "b", url: "blob:b" };
+    expect(Object.keys(mistakes({ photos: [picked, sending] }))).toEqual(["photos"]);
+    expect(Object.keys(mistakes({ menuPhotos: [picked, { ...sending, problem: "No connection." }] }))).toEqual(["menuPhotos"]);
   });
 
   it("can be outside a building, and measures the walk from campus to the pin", () => {

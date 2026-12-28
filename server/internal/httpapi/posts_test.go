@@ -57,7 +57,7 @@ func TestPosting(t *testing.T) {
 			request := httptest.NewRequestWithContext(t.Context(), test.method, test.path, strings.NewReader(test.sent))
 			request.AddCookie(&http.Cookie{Name: "session", Value: "mine"})
 			response := httptest.NewRecorder()
-			New(fakeStore{}, &fakeAccounts{}, posting, Options{}, slog.New(slog.DiscardHandler)).ServeHTTP(response, request)
+			New(fakeStore{}, &fakeAccounts{}, posting, &fakePhotos{}, Options{}, slog.New(slog.DiscardHandler)).ServeHTTP(response, request)
 
 			if posting.asked != test.asked {
 				t.Errorf("asked %q, want %q", posting.asked, test.asked)

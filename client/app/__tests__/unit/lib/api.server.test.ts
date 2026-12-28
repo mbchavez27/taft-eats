@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { readFromApi, readOwnFromApi, sendToApi } from "~/lib/api.server";
+import { readFromApi, readOwnFromApi, readPhotoFromApi, sendPhotoToApi, sendToApi } from "~/lib/api.server";
 
 const fetchFake = vi.fn<typeof fetch>();
 
@@ -89,5 +89,61 @@ describe("sendToApi", () => {
   it("says so when nothing answers", async () => {
     fetchFake.mockRejectedValue(new TypeError("fetch failed"));
     expect(await sendToApi(signedIn, "POST", "/sessions")).toMatchObject({ data: { problem: "This didn't work. Try again in a minute." }, init: { status: 503 } });
+  });
+});
+
+describe("sendPhotoToApi", () => {
+  function photo(headers: Record<string, string> = {}) {
+    return new Request("http://localhost/photos", { method: "POST", body: "sisig", headers: { Cookie: "session=secret", ...headers } });
+  }
+
+  it("passes the photo on with who sends it, and gives the id", async () => {
+    fetchFake.mockResolvedValue(Response.json({ id: "one" }, { status: 201 }));
+    const response = await sendPhotoToApi(photo());
+    expect(response.status).toBe(201);
+    expect(await response.json()).toEqual({ id: "one" });
+    const [address, options] = fetchFake.mock.calls[0] ?? [];
+    expect(address).toBe("http://127.0.0.1:8080/photos");
+    expect(new Headers(options?.headers).get("Cookie")).toBe("session=secret");
+    expect(await new Response(options?.body).text()).toBe("sisig");
+  });
+
+  it("refuses a heavy one without asking", async () => {
+    const response = await sendPhotoToApi(photo({ "Content-Length": String(10 * 1024 * 1024 + 1) }));
+    expect(response.status).toBe(422);
+    expect(await response.json()).toEqual({ mistakes: { photo: "A photo can be up to 10 MB." } });
+    expect(fetchFake).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    [422, { mistakes: { photo: "Not a photo." } }, { mistakes: { photo: "Not a photo." } }],
+    [401, { error: "Sign in first." }, { isSignedOut: true }],
+    [429, { error: "Enough." }, { problem: "Enough." }],
+    [500, { error: "secret details" }, { problem: "This didn't work. Try again in a minute." }],
+  ])("turns a %i into words", async (status, body, answer) => {
+    fetchFake.mockResolvedValue(Response.json(body, { status }));
+    const response = await sendPhotoToApi(photo());
+    expect(response.status).toBe(status);
+    expect(await response.json()).toEqual(answer);
+  });
+});
+
+describe("readPhotoFromApi", () => {
+  it("lets browsers keep a photo, and never guess what it is", async () => {
+    fetchFake.mockResolvedValue(new Response("jpeg", { headers: { "Cache-Control": "public, immutable" } }));
+    const response = await readPhotoFromApi("../me", "small");
+    expect(fetchFake.mock.calls[0]?.[0]).toBe("http://127.0.0.1:8080/photos/..%2Fme/small");
+    expect(Object.fromEntries(response.headers)).toEqual({ "cache-control": "public, immutable", "content-type": "image/jpeg", "x-content-type-options": "nosniff" });
+    expect(await response.text()).toBe("jpeg");
+  });
+
+  it.each([
+    [404, 404],
+    [500, 503],
+  ])("turns a %i into %i", async (status, shown) => {
+    fetchFake.mockResolvedValue(new Response("details", { status }));
+    const response = await readPhotoFromApi("one", "small");
+    expect(response.status).toBe(shown);
+    expect(await response.text()).toBe("");
   });
 });

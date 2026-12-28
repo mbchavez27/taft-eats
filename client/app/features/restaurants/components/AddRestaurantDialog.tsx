@@ -15,8 +15,9 @@ import { dayNames } from "../domain/hours.domain";
 import type { HoursFields } from "../domain/new-hours.domain";
 import { noBuilding, readNewRestaurant, type NewRestaurantFields, type NewRestaurantMistakes } from "../domain/new-restaurant.domain";
 import { listCuisines } from "../domain/restaurant-filters.domain";
-import { maxBannerPhotos, maxMenuPhotos, type Location, type Photo, type Restaurant, type SavedRestaurant } from "../domain/restaurant.domain";
-import { forgetRestaurantDraft, keepRestaurantDraft, readRestaurantDraft } from "../hooks/new-restaurant-draft";
+import { maxBannerPhotos, maxMenuPhotos, type Location, type Restaurant, type SavedRestaurant } from "../domain/restaurant.domain";
+import { forgetRestaurantDraft, keepRestaurantDraft, photoListsOf, readRestaurantDraft } from "../hooks/new-restaurant-draft";
+import { usePickedPhotos } from "../hooks/use-picked-photos";
 import AddRestaurantHeader from "./AddRestaurantHeader";
 import ChoiceBox from "./ChoiceBox";
 import DishRows, { readDishRows } from "./DishRows";
@@ -51,15 +52,16 @@ const pairStyle = "grid grid-cols-1 gap-x-6 gap-y-6 sm:grid-cols-2 lg:gap-x-8";
 export default function AddRestaurantDialog({ personId, restaurants, landmarks, onAdd, onClose }: AddRestaurantDialogProps) {
   const titleId = useId();
   const { dialogRef, close } = useModal();
-  const [{ words, photos: chosen }] = useState(() => readRestaurantDraft(personId));
+  const [words] = useState(() => readRestaurantDraft(personId));
+  const lists = photoListsOf(personId);
+  const photos = usePickedPhotos(lists.photos);
+  const menuPhotos = usePickedPhotos(lists.menuPhotos);
   const [mistakes, setMistakes] = useState<NewRestaurantMistakes>({});
   const [buildingId, setBuildingId] = useState(words?.buildingId ?? "");
-  const [photos, setPhotos] = useState<readonly Photo[]>(chosen?.photos ?? []);
-  const [menuPhotos, setMenuPhotos] = useState<readonly Photo[]>(chosen?.menuPhotos ?? []);
   const [pin, setPin] = useState(words?.pin);
   const [hours, setHours] = useState<HoursFields>(words?.hours ?? everyDay);
   const formRef = useRef<HTMLFormElement>(null);
-  const stopDraft = useFormDraft(formRef, (typed) => keepRestaurantDraft(personId, readFields(typed)));
+  const stopDraft = useFormDraft(formRef, (typed) => keepRestaurantDraft(personId, readWords(typed)));
   const openedAt = useRef(0);
   const trapRef = useRef<HTMLInputElement>(null);
   const [isSuspicious, setIsSuspicious] = useState(false);
@@ -71,12 +73,10 @@ export default function AddRestaurantDialog({ personId, restaurants, landmarks, 
     if (!words) openedAt.current = Date.now();
   }, [words]);
 
-  function readFields(typed: FormData): NewRestaurantFields {
+  function readWords(typed: FormData): Omit<NewRestaurantFields, "photos" | "menuPhotos"> {
     return {
       name: readBox(typed, "name"),
       cuisine: readBox(typed, "cuisine"),
-      photos,
-      menuPhotos,
       dishes: readDishRows(typed),
       cheapest: readBox(typed, "cheapest"),
       priciest: readBox(typed, "priciest"),
@@ -104,7 +104,8 @@ export default function AddRestaurantDialog({ personId, restaurants, landmarks, 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
-    const result = readNewRestaurant(readFields(new FormData(form)), { restaurants, landmarks });
+    const fields = { ...readWords(new FormData(form)), photos: photos.photos, menuPhotos: menuPhotos.photos };
+    const result = readNewRestaurant(fields, { restaurants, landmarks });
 
     if (result.ok) {
       const trap = trapRef.current;
@@ -157,9 +158,8 @@ export default function AddRestaurantDialog({ personId, restaurants, landmarks, 
             hint={`Up to ${maxBannerPhotos}. The first one is the cover.`}
             of="photo"
             max={maxBannerPhotos}
-            photos={photos}
+            picked={photos}
             mistake={mistakes.photos}
-            onChange={setPhotos}
           />
         </Part>
         <Part title="Menu" Icon={LuUtensils} description="What people can order, and what a meal costs.">
@@ -168,9 +168,8 @@ export default function AddRestaurantDialog({ personId, restaurants, landmarks, 
             hint={`The printed menu or the board, up to ${maxMenuPhotos}.`}
             of="menu picture"
             max={maxMenuPhotos}
-            photos={menuPhotos}
+            picked={menuPhotos}
             mistake={mistakes.menuPhotos}
-            onChange={setMenuPhotos}
           />
           <DishRows first={words?.dishes} mistakes={mistakes.dishes} />
           <div className="grid grid-cols-1 gap-x-4 gap-y-6 min-[20rem]:grid-cols-2 sm:gap-x-6 lg:gap-x-8">

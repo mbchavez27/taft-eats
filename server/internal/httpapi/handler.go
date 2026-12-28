@@ -37,13 +37,14 @@ type api struct {
 	store    Store
 	accounts Accounts
 	posting  Posting
+	photos   Photos
 	options  Options
 	log      *slog.Logger
 }
 
 // New gives the handler of every address.
-func New(store Store, accounts Accounts, posting Posting, options Options, log *slog.Logger) http.Handler {
-	a := api{store: store, accounts: accounts, posting: posting, options: options, log: log}
+func New(store Store, accounts Accounts, posting Posting, photos Photos, options Options, log *slog.Logger) http.Handler {
+	a := api{store: store, accounts: accounts, posting: posting, photos: photos, options: options, log: log}
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", a.health)
 	mux.HandleFunc("GET /landmarks", a.landmarks)
@@ -60,6 +61,8 @@ func New(store Store, accounts Accounts, posting Posting, options Options, log *
 	mux.HandleFunc("GET /me/posts", a.myPosts)
 	mux.HandleFunc("PUT /restaurants/{id}/review", a.postReview)
 	mux.HandleFunc("POST /restaurants/{id}/dishes", a.addDish)
+	mux.HandleFunc("POST /photos", a.addPhoto)
+	mux.HandleFunc("GET /photos/{id}/{size}", a.photo)
 	if options.SampleSignIn {
 		mux.HandleFunc("POST /sessions/sample", a.signInAsSample)
 	}
@@ -147,7 +150,12 @@ func (a api) fail(w http.ResponseWriter, r *http.Request, err error) {
 		a.send(w, r, http.StatusTooManyRequests, errorBody{Error: "Too many tries. Wait a while, then try again."})
 		return
 	}
-	a.log.ErrorContext(r.Context(), "request failed", "path", r.URL.Path, "error", err)
+	level := slog.LevelError
+	if r.Context().Err() != nil {
+		// They left before the end, such as in the middle of sending a photo.
+		level = slog.LevelInfo
+	}
+	a.log.Log(r.Context(), level, "request failed", "path", r.URL.Path, "error", err)
 	a.send(w, r, http.StatusInternalServerError, errorBody{Error: "Something went wrong. Try again."})
 }
 

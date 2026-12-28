@@ -7,13 +7,19 @@ const apiUrl = process.env.API_URL ?? "http://127.0.0.1:8080";
 /** Longer than this, people are better off with a message. */
 const timeoutMs = 5000;
 
+/** A phone with a bad connection needs a while to send a large photo. */
+const photoTimeoutMs = 5 * 60 * 1000;
+
+/** The same as in the browser and in Go. */
+const maxPhotoBytes = 10 * 1024 * 1024;
+
 /** Who asks, from which site, and from where. Go needs these to let people in and keep others out. */
 const passedOn = ["Cookie", "Sec-Fetch-Site", "X-Forwarded-For"];
 
 type Path = `/${string}`;
 
-async function ask(path: Path, options: RequestInit = {}): Promise<Response | undefined> {
-  return fetch(`${apiUrl}${path}`, { ...options, signal: AbortSignal.timeout(timeoutMs) }).catch((error: unknown) => {
+async function ask(path: Path, options: RequestInit = {}, waitMs = timeoutMs): Promise<Response | undefined> {
+  return fetch(`${apiUrl}${path}`, { ...options, signal: AbortSignal.timeout(waitMs) }).catch((error: unknown) => {
     console.error(`No answer from the server for ${path}`, error);
     return undefined;
   });
@@ -53,15 +59,38 @@ export async function sendToApi(request: Request, method: "POST" | "PUT" | "PATC
     const session = response.headers.get("Set-Cookie");
     return data<FormAnswer>({ isDone: true }, session === null ? {} : { headers: { "Set-Cookie": session } });
   }
+  return data(await explain(response), { status: response?.status ?? 503 });
+}
+
+/** Why our Go server said no, for people. */
+async function explain(response: Response | undefined): Promise<FormAnswer> {
   if (response?.status === 422) {
     const { mistakes } = (await response.json()) as { mistakes: FormMistakes };
-    return data<FormAnswer>({ mistakes }, { status: 422 });
+    return { mistakes };
   }
-  if (response?.status === 401) return data<FormAnswer>({ isSignedOut: true }, { status: 401 });
+  if (response?.status === 401) return { isSignedOut: true };
   // Both come with words for people: too many today, and a menu that isn't theirs to change.
   if (response?.status === 429 || response?.status === 409) {
     const { error } = (await response.json()) as { error: string };
-    return data<FormAnswer>({ problem: error }, { status: response.status });
+    return { problem: error };
   }
-  return data<FormAnswer>({ problem: "This didn't work. Try again in a minute." }, { status: response?.status ?? 503 });
+  return { problem: "This didn't work. Try again in a minute." };
+}
+
+/** Passes a photo on while it still comes in, so large ones never wait in our memory. */
+export async function sendPhotoToApi(request: Request): Promise<Response> {
+  if (Number(request.headers.get("Content-Length")) > maxPhotoBytes) return Response.json({ mistakes: { photo: "A photo can be up to 10 MB." } }, { status: 422 });
+  // Node only sends something that is still coming in with `duplex`, which the types don't know yet.
+  const options: RequestInit & { duplex: "half" } = { method: "POST", headers: headersOf(request), body: request.body, duplex: "half" };
+  const response = await ask("/photos", options, photoTimeoutMs);
+  if (response?.ok) return Response.json(await response.json(), { status: 201 });
+  return Response.json(await explain(response), { status: response?.status ?? 503 });
+}
+
+/** A photo that someone added, as a file. */
+export async function readPhotoFromApi(id: string, size: string): Promise<Response> {
+  const response = await ask(`/photos/${encodeURIComponent(id)}/${encodeURIComponent(size)}`, {}, photoTimeoutMs);
+  if (!response?.ok) return new Response(null, { status: response?.status === 404 ? 404 : 503 });
+  const headers = { "Content-Type": "image/jpeg", "X-Content-Type-Options": "nosniff", "Cache-Control": response.headers.get("Cache-Control") ?? "no-cache" };
+  return new Response(response.body, { headers });
 }

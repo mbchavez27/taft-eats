@@ -2,7 +2,8 @@ import { metersBetween } from "./distance.domain";
 import { readHours, type HoursFields, type HoursMistakes } from "./new-hours.domain";
 import { isAroundTaft, minutesBetween, type Landmark } from "./landmark.domain";
 import { addToMenu, readNewItem, type NewItemMistakes } from "./menu-item.domain";
-import { formatPeso, type Location, type MenuGroup, type Photo, type SavedRestaurant } from "./restaurant.domain";
+import { readPickedPhotos, type PickedPhoto } from "./new-photo.domain";
+import { formatPeso, type Location, type MenuGroup, type SavedRestaurant } from "./restaurant.domain";
 import { findNonsense } from "./real-answer.domain";
 import { isSameName, readPrice, tidy, wrongPrice } from "./typed-text";
 
@@ -13,8 +14,8 @@ export const noBuilding = "none";
 export type NewRestaurantFields = Readonly<{
   name: string;
   cuisine: string;
-  photos: readonly Photo[];
-  menuPhotos: readonly Photo[];
+  photos: readonly PickedPhoto[];
+  menuPhotos: readonly PickedPhoto[];
   dishes: readonly Readonly<{ name: string; type: string; price: string }>[];
   cheapest: string;
   priciest: string;
@@ -58,8 +59,10 @@ export function readNewRestaurant(fields: NewRestaurantFields, { restaurants, la
   const max = readPrice(fields.priciest);
   const week = readHours(fields.hours);
   const building = landmarks.find(({ id, kind }) => kind === "building" && id === fields.buildingId);
-  const { pin, photos } = fields;
-  const [firstMenuPhoto, ...otherMenuPhotos] = fields.menuPhotos;
+  const { pin } = fields;
+  const { photos, mistake: photosMistake } = readPickedPhotos(fields.photos, "Add at least one photo.");
+  const { photos: menuPhotos, mistake: menuPhotosMistake } = readPickedPhotos(fields.menuPhotos, "Add at least one picture of the menu.");
+  const [firstMenuPhoto, ...otherMenuPhotos] = menuPhotos;
   const pinMistake = findPinMistake(pin, building, landmarks);
   const { menu, mistakes: dishMistakes } = readDishes(fields.dishes);
   const nameMistake = name === "" ? "Enter the name of the place." : findNonsense(name);
@@ -77,7 +80,8 @@ export function readNewRestaurant(fields: NewRestaurantFields, { restaurants, la
     nameMistake ||
     twin ||
     cuisineMistake ||
-    photos.length === 0 ||
+    photosMistake ||
+    menuPhotosMistake ||
     !firstMenuPhoto ||
     dishMistakes ||
     min === undefined ||
@@ -95,8 +99,8 @@ export function readNewRestaurant(fields: NewRestaurantFields, { restaurants, la
         ...(nameMistake && { name: nameMistake }),
         ...(twin && { name: `${twin.name} is already here.` }),
         ...(cuisineMistake && { cuisine: cuisineMistake }),
-        ...(photos.length === 0 && { photos: "Add at least one photo." }),
-        ...(!firstMenuPhoto && { menuPhotos: "Add at least one picture of the menu." }),
+        ...(photosMistake && { photos: photosMistake }),
+        ...(menuPhotosMistake && { menuPhotos: menuPhotosMistake }),
         ...(dishMistakes && { dishes: dishMistakes }),
         ...(min === undefined && { cheapest: wrongPrice }),
         ...(max === undefined && { priciest: wrongPrice }),

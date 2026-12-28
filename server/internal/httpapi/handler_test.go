@@ -100,7 +100,7 @@ func TestAnswers(t *testing.T) {
 	for name, test := range tests {
 		t.Run(name, func(t *testing.T) {
 			response := httptest.NewRecorder()
-			New(test.store, nil, nil, Options{}, slog.New(slog.DiscardHandler)).ServeHTTP(response, httptest.NewRequestWithContext(t.Context(), test.method, test.path, http.NoBody))
+			New(test.store, nil, nil, &fakePhotos{}, Options{}, slog.New(slog.DiscardHandler)).ServeHTTP(response, httptest.NewRequestWithContext(t.Context(), test.method, test.path, http.NoBody))
 			if response.Code != test.status {
 				t.Errorf("got status %d, want %d", response.Code, test.status)
 			}

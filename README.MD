@@ -42,7 +42,7 @@ docker compose up --build
 
 Then open http://localhost:3000. The server is at http://127.0.0.1:8080/healthz, only on your computer. If something else uses a port, change it in `.env`.
 
-The database keeps its data between runs, and also the first password. `docker compose down --volumes` deletes both.
+The database keeps its data between runs, and also the first password. `docker compose down --volumes` deletes both, and the photos people added.
 
 To look at the database in the browser:
 
@@ -51,6 +51,12 @@ docker compose up --detach adminer
 ```
 
 Then open http://127.0.0.1:8082/?pgsql=db&username=taft_eats&db=taft_eats and sign in with the password from `.env`. Changes there are real and can't be undone. `docker compose stop adminer` turns it off.
+
+### Photos
+
+They go in a Docker volume, which needs no setup. To keep them at Cloudflare R2, or anywhere else that speaks S3, fill in the `S3_` lines of `.env` and set `PHOTO_STORE=s3`. Photos don't move by themselves when you switch, so copy the files over first, with the same names.
+
+The server saves every photo again as JPEG in three sizes, without hidden details such as where it was taken. Photos that never become part of a place are deleted after two days.
 
 ## Check it
 
@@ -78,7 +84,7 @@ No test can touch your own data or the real site. Each kind has its own place to
 |---|---|---|
 | Unit | Are the rules right? | nothing else. The client's can't even use the network |
 | Mock | Does it ask for the right thing, and handle every answer? | a fake server or database, in the test itself |
-| Integration | Is the right data saved and found? | a new Postgres for every test, from `internal/testdb` |
+| Integration | Is the right data saved and found? | a new Postgres for every test, from `internal/testdb`, and a new S3 storage |
 | Browser | Does the whole site work? | `docker-compose.test.yml`, with its database only in memory |
 
 Rules belong in unit tests, not in the slower ones. Only get a database from `internal/testdb`, never from `DATABASE_URL`.
@@ -91,4 +97,4 @@ GitHub runs all of these on every push to `dev` and `main`, and every pull reque
 
 Once a change is on `main` and every check passed, GitHub builds the server and publishes it as `ghcr.io/mbchavez27/taft-eats-server`. `latest` is the newest one, and each also has the full id of its commit as a tag, for going back. If one check fails, nothing is published.
 
-It needs `DATABASE_URL`, and brings the tables up to date by itself when it starts. Nothing runs it on a real site yet, because there is no host.
+It needs `DATABASE_URL`, a volume at `/data/photos` or the `S3_` settings, and at least 1 GB of memory for opening large photos. It brings the tables up to date by itself when it starts. Nothing runs it on a real site yet, because there is no host.

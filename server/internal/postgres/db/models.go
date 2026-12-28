@@ -58,6 +58,12 @@ type OpeningHour struct {
 	Closes       pgtype.Time
 }
 
+type Photo struct {
+	ID      uuid.UUID
+	AddedBy pgtype.UUID
+	AddedAt time.Time
+}
+
 type Restaurant struct {
 	ID          string
 	Name        string
@@ -80,6 +86,7 @@ type RestaurantPhoto struct {
 	Kind         string
 	Position     int32
 	Photo        string
+	PhotoID      pgtype.UUID
 }
 
 type Review struct {

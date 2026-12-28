@@ -5,6 +5,8 @@ export default [
   route("restaurants/:restaurantId", "routes/restaurant.tsx"),
   route("restaurants/:restaurantId/review", "routes/restaurant-review.tsx"),
   route("restaurants/:restaurantId/dishes", "routes/restaurant-dishes.tsx"),
+  route("photos", "routes/photos.tsx"),
+  route("photos/:photoId/:size", "routes/photo.tsx"),
   route("students/:studentId", "routes/student.tsx"),
   route("account", "routes/account.tsx"),
   route("account/password", "routes/account-password.tsx"),

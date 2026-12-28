@@ -39,14 +39,16 @@ test("a half-filled restaurant is still there after closing it and after a reloa
     await expect(form.getByLabel("Building").locator("option:checked")).toHaveText("Agno Food Court");
     await expect(form.getByLabel("Where to look (optional)")).toHaveValue("Stall 30");
     await expect(form.getByText(/^Pinned\./)).toBeVisible();
+    // Still a real picture, not a broken one.
+    await expect.poll(() => form.getByAltText("Chosen 1").evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
   }
+
+  await expect(form.getByRole("status").filter({ hasText: "Your photos are saved" })).toBeAttached();
 
   await page.keyboard.press("Escape");
   await expect(form).toBeHidden();
   await page.getByRole("button", { name: "Add a restaurant" }).click();
   await expectEverything();
-  // Still a real picture, not a broken one.
-  await expect.poll(() => form.getByAltText("Chosen 1").evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
 
   // Without closing it first.
   await page.reload();
