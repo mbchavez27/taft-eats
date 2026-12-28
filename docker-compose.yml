@@ -41,5 +41,17 @@ services:
       timeout: 3s
       retries: 30
 
+  # A web page for looking at the database. Only starts when asked for by name. Never on the real site.
+  adminer:
+    image: adminer:5
+    profiles: [tools]
+    environment:
+      ADMINER_DEFAULT_SERVER: db
+    ports:
+      - "127.0.0.1:${ADMINER_PORT:-8082}:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
 volumes:
   db_data:

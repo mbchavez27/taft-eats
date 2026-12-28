@@ -44,6 +44,14 @@ Then open http://localhost:3000. The server is at http://127.0.0.1:8080/healthz,
 
 The database keeps its data between runs, and also the first password. `docker compose down --volumes` deletes both.
 
+To look at the database in the browser:
+
+```bash
+docker compose up --detach adminer
+```
+
+Then open http://127.0.0.1:8082/?pgsql=db&username=taft_eats&db=taft_eats and sign in with the password from `.env`. Changes there are real and can't be undone. `docker compose stop adminer` turns it off.
+
 ## Check it
 
 In `client`:
