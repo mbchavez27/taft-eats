@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import {
   isRouteErrorResponse,
   Links,
@@ -8,14 +9,19 @@ import {
   type ShouldRevalidateFunctionArgs,
 } from "react-router";
 
+import LoadingLine from "~/components/shared/LoadingLine";
 import Navbar from "~/components/shared/Navbar";
+import Notice from "~/components/shared/Notice";
 import PageBackdrop from "~/components/shared/PageBackdrop";
+import TryAgainButton from "~/components/shared/TryAgainButton";
 import { AccountLink, isSentToSignIn, SideAccount, type Account } from "~/features/account";
 import { RestaurantSearch, ViewMenu, ViewSwitch, type Landmark, type SavedRestaurant } from "~/features/restaurants";
 import { useIsFullWidth } from "~/hooks/use-is-full-width";
 import { useSwipeBack } from "~/hooks/use-swipe-back";
 import type { Route } from "./+types/root";
 import { readFromApi, readOwnFromApi } from "./lib/api.server";
+import { keepTrying } from "./lib/connection";
+import { prefetchPages } from "./lib/prefetch-pages";
 import { styleGuardScript } from "./lib/security-headers";
 import { startOfMinute } from "./lib/start-of-minute";
 import "./app.css";
@@ -28,6 +34,10 @@ export async function loader({ request }: Route.LoaderArgs) {
     readFromApi<readonly Landmark[]>("/landmarks"),
   ]);
   return { now: startOfMinute(Date.now()), account, restaurants, landmarks };
+}
+
+export function clientLoader({ request, serverLoader }: Route.ClientLoaderArgs) {
+  return keepTrying(() => serverLoader(), request.signal);
 }
 
 /** After that, the browser has its own clock, and keeps all this until someone signs in or out, or changes their profile. */
@@ -71,6 +81,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
         >
           {children}
         </div>
+        <LoadingLine />
+        <Notice />
         <ScrollRestoration />
         <Scripts />
       </body>
@@ -80,22 +92,18 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
 export default function App() {
   useSwipeBack();
+  useEffect(prefetchPages, []);
   return <Outlet />;
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
-  let message = "Oops!";
-  let details = "An unexpected error occurred.";
+  const isMissing = isRouteErrorResponse(error) && error.status === 404;
+  const message = isMissing ? "404" : "This page couldn't load";
+  let details = isMissing ? "The requested page could not be found." : "Check your connection and try again.";
   let stack: string | undefined;
 
   if (isRouteErrorResponse(error)) {
-    message = error.status === 404 ? "404" : "Error";
-    details =
-      error.status === 404
-        ? "The requested page could not be found."
-        : error.status === 503
-          ? "Taft Eats isn't available right now. Try again in a minute."
-          : error.statusText || details;
+    if (error.status === 503) details = "Taft Eats isn't available right now. Try again in a minute.";
   } else if (import.meta.env.DEV && error && error instanceof Error) {
     details = error.message;
     stack = error.stack;
@@ -106,6 +114,11 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
       <title>{`${message} | Taft Eats`}</title>
       <h1 className="text-[1.75rem] leading-tight font-bold tracking-tight md:text-[2rem]">{message}</h1>
       <p className="mt-1 text-[0.9375rem] text-ink-soft">{details}</p>
+      {!isMissing && (
+        <div className="mt-5">
+          <TryAgainButton />
+        </div>
+      )}
       {stack && (
         <pre className="w-full p-4 overflow-x-auto">
           <code>{stack}</code>

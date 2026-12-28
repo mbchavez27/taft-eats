@@ -10,6 +10,8 @@ type Props = {
   "aria-describedby": string | undefined;
   /** What the answer is called in the form, chosen or typed. */
   name: string;
+  /** What they answered before, if anything. */
+  first?: string;
   prompt: string;
   options: readonly string[];
   /** The last option, for an answer that isn't on the list. */
@@ -23,9 +25,9 @@ type Props = {
 const other = "other".padEnd(100);
 
 /** A dropdown that turns into a box to type in, for an answer that isn't on its list. */
-export default function ChoiceBox({ name, prompt, options, otherLabel, example, maxLength, ...box }: Props) {
+export default function ChoiceBox({ name, first = "", prompt, options, otherLabel, example, maxLength, ...box }: Props) {
   const slotRef = useRef<HTMLDivElement>(null);
-  const [choice, setChoice] = useState("");
+  const [choice, setChoice] = useState(() => (first === "" || options.includes(first) ? first : other));
   const isTyping = choice === other;
 
   function change(next: string) {
@@ -38,7 +40,7 @@ export default function ChoiceBox({ name, prompt, options, otherLabel, example, 
     <div ref={slotRef} className="relative">
       {isTyping ? (
         <>
-          <input {...box} name={name} maxLength={maxLength} placeholder={example} autoComplete="off" className={`h-11 pr-12 placeholder:text-ink-soft ${boxStyle}`} />
+          <input {...box} name={name} defaultValue={options.includes(first) ? "" : first} maxLength={maxLength} placeholder={example} autoComplete="off" className={`h-11 pr-12 placeholder:text-ink-soft ${boxStyle}`} />
           <button
             type="button"
             aria-label="Back to the list"

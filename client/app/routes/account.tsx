@@ -14,6 +14,7 @@ import {
   YourReviews,
 } from "~/features/restaurants";
 import { readOwnFromApi, sendToApi } from "~/lib/api.server";
+import { keepTrying, sendForm } from "~/lib/connection";
 import { readBox } from "~/lib/read-box";
 import type { Route } from "./+types/account";
 
@@ -29,11 +30,19 @@ export async function loader({ request }: Route.LoaderArgs) {
   return (await readOwnFromApi<OwnAccount>(request, "/me")) ? null : redirect(signInForAccount);
 }
 
+export function clientLoader({ request, serverLoader }: Route.ClientLoaderArgs) {
+  return keepTrying(() => serverLoader(), request.signal);
+}
+
 /** Edits the profile. */
 export async function action({ request }: Route.ActionArgs) {
   const typed = await request.formData();
   const answer = await sendToApi(request, "PATCH", "/me", { name: readBox(typed, "name"), bio: readBox(typed, "bio") });
   return answer.init?.status === 401 ? redirect(signInForAccount) : answer;
+}
+
+export function clientAction({ serverAction }: Route.ClientActionArgs) {
+  return sendForm(() => serverAction());
 }
 
 export default function Account({ matches }: Route.ComponentProps) {

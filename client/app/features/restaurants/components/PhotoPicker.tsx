@@ -4,6 +4,9 @@ import Field from "~/components/shared/Field";
 import { minPhotoSide, photoTypes, pickPhotos } from "../domain/new-photo.domain";
 import type { Photo } from "../domain/restaurant.domain";
 
+/** Which file each address came from, to notice the same one twice, also after the form was closed. */
+const fileOf = new Map<string, string>();
+
 type Props = {
   label: string;
   hint: string;
@@ -18,8 +21,6 @@ type Props = {
 /** A few photos from the phone, with a small look at each. Dropping files on the box works too. */
 export default function PhotoPicker({ label, hint, of, max, photos, mistake, onChange }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
-  /** Which file each address came from, to notice the same one twice. */
-  const fileOf = useRef(new Map<string, string>());
   const [fileMistake, setFileMistake] = useState<string>();
 
   async function handlePick(event: ChangeEvent<HTMLInputElement>) {
@@ -27,7 +28,7 @@ export default function PhotoPicker({ label, hint, of, max, photos, mistake, onC
     const files = [...(input.files ?? [])];
     // So the same file can be picked again after removing it.
     input.value = "";
-    const seen = new Set(photos.map(({ small }) => fileOf.current.get(small)));
+    const seen = new Set(photos.map(({ small }) => fileOf.get(small)));
     const fresh = files.filter((file) => !seen.has(keyOf(file)) && seen.add(keyOf(file)));
     const { taken, mistake: problem } = pickPhotos(fresh, max - photos.length, max);
     const checks = await Promise.all(taken.map(isUsablePhoto));
@@ -39,7 +40,7 @@ export default function PhotoPicker({ label, hint, of, max, photos, mistake, onC
     // Stays in this browser tab. The backend will make the three sizes.
     const added = usable.map((file) => {
       const url = URL.createObjectURL(file);
-      fileOf.current.set(url, keyOf(file));
+      fileOf.set(url, keyOf(file));
       return { small: url, medium: url, large: url };
     });
     onChange((current) => [...current, ...added].slice(0, max));
@@ -47,6 +48,7 @@ export default function PhotoPicker({ label, hint, of, max, photos, mistake, onC
 
   function handleRemove(photo: Photo) {
     URL.revokeObjectURL(photo.small);
+    fileOf.delete(photo.small);
     setFileMistake(undefined);
     onChange(photos.filter((other) => other !== photo));
     // The button is gone, so continue at the box.

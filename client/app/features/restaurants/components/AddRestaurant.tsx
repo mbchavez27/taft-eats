@@ -52,6 +52,7 @@ export default function AddRestaurant({ restaurants, landmarks, onAdd }: Props) 
       {isOpen && account && (
         <Suspense fallback={null}>
           <AddRestaurantDialog
+            personId={account.id}
             restaurants={restaurants}
             landmarks={landmarks}
             onAdd={(restaurant) => onAdd(account.id, restaurant)}

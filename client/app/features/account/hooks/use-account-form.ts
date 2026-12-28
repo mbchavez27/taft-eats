@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState, type RefObject, type SubmitEvent } from "react";
 import { useFetcher } from "react-router";
+import { useIsSlow } from "~/hooks/use-is-slow";
 import type { FormAnswer, FormMistakes } from "~/lib/form-answer";
 
 type AccountForm = Readonly<{
   formRef: RefObject<HTMLFormElement | null>;
   mistakes: FormMistakes;
   problem: string | undefined;
+  /** The answer takes longer than a moment. */
+  isBusy: boolean;
   /** Once it is saved and the page shows it. */
   isDone: boolean;
   handleSubmit: (event: SubmitEvent<HTMLFormElement>) => void;
@@ -18,6 +21,7 @@ export function useAccountForm(address: string, findMistakes: (typed: FormData) 
   /** Found here, so nothing was sent. */
   const [found, setFound] = useState<FormMistakes>();
   const answer = found ? { mistakes: found } : fetcher.data;
+  const isBusy = useIsSlow(fetcher.state !== "idle");
   const refused = fetcher.data?.mistakes;
 
   useEffect(() => {
@@ -40,6 +44,7 @@ export function useAccountForm(address: string, findMistakes: (typed: FormData) 
     formRef,
     mistakes: answer?.mistakes ?? {},
     problem: answer?.problem,
+    isBusy,
     isDone: fetcher.state === "idle" && answer?.isDone === true,
     handleSubmit,
   };

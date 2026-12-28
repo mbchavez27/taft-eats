@@ -1,8 +1,10 @@
 import { LuArrowRight } from "react-icons/lu";
 import { isRouteErrorResponse, Link } from "react-router";
-import { arrowIconStyle, solidButtonStyle } from "~/components/shared/button-style";
+import { arrowIconStyle, solidButtonStyle, tallSandButtonStyle } from "~/components/shared/button-style";
+import TryAgainButton from "~/components/shared/TryAgainButton";
 import { findAddedRestaurant, RestaurantPage, useRestaurant, useRestaurants, type Review, type SavedRestaurant } from "~/features/restaurants";
 import { readFromApi } from "~/lib/api.server";
+import { keepTrying } from "~/lib/connection";
 import type { Route } from "./+types/restaurant";
 
 /** Read by the root layout: the page covers the photo at the sides. */
@@ -27,9 +29,9 @@ export async function loader({ params }: Route.LoaderArgs) {
 }
 
 /** Places added since the page was loaded are only in this browser tab. Remove once the backend saves them. */
-export async function clientLoader({ params, serverLoader }: Route.ClientLoaderArgs) {
+export async function clientLoader({ params, request, serverLoader }: Route.ClientLoaderArgs) {
   const added = findAddedRestaurant(params.restaurantId);
-  return added ? { restaurant: added, reviews: [] } : serverLoader();
+  return added ? { restaurant: added, reviews: [] } : keepTrying(() => serverLoader(), request.signal);
 }
 
 export default function Restaurant({ loaderData, matches }: Route.ComponentProps) {
@@ -62,13 +64,13 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
       <p className="mt-2 text-ink-soft">
         {isMissing ? "It may have closed, or the link may be wrong." : "Check your connection and try again."}
       </p>
-      <Link
-        to="/"
-        className={`mt-5 text-[0.9375rem] ${solidButtonStyle}`}
-      >
-        See all restaurants
-        <LuArrowRight aria-hidden="true" className={arrowIconStyle} />
-      </Link>
+      <div className="mt-5 flex flex-wrap gap-3">
+        {!isMissing && <TryAgainButton />}
+        <Link to="/" className={isMissing ? solidButtonStyle : tallSandButtonStyle}>
+          See all restaurants
+          <LuArrowRight aria-hidden="true" className={arrowIconStyle} />
+        </Link>
+      </div>
     </main>
   );
 }

@@ -7,19 +7,9 @@ type Person = Readonly<{ id: string; name: string }>;
 
 /** By place and person, so everyone has their own. */
 const postedReviews = createTabStore<Review>();
-const drafts = createTabStore<string>();
 
 function keyOf(restaurantId: string, personId: string): string {
   return `${restaurantId}/${personId}`;
-}
-
-/** Words someone typed but didn't post, so closing the window by accident loses nothing. Nobody else gets them. */
-export function readDraft(restaurantId: string, personId: string): string | undefined {
-  return drafts.get(keyOf(restaurantId, personId));
-}
-
-export function keepDraft(restaurantId: string, personId: string, text: string) {
-  drafts.set(keyOf(restaurantId, personId), text);
 }
 
 /** The reviews and rating of a place, with the ones written since the page was loaded. `yours` is only from the person who is signed in. */
@@ -32,7 +22,6 @@ export function useReviews({ id, rating }: Pick<Restaurant, "id" | "rating">, sa
   function post(author: Person, stars: number, text: string) {
     const key = keyOf(id, author.id);
     postedReviews.set(key, { id: `new-${key}`, restaurantId: id, authorId: author.id, author: author.name, stars, text, date: dayInManila(new Date()) });
-    drafts.set(key, undefined);
   }
 
   return { ...posted.reduce((all, review) => addReview(all, review), saved), yours, post };

@@ -1,5 +1,6 @@
 import { LuUserRoundPlus } from "react-icons/lu";
 import { boxStyle } from "~/components/shared/box-style";
+import BusyIcon from "~/components/shared/BusyIcon";
 import { solidButtonStyle, tiltIconStyle } from "~/components/shared/button-style";
 import Field from "~/components/shared/Field";
 import { useIsBrowser } from "~/hooks/use-is-browser";
@@ -13,7 +14,7 @@ import PasswordField from "./PasswordField";
 /** A new account with any email, for people from every school. `AuthPage` goes on once they are in. */
 export default function SignUpForm() {
   const isBrowser = useIsBrowser();
-  const { formRef, mistakes, problem, handleSubmit } = useAccountForm("/sign-up", (typed) =>
+  const { formRef, mistakes, problem, isBusy, handleSubmit } = useAccountForm("/sign-up", (typed) =>
     findSignUpMistakes({ name: readBox(typed, "name"), email: readBox(typed, "email"), password: readBox(typed, "password") }),
   );
 
@@ -27,10 +28,12 @@ export default function SignUpForm() {
         {(box) => <input {...box} name="email" type="email" autoComplete="email" maxLength={254} className={`h-11 ${boxStyle}`} />}
       </Field>
       <PasswordField kind="new-password" hint={`At least ${minPasswordLength} characters`} mistake={mistakes.password} />
-      <FormProblem>{problem}</FormProblem>
+      <FormProblem isBusy={isBusy}>{problem}</FormProblem>
       {/* Off until our code runs, which shows what to fix. */}
       <button type="submit" disabled={!isBrowser} className={`w-full cursor-pointer ${solidButtonStyle}`}>
-        <LuUserRoundPlus aria-hidden="true" className={tiltIconStyle} />
+        <BusyIcon isBusy={isBusy}>
+          <LuUserRoundPlus aria-hidden="true" className={tiltIconStyle} />
+        </BusyIcon>
         Sign up
       </button>
     </form>

@@ -5,7 +5,7 @@ import { solidButtonStyle, tallSandButtonStyle } from "~/components/shared/butto
 import Field from "~/components/shared/Field";
 import { closeButtonStyle, windowStyle } from "~/components/shared/window-style";
 import { useModal } from "~/hooks/use-modal";
-import { describeLength, readNewReview, type NewReviewMistakes } from "../domain/new-review.domain";
+import { describeLength, readNewReview, type NewReviewMistakes, type NewReviewFields } from "../domain/new-review.domain";
 import { partTitleStyle } from "./part-title-style";
 import StarPicker from "./StarPicker";
 
@@ -14,7 +14,7 @@ type Props = {
   /** Absent when someone started with the words. */
   firstStars?: number;
   firstText: string;
-  onType: (text: string) => void;
+  onType: (typed: NewReviewFields) => void;
   onPost: (stars: number, text: string) => void;
   onClose: () => void;
 };
@@ -63,6 +63,7 @@ export default function WriteReviewDialog({ placeName, firstStars, firstText, on
           mistake={mistakes.stars}
           onChange={(choice) => {
             setStars(choice);
+            onType({ stars: choice, text });
             setMistakes({ text: mistakes.text });
           }}
         />
@@ -76,7 +77,7 @@ export default function WriteReviewDialog({ placeName, firstStars, firstText, on
               onChange={(event) => {
                 setText(event.target.value);
                 setMistakes({ stars: mistakes.stars });
-                onType(event.target.value);
+                onType({ stars, text: event.target.value });
               }}
               className={`min-h-28 resize-y py-2.5 leading-relaxed ${boxStyle}`}
             />

@@ -3,9 +3,10 @@ import { LuPencil } from "react-icons/lu";
 import { lineButtonStyle } from "~/components/shared/button-style";
 import FoodAvatar from "~/components/shared/FoodAvatar";
 import { finishErrand, SignInDialog, useAccount, useErrand } from "~/features/account";
+import { forgetDraft, keepDraft, readDraft } from "~/lib/draft";
+import type { NewReviewFields } from "../domain/new-review.domain";
 import type { Restaurant } from "../domain/restaurant.domain";
 import type { Review } from "../domain/review.domain";
-import { keepDraft, readDraft } from "../hooks/use-reviews";
 import { partTitleStyle } from "./part-title-style";
 import StarButtons from "./StarButtons";
 import Stars from "./Stars";
@@ -29,6 +30,8 @@ export default function WriteReview({ restaurant, isFirst, yours, onPost }: Prop
   const [news, setNews] = useState("");
   // After signing in, it goes on with the stars they had tapped.
   const opened = started ?? (account && errand);
+  const draftKey = `review/${id}/${account?.id}`;
+  const draft = opened && account && readDraft<NewReviewFields>(draftKey);
 
   function handleClose() {
     const stars = opened?.stars ?? 0;
@@ -99,11 +102,12 @@ export default function WriteReview({ restaurant, isFirst, yours, onPost }: Prop
         (account ? (
           <WriteReviewDialog
             placeName={name}
-            firstStars={opened.stars}
-            firstText={readDraft(id, account.id) ?? yours?.text ?? ""}
-            onType={(text) => keepDraft(id, account.id, text)}
+            firstStars={opened.stars ?? draft?.stars}
+            firstText={draft?.text ?? yours?.text ?? ""}
+            onType={(typed) => keepDraft(draftKey, typed)}
             onPost={(stars, text) => {
               onPost(account, stars, text);
+              forgetDraft(draftKey);
               setNews(yours ? "Your changes are in." : "Thanks! Your review is in.");
             }}
             onClose={handleClose}

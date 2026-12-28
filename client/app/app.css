@@ -87,6 +87,16 @@
   }
 }
 
+/* The next page is on its way. */
+@keyframes loading-line {
+  from {
+    translate: -100% 0;
+  }
+  to {
+    translate: 100% 0;
+  }
+}
+
 /* A star that gets chosen, or pointed at. */
 @keyframes star-pop {
   from {

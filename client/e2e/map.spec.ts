@@ -167,7 +167,7 @@ test("small screens list the places below the map, and picking one goes up to it
 
 test("says so when nothing matches", async ({ page }) => {
   await page.goto("/?view=map&search=nothing-like-this");
-  await expect(page.getByRole("status").filter({ visible: true })).toHaveText("No places match");
+  await expect(page.getByRole("status").filter({ visible: true, hasText: /./ })).toHaveText("No places match");
 });
 
 test("filters sit beside the map on laptops, and in a panel on small screens", async ({ page }) => {

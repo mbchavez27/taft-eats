@@ -1,6 +1,7 @@
 import { LuArrowRight, LuCalendarDays, LuGraduationCap, LuUtensils } from "react-icons/lu";
 import { isRouteErrorResponse, Link } from "react-router";
-import { arrowIconStyle, solidButtonStyle } from "~/components/shared/button-style";
+import { arrowIconStyle, solidButtonStyle, tallSandButtonStyle } from "~/components/shared/button-style";
+import TryAgainButton from "~/components/shared/TryAgainButton";
 import { InformationRows, ProfileLayout } from "~/features/account";
 import {
   averageStars,
@@ -18,6 +19,7 @@ import {
   type Student as PublicStudent,
 } from "~/features/restaurants";
 import { readFromApi } from "~/lib/api.server";
+import { keepTrying } from "~/lib/connection";
 import type { Route } from "./+types/student";
 
 /** Read by the root layout: the page covers the photo at the sides. */
@@ -33,8 +35,8 @@ export async function loader({ params }: Route.LoaderArgs) {
 }
 
 /** Reviews written since the page was loaded are only in this browser tab. Remove once the server saves them. */
-export async function clientLoader({ serverLoader }: Route.ClientLoaderArgs) {
-  const { student } = await serverLoader();
+export async function clientLoader({ request, serverLoader }: Route.ClientLoaderArgs) {
+  const { student } = await keepTrying(() => serverLoader(), request.signal);
   const posted = findPostedReviews(student.id);
   const others = student.reviews.filter(({ restaurantId }) => !posted.some((review) => review.restaurantId === restaurantId));
   return { student: { ...student, reviews: [...posted, ...others] } };
@@ -94,10 +96,13 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
       <p className="mt-2 text-ink-soft">
         {isMissing ? "They may have changed their name, or the link may be wrong." : "Check your connection and try again."}
       </p>
-      <Link to="/" className={`mt-5 ${solidButtonStyle}`}>
-        See all restaurants
-        <LuArrowRight aria-hidden="true" className={arrowIconStyle} />
-      </Link>
+      <div className="mt-5 flex flex-wrap gap-3">
+        {!isMissing && <TryAgainButton />}
+        <Link to="/" className={isMissing ? solidButtonStyle : tallSandButtonStyle}>
+          See all restaurants
+          <LuArrowRight aria-hidden="true" className={arrowIconStyle} />
+        </Link>
+      </div>
     </main>
   );
 }

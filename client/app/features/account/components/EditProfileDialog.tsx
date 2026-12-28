@@ -1,6 +1,7 @@
 import { useEffect, useId } from "react";
 import { LuCheck, LuX } from "react-icons/lu";
 import { boxStyle } from "~/components/shared/box-style";
+import BusyIcon from "~/components/shared/BusyIcon";
 import { solidButtonStyle, tallSandButtonStyle, tiltIconStyle } from "~/components/shared/button-style";
 import Field from "~/components/shared/Field";
 import { closeButtonStyle, smallWindowStyle } from "~/components/shared/window-style";
@@ -20,7 +21,7 @@ type Props = {
 export default function EditProfileDialog({ account, onClose }: Props) {
   const titleId = useId();
   const { dialogRef, close } = useModal();
-  const { formRef, mistakes, problem, isDone, handleSubmit } = useAccountForm("/account", (typed) =>
+  const { formRef, mistakes, problem, isBusy, isDone, handleSubmit } = useAccountForm("/account", (typed) =>
     findProfileMistakes({ name: readBox(typed, "name"), bio: readBox(typed, "bio") }),
   );
 
@@ -49,10 +50,12 @@ export default function EditProfileDialog({ account, onClose }: Props) {
             <textarea {...box} name="bio" rows={3} defaultValue={account.bio} maxLength={maxBioLength} className={`min-h-20 resize-y py-2.5 ${boxStyle}`} />
           )}
         </Field>
-        <FormProblem>{problem}</FormProblem>
+        <FormProblem isBusy={isBusy}>{problem}</FormProblem>
         <div className="flex flex-wrap gap-3">
           <button type="submit" className={`cursor-pointer ${solidButtonStyle}`}>
-            <LuCheck aria-hidden="true" className={tiltIconStyle} />
+            <BusyIcon isBusy={isBusy}>
+              <LuCheck aria-hidden="true" className={tiltIconStyle} />
+            </BusyIcon>
             Save
           </button>
           <button type="button" onClick={close} className={`cursor-pointer ${tallSandButtonStyle}`}>

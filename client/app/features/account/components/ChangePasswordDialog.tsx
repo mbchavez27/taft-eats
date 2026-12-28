@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent, useId } from "react";
 import { LuCheck, LuX } from "react-icons/lu";
+import BusyIcon from "~/components/shared/BusyIcon";
 import { solidButtonStyle, tallSandButtonStyle, tiltIconStyle } from "~/components/shared/button-style";
 import { closeButtonStyle, smallWindowStyle } from "~/components/shared/window-style";
 import { useModal } from "~/hooks/use-modal";
@@ -19,7 +20,7 @@ type Props = {
 export default function ChangePasswordDialog({ email, onChanged, onClose }: Props) {
   const titleId = useId();
   const { dialogRef, close } = useModal();
-  const { formRef, mistakes, problem, isDone, handleSubmit } = useAccountForm("/account/password", (typed) =>
+  const { formRef, mistakes, problem, isBusy, isDone, handleSubmit } = useAccountForm("/account/password", (typed) =>
     findNewPasswordMistakes({ current: readBox(typed, "current"), next: readBox(typed, "next") }),
   );
   const finish = useEffectEvent(() => {
@@ -47,10 +48,12 @@ export default function ChangePasswordDialog({ email, onChanged, onClose }: Prop
         <input type="text" name="username" autoComplete="username" defaultValue={email} readOnly hidden />
         <PasswordField label="Current password" name="current" kind="current-password" mistake={mistakes.current} />
         <PasswordField label="New password" name="next" kind="new-password" hint={`At least ${minPasswordLength} characters`} mistake={mistakes.next} />
-        <FormProblem>{problem}</FormProblem>
+        <FormProblem isBusy={isBusy}>{problem}</FormProblem>
         <div className="flex flex-wrap gap-3">
           <button type="submit" className={`cursor-pointer ${solidButtonStyle}`}>
-            <LuCheck aria-hidden="true" className={tiltIconStyle} />
+            <BusyIcon isBusy={isBusy}>
+              <LuCheck aria-hidden="true" className={tiltIconStyle} />
+            </BusyIcon>
             Save
           </button>
           <button type="button" onClick={close} className={`cursor-pointer ${tallSandButtonStyle}`}>

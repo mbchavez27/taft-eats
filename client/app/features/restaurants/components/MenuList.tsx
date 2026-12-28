@@ -7,13 +7,14 @@ import AddItemDialog from "./AddItemDialog";
 import { partTitleStyle } from "./part-title-style";
 
 type Props = {
+  restaurantId: string;
   menu: readonly MenuGroup[];
   /** Absent when only the owner can add to the menu. */
   onAdd?: (addedBy: string, groupName: string, item: MenuItem) => void;
 };
 
 /** Everything a place serves, like a printed menu. Each group reads straight down, with prices lined up on the right. */
-export default function MenuList({ menu, onAdd }: Props) {
+export default function MenuList({ restaurantId, menu, onAdd }: Props) {
   const addButtonRef = useRef<HTMLButtonElement>(null);
   const account = useAccount();
   const errand = useErrand("item");
@@ -67,6 +68,7 @@ export default function MenuList({ menu, onAdd }: Props) {
       )}
       {isOpen && onAdd && account && (
         <AddItemDialog
+          draftKey={`item/${restaurantId}/${account.id}`}
           menu={menu}
           onAdd={(groupName, item) => {
             onAdd(account.id, groupName, item);

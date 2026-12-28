@@ -68,7 +68,7 @@ export default function RestaurantPage({ restaurant, reviews: savedReviews, land
         <PageSection title="Menu">
           <div className="space-y-10 md:space-y-12">
             <MenuPhotos photos={shownMenuPhotos(restaurant)} />
-            <MenuList key={restaurant.id} menu={menu} onAdd={restaurant.isClaimed ? undefined : addItem} />
+            <MenuList key={restaurant.id} restaurantId={restaurant.id} menu={menu} onAdd={restaurant.isClaimed ? undefined : addItem} />
           </div>
         </PageSection>
         <PageSection title="Reviews">
