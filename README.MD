@@ -85,4 +85,10 @@ Rules belong in unit tests, not in the slower ones. Only get a database from `in
 
 After changing a `.sql` file, run `go generate ./...`. Never edit a migration that is already on `dev`. Add a new one.
 
-GitHub runs all of these on every push to `dev` and every pull request. It also looks for unsafe code and packages, and builds the Docker image.
+GitHub runs all of these on every push to `dev` and `main`, and every pull request. It also looks for unsafe code and packages, and builds the Docker image.
+
+## Publish the server
+
+Once a change is on `main` and every check passed, GitHub builds the server and publishes it as `ghcr.io/mbchavez27/taft-eats-server`. `latest` is the newest one, and each also has the full id of its commit as a tag, for going back. If one check fails, nothing is published.
+
+It needs `DATABASE_URL`, and brings the tables up to date by itself when it starts. Nothing runs it on a real site yet, because there is no host.

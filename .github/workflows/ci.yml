@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [dev]
+    branches: [dev, main]
   pull_request:
     branches: [dev, main]
 
@@ -19,7 +19,7 @@ defaults:
     working-directory: client
 
 # The protection on `main` looks for these job names. Rename them there too.
-# A deploy job must list every one of them under `needs`, so nothing broken goes live.
+# `server-publish` lists every one of them under `needs`, so nothing broken goes live. Add new ones there too.
 jobs:
   tests:
     name: Types and tests
@@ -181,3 +181,34 @@ jobs:
         run: curl --fail --silent --show-error --retry 15 --retry-delay 1 --retry-all-errors http://127.0.0.1:8080/healthz http://127.0.0.1:8080/landmarks
       - run: docker compose logs
         if: failure()
+
+  # Only what is on `main` and passed everything above. A host can run this image as it is.
+  server-publish:
+    name: Publish the server
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [tests, quality, packages, docker, browser, server-tests, server-quality, server-docker]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: write
+    defaults:
+      run:
+        working-directory: server
+    env:
+      IMAGE: ghcr.io/${{ github.repository_owner }}/taft-eats-server
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Sign in to the image registry
+        run: echo "$TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+        env:
+          TOKEN: ${{ github.token }}
+      # The tag with the commit never changes, for going back to an older version.
+      - run: >-
+          docker build
+          --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          --label "org.opencontainers.image.revision=$GITHUB_SHA"
+          --tag "$IMAGE:$GITHUB_SHA" --tag "$IMAGE:latest" .
+      - run: docker push --all-tags "$IMAGE"
