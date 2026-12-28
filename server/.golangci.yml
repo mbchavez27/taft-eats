@@ -1,0 +1,36 @@
+version: "2"
+run:
+  build-tags: [integration]
+linters:
+  enable:
+    - bodyclose
+    - depguard
+    - errorlint
+    - gosec
+    - misspell
+    - noctx
+    - revive
+    - unconvert
+    - unparam
+  settings:
+    depguard:
+      rules:
+        # What people can do must not depend on how it is asked for or saved.
+        app:
+          files: ["**/internal/app/**"]
+          deny:
+            - pkg: net/http
+              desc: belongs in httpapi
+            - pkg: github.com/jackc/pgx
+              desc: belongs in postgres
+            - pkg: github.com/mbchavez27/taft-eats/server/internal
+              desc: app only knows the domain
+        http:
+          files: ["**/internal/httpapi/**"]
+          deny:
+            - pkg: github.com/jackc/pgx
+              desc: belongs in postgres
+            - pkg: github.com/mbchavez27/taft-eats/server/internal/postgres
+              desc: ask for an interface instead
+formatters:
+  enable: [gofmt]

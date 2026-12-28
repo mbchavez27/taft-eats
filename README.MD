@@ -23,15 +23,20 @@ npm run dev
 
 Then open http://localhost:5173
 
-Or run the real build in Docker, from the root folder:
+Or run everything in Docker, from the root folder: the real build of the site, the Go server and Postgres.
 
 ```bash
+cp .env.example .env   # only the first time, then change the password in it
 docker compose up --build
 ```
 
-Then open http://localhost:3000. If something else uses that port, put `CLIENT_PORT=3001` in front.
+Then open http://localhost:3000. The server is at http://127.0.0.1:8080/healthz, only on your computer. If something else uses a port, change it in `.env`.
+
+The database keeps its data between runs, and also the first password. `docker compose down --volumes` deletes both.
 
 ## Check it
+
+In `client`:
 
 ```bash
 npm run typecheck   # types
@@ -41,5 +46,14 @@ npm run unused      # leftover files, code and packages
 npm run test:e2e    # the real build, in phone and laptop browsers
 npm run size        # how heavy the site is, after test:e2e or a build
 ```
+
+In `server`, with Docker running for the last one:
+
+```bash
+go test ./...                      # rules and answers
+go test -tags=integration ./...    # also with a real database
+```
+
+After changing a `.sql` file, run `go generate ./...`. Never edit a migration that is already on `dev`. Add a new one.
 
 GitHub runs all of these on every push to `dev` and every pull request. It also looks for unsafe code and packages, and builds the Docker image.

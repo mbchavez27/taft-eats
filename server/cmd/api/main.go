@@ -1,0 +1,84 @@
+// Command api runs the server of Taft Eats.
+package main
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"log/slog"
+	"net/http"
+	"os"
+	"os/signal"
+	"syscall"
+	"time"
+
+	"github.com/mbchavez27/taft-eats/server/internal/config"
+	"github.com/mbchavez27/taft-eats/server/internal/httpapi"
+	"github.com/mbchavez27/taft-eats/server/internal/postgres"
+)
+
+const (
+	startTimeout = time.Minute
+	// Docker kills a program 10 seconds after asking it to stop.
+	stopTimeout = 8 * time.Second
+)
+
+func main() {
+	log := slog.New(slog.NewJSONHandler(os.Stdout, nil))
+	if err := run(log); err != nil {
+		log.Error("server stopped", "error", err)
+		os.Exit(1)
+	}
+}
+
+func run(log *slog.Logger) error {
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+
+	settings, err := config.Load(os.Getenv)
+	if err != nil {
+		return fmt.Errorf("read settings: %w", err)
+	}
+
+	startCtx, cancel := context.WithTimeout(ctx, startTimeout)
+	defer cancel()
+	store, err := postgres.Open(startCtx, settings.DatabaseURL())
+	if err != nil {
+		return err
+	}
+	defer store.Close()
+
+	return serve(ctx, log, &http.Server{
+		Addr:              settings.Address(),
+		Handler:           httpapi.New(store, log),
+		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout:       30 * time.Second,
+		WriteTimeout:      30 * time.Second,
+		IdleTimeout:       2 * time.Minute,
+		ErrorLog:          slog.NewLogLogger(log.Handler(), slog.LevelError),
+	})
+}
+
+// serve runs until it is asked to stop, then finishes the requests it already has.
+func serve(ctx context.Context, log *slog.Logger, server *http.Server) error {
+	failed := make(chan error, 1)
+	go func() { failed <- server.ListenAndServe() }()
+	log.Info("server started", "address", server.Addr)
+
+	select {
+	case err := <-failed:
+		return err
+	case <-ctx.Done():
+	}
+
+	stopCtx, cancel := context.WithTimeout(context.Background(), stopTimeout)
+	defer cancel()
+	if err := server.Shutdown(stopCtx); err != nil {
+		return fmt.Errorf("stop: %w", err)
+	}
+	if err := <-failed; !errors.Is(err, http.ErrServerClosed) {
+		return err
+	}
+	log.Info("server stopped")
+	return nil
+}

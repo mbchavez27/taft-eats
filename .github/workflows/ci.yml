@@ -111,3 +111,71 @@ jobs:
           name: browser-test-report
           path: client/playwright-report
           retention-days: 7
+
+  server-tests:
+    name: Server tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: server/go.mod
+          cache-dependency-path: server/go.sum
+      - run: go vet -tags=integration ./...
+      # Also starts a real database for the tests that need one.
+      - run: go test -race -tags=integration ./...
+
+  server-quality:
+    name: Server quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: server/go.mod
+          cache-dependency-path: server/go.sum
+      - uses: golangci/golangci-lint-action@v10
+        with:
+          version: v2.16.0
+          working-directory: server
+      - name: Look for unsafe packages
+        if: ${{ !cancelled() }}
+        run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
+      - name: Check that the generated code and go.mod are up to date
+        if: ${{ !cancelled() }}
+        run: |
+          go generate ./...
+          go mod tidy
+          git add --intent-to-add .
+          git diff --exit-code
+
+  server-docker:
+    name: Server Docker build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: .
+    env:
+      POSTGRES_PASSWORD: only-for-this-test
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: docker compose up --build --detach server
+      - name: Ask for the landmarks
+        run: curl --fail --silent --show-error --retry 15 --retry-delay 1 --retry-all-errors http://127.0.0.1:8080/healthz http://127.0.0.1:8080/landmarks
+      - run: docker compose logs
+        if: failure()
