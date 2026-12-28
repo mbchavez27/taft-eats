@@ -8,6 +8,17 @@ build/
 # TypeScript cache
 *.tsbuildinfo
 
+# Go
+/server/bin/
+/server/tmp/
+/server/vendor/
+*.exe
+*.test
+*.out
+*.prof
+go.work
+go.work.sum
+
 # Environment variables
 .env
 .env.local
@@ -41,7 +52,7 @@ temp/
 .prettiercache
 
 # Database Data (Do not commit!)
-mysql_data/
+postgres_data/
 
 # Ignore uploaded files
 uploads/

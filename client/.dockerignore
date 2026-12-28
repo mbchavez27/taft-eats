@@ -1,6 +1,14 @@
+.agents
+.dockerignore
+.env
+.env.*
+.git
+.gitignore
 .react-router
+Dockerfile
+*.md
 build
+e2e
 node_modules
-README.md
 playwright-report
 test-results

@@ -1,0 +1,8 @@
+# Runs all of Taft Eats. The Go server and Postgres join the client here.
+name: taft-eats
+
+services:
+  client:
+    build: ./client
+    ports:
+      - "${CLIENT_PORT:-3000}:3000"
