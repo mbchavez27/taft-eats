@@ -1,16 +1,15 @@
 import type { AddedDish } from "../domain/menu-item.domain";
 import type { SavedRestaurant } from "../domain/restaurant.domain";
 import type { Review } from "../domain/review.domain";
-import { sampleRestaurants } from "./restaurants";
 
 /**
- * Made-up posts that everyone gets on their page, for designing it. Remove once the backend
- * exists. They only show there, never on the page of a place.
+ * Made-up posts that everyone gets on their page, at the sample places of the server. Remove once
+ * accounts are saved. They only show there, never on the page of a place.
  */
 const authorId = "sample-student";
 const author = "Sample student";
 
-export const sampleYourReviews: readonly Review[] = [
+const reviews: readonly Review[] = [
   {
     id: "yours-1",
     restaurantId: "slurp-society",
@@ -47,12 +46,23 @@ const dishNames: readonly Readonly<{ restaurantId: string; name: string }>[] = [
   { restaurantId: "tita-nena", name: "Sizzling pork sisig" },
 ];
 
-export const sampleYourDishes: readonly AddedDish[] = dishNames.flatMap(({ restaurantId, name }) =>
-  (sampleRestaurants.find(({ id }) => id === restaurantId)?.menu ?? []).flatMap(({ name: groupName, items }) =>
-    items.filter((item) => item.name === name).map((item) => ({ restaurantId, groupName, item, addedBy: authorId })),
-  ),
-);
-
 const addedIds = ["tita-nena", "wrap-star", "waffle-ward"];
 
-export const sampleYourRestaurants: readonly SavedRestaurant[] = sampleRestaurants.filter(({ id }) => addedIds.includes(id));
+type Places = readonly SavedRestaurant[];
+
+/** Only at places that exist, like the other two. */
+export function sampleYourReviews(places: Places): readonly Review[] {
+  return reviews.filter(({ restaurantId }) => places.some(({ id }) => id === restaurantId));
+}
+
+export function sampleYourDishes(places: Places): readonly AddedDish[] {
+  return dishNames.flatMap(({ restaurantId, name }) =>
+    (places.find(({ id }) => id === restaurantId)?.menu ?? []).flatMap(({ name: groupName, items }) =>
+      items.filter((item) => item.name === name).map((item) => ({ restaurantId, groupName, item, addedBy: authorId })),
+    ),
+  );
+}
+
+export function sampleYourRestaurants(places: Places): readonly SavedRestaurant[] {
+  return places.filter(({ id }) => addedIds.includes(id));
+}

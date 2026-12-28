@@ -15,7 +15,18 @@ One place any student around Taft can trust to answer "where do we eat?" in seco
 
 ## Run it
 
+You need Docker, and Node 24 for working on the site. Only the first time, from the root folder:
+
 ```bash
+cp .env.example .env   # then change the password in it
+docker compose up --build --detach server
+docker compose exec server /admin seed   # made-up places to work with
+```
+
+For working on the site, with changes showing right away:
+
+```bash
+docker compose up --detach server
 cd client
 npm install
 npm run dev
@@ -23,10 +34,9 @@ npm run dev
 
 Then open http://localhost:5173
 
-Or run everything in Docker, from the root folder: the real build of the site, the Go server and Postgres.
+Or run everything in Docker, with the real build of the site:
 
 ```bash
-cp .env.example .env   # only the first time, then change the password in it
 docker compose up --build
 ```
 
@@ -43,7 +53,7 @@ npm run typecheck   # types
 npm test            # rules, such as filters and prices
 npm run lint        # common mistakes in the code
 npm run unused      # leftover files, code and packages
-npm run test:e2e    # the real build, in phone and laptop browsers
+npm run test:e2e    # the real build, in phone and laptop browsers, needs Docker
 npm run size        # how heavy the site is, after test:e2e or a build
 ```
 
@@ -53,6 +63,17 @@ In `server`, with Docker running for the last one:
 go test ./...                      # rules and answers
 go test -tags=integration ./...    # also with a real database
 ```
+
+No test can touch your own data or the real site. Each kind has its own place to run:
+
+| Tests | Answer the question | Run with |
+|---|---|---|
+| Unit | Are the rules right? | nothing else. The client's can't even use the network |
+| Mock | Does it ask for the right thing, and handle every answer? | a fake server or database, in the test itself |
+| Integration | Is the right data saved and found? | a new Postgres for every test, from `internal/testdb` |
+| Browser | Does the whole site work? | `docker-compose.test.yml`, with its database only in memory |
+
+Rules belong in unit tests, not in the slower ones. Only get a database from `internal/testdb`, never from `DATABASE_URL`.
 
 After changing a `.sql` file, run `go generate ./...`. Never edit a migration that is already on `dev`. Add a new one.
 

@@ -52,3 +52,24 @@ func TestLoadReportsEverythingWrongAtOnce(t *testing.T) {
 		}
 	}
 }
+
+func TestOnlySafePlacesTakeSamples(t *testing.T) {
+	tests := map[string]bool{"development": true, "test": true, "production": false, "": false}
+	for environment, want := range tests {
+		t.Run("in "+environment, func(t *testing.T) {
+			got, err := Load(env(map[string]string{"DATABASE_URL": "postgres://db", "APP_ENV": environment}))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got.AllowsSamples() != want {
+				t.Errorf("got %v, want %v", got.AllowsSamples(), want)
+			}
+		})
+	}
+}
+
+func TestLoadRefusesUnknownEnvironments(t *testing.T) {
+	if _, err := Load(env(map[string]string{"DATABASE_URL": "postgres://db", "APP_ENV": "prod"})); err == nil {
+		t.Error("expected an error")
+	}
+}

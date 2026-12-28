@@ -3,11 +3,15 @@ import { dayNames } from "~/features/restaurants/domain/hours.domain";
 import type { HoursFields } from "~/features/restaurants/domain/new-hours.domain";
 import { readNewRestaurant, type NewRestaurantFields } from "~/features/restaurants/domain/new-restaurant.domain";
 import type { SavedRestaurant } from "~/features/restaurants/domain/restaurant.domain";
-import { sampleLandmarks } from "~/features/restaurants/mocks/landmarks";
+import type { Landmark } from "~/features/restaurants/domain/landmark.domain";
 
 const photo = { small: "blob:a", medium: "blob:a", large: "blob:a" };
 const agno = { latitude: 14.5677, longitude: 120.9911 };
 const dlsu = { latitude: 14.5648, longitude: 120.9932 };
+const landmarks: readonly Landmark[] = [
+  { id: "agno", name: "Agno", fullName: "Agno Food Court", kind: "building", location: { latitude: 14.5676, longitude: 120.991 } },
+  { id: "dlsu", name: "DLSU", fullName: "DLSU, De La Salle University", kind: "school", isCampus: true, location: dlsu },
+];
 
 function everyDay(opens: string, closes: string): HoursFields {
   return { isSame: true, opens, closes, days: dayNames.map(() => ({ isOpen: true, opens: "", closes: "" })) };
@@ -28,7 +32,7 @@ const typed: NewRestaurantFields = {
 };
 
 function read(changes: Partial<NewRestaurantFields> = {}, restaurants: readonly SavedRestaurant[] = []) {
-  return readNewRestaurant({ ...typed, ...changes }, { restaurants, landmarks: sampleLandmarks });
+  return readNewRestaurant({ ...typed, ...changes }, { restaurants, landmarks });
 }
 
 function added(...options: Parameters<typeof read>): SavedRestaurant {

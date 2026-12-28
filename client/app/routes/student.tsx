@@ -1,17 +1,13 @@
 import { LuArrowRight, LuCalendarDays, LuGraduationCap, LuUtensils } from "react-icons/lu";
-import { data, isRouteErrorResponse, Link } from "react-router";
+import { isRouteErrorResponse, Link } from "react-router";
 import { arrowIconStyle, solidButtonStyle } from "~/components/shared/button-style";
 import { findPublicProfile, InformationRows, ProfileLayout } from "~/features/account";
 import {
   averageStars,
   favoriteFood,
   findPostedReviews,
-  findStudent,
   firstNameOf,
   reviewingSince,
-  sampleRestaurants,
-  sampleReviews,
-  sampleStudentDetails,
   sampleYourDishes,
   sampleYourRestaurants,
   useOpenNow,
@@ -19,7 +15,9 @@ import {
   YourDishes,
   YourRestaurants,
   YourReviews,
+  type Student as PublicStudent,
 } from "~/features/restaurants";
+import { readFromApi } from "~/lib/api.server";
 import type { Route } from "./+types/student";
 
 /** Read by the root layout: the page covers the photo at the sides. */
@@ -30,10 +28,8 @@ export function meta({ loaderData }: Route.MetaArgs) {
 }
 
 /** Everything here reaches the browser of whoever looks. Never add an email or how someone signs in. */
-export function loader({ params }: Route.LoaderArgs) {
-  const student = findStudent(params.studentId, sampleReviews);
-  if (!student) throw data(null, { status: 404 });
-  return { student: { ...student, ...sampleStudentDetails(student.name) } };
+export async function loader({ params }: Route.LoaderArgs) {
+  return { student: await readFromApi<PublicStudent>(`/students/${encodeURIComponent(params.studentId)}`) };
 }
 
 /** People who signed in since the page was loaded are only in this browser tab. Remove once the backend saves them. */
@@ -42,10 +38,12 @@ export async function clientLoader({ params, serverLoader }: Route.ClientLoaderA
   return profile ? { student: { ...profile, reviews: findPostedReviews(profile.id) } } : serverLoader();
 }
 
-export default function Student({ loaderData }: Route.ComponentProps) {
+export default function Student({ loaderData, matches }: Route.ComponentProps) {
   const { student } = loaderData;
-  const restaurants = useRestaurants(sampleRestaurants);
-  const added = useOpenNow(sampleYourRestaurants);
+  const { restaurants: saved } = matches[0].loaderData;
+  const restaurants = useRestaurants(saved);
+  const dishes = sampleYourDishes(saved);
+  const added = useOpenNow(sampleYourRestaurants(saved));
   const { reviews } = student;
   const firstName = firstNameOf(student.name);
 
@@ -58,8 +56,8 @@ export default function Student({ loaderData }: Route.ComponentProps) {
         numbers={{
           reviews: reviews.length,
           averageStars: averageStars(reviews),
-          dishes: sampleYourDishes.length,
-          restaurants: sampleYourRestaurants.length,
+          dishes: dishes.length,
+          restaurants: added.length,
         }}
         about={{
           title: `About ${firstName}`,
@@ -76,7 +74,7 @@ export default function Student({ loaderData }: Route.ComponentProps) {
         posts={[
           { title: `${firstName}'s reviews`, list: <YourReviews reviews={reviews} restaurants={restaurants} /> },
           // Leave a list out when it is empty, once these are real.
-          { title: `Dishes ${firstName} added`, list: <YourDishes dishes={sampleYourDishes} restaurants={restaurants} /> },
+          { title: `Dishes ${firstName} added`, list: <YourDishes dishes={dishes} restaurants={restaurants} /> },
           { title: `Restaurants ${firstName} added`, list: <YourRestaurants restaurants={added} /> },
         ]}
       />

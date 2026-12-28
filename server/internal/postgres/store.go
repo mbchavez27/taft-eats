@@ -12,7 +12,6 @@ import (
 	"github.com/pressly/goose/v3"
 	"github.com/pressly/goose/v3/lock"
 
-	"github.com/mbchavez27/taft-eats/server/internal/app"
 	"github.com/mbchavez27/taft-eats/server/internal/postgres/db"
 )
 
@@ -68,17 +67,4 @@ func migrate(ctx context.Context, pool *pgxpool.Pool) (err error) {
 	}
 	_, err = provider.Up(ctx)
 	return err
-}
-
-// ListLandmarks gives every landmark, in the order people see them.
-func (s *Store) ListLandmarks(ctx context.Context) ([]app.Landmark, error) {
-	rows, err := s.queries.ListLandmarks(ctx)
-	if err != nil {
-		return nil, fmt.Errorf("list landmarks: %w", err)
-	}
-	landmarks := make([]app.Landmark, len(rows))
-	for i, row := range rows {
-		landmarks[i] = app.Landmark(row)
-	}
-	return landmarks, nil
 }

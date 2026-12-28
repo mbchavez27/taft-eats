@@ -14,6 +14,8 @@ services:
   server:
     build: ./server
     environment:
+      # Without it, the server thinks it is the real site.
+      APP_ENV: ${APP_ENV:-production}
       DATABASE_URL: postgres://taft_eats:${POSTGRES_PASSWORD:?Copy .env.example to .env first}@db:5432/taft_eats?sslmode=disable
     # Only for this computer. Visitors go through the client.
     ports:

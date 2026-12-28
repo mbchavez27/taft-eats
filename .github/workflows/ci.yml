@@ -76,15 +76,17 @@ jobs:
     name: Docker build
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      POSTGRES_PASSWORD: only-for-this-test
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - run: docker build --tag taft-eats .
-      - run: docker run --detach --name taft-eats --publish 3000:3000 taft-eats
+      # With the server, because every page needs it.
+      - run: docker compose up --build --detach
       - name: Open the home page
         run: curl --fail --silent --show-error --output /dev/null --retry 15 --retry-delay 1 --retry-all-errors http://localhost:3000/
-      - run: docker logs taft-eats
+      - run: docker compose logs
         if: failure()
 
   browser:
@@ -102,7 +104,7 @@ jobs:
           cache-dependency-path: client/package-lock.json
       - run: npm ci
       - run: npx playwright install --with-deps chromium webkit
-      # Builds the site first, so a broken build fails here.
+      # Builds the site and the server first, so a broken build fails here.
       - run: npm run test:e2e
       - run: npm run size
       - uses: actions/upload-artifact@v7

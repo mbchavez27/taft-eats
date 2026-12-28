@@ -13,6 +13,10 @@ linters:
     - unconvert
     - unparam
   settings:
+    gosec:
+      excludes:
+        # Numbers get smaller types on their way to the database, which checks their range.
+        - G115
     depguard:
       rules:
         # What people can do must not depend on how it is asked for or saved.

@@ -9,8 +9,9 @@ const addresses = [
   "/restaurants/kanto-kusina",
   "/restaurants/aling-berta",
   "/restaurants/not-a-place",
-  "/students/ana-r",
-  "/students/aira-p",
+  // Ana R. and Aira P. of the samples, who always get these ids.
+  "/students/e31870aa-f0c1-5437-8e71-1bfba13bd556",
+  "/students/1449fad7-850d-5b44-b6b3-3ecae2112255",
   "/students/nobody",
   "/sign-in?to=account",
   "/sign-in",

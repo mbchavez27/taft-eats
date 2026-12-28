@@ -4,10 +4,10 @@ WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
 COPY . .
-RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /api ./cmd/api
+RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/ ./cmd/...
 
-# Only the program, without a shell. Doesn't run as root.
+# Only the programs, without a shell. Doesn't run as root.
 FROM gcr.io/distroless/static-debian12:nonroot
-COPY --from=build /api /api
+COPY --from=build /out/ /
 EXPOSE 8080
 ENTRYPOINT ["/api"]

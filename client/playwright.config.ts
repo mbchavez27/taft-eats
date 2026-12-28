@@ -1,9 +1,11 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const port = 4173;
+// The one of docker-compose.test.yml, never the usual 8080, so tests can't reach the data of whoever runs them.
+const apiUrl = "http://127.0.0.1:8081";
 const isCI = Boolean(process.env.CI);
 
-/** Tests the real build, the way visitors get it. */
+/** Tests the real build, the way visitors get it, with the real server and a database full of samples. */
 export default defineConfig({
   testDir: "e2e",
   fullyParallel: true,
@@ -20,10 +22,20 @@ export default defineConfig({
     { name: "phone", use: devices["iPhone 15"] },
     { name: "laptop", use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 760 } } },
   ],
-  webServer: {
-    command: "npm run build && npm start",
-    env: { PORT: String(port) },
-    port,
-    timeout: 120_000,
-  },
+  webServer: [
+    {
+      command: "./e2e/start-server.sh",
+      // Only answers once the samples are in.
+      url: `${apiUrl}/restaurants/kanto-kusina`,
+      timeout: 300_000,
+      // Time to remove the database.
+      gracefulShutdown: { signal: "SIGTERM", timeout: 30_000 },
+    },
+    {
+      command: "npm run build && npm start",
+      env: { PORT: String(port), API_URL: apiUrl },
+      port,
+      timeout: 120_000,
+    },
+  ],
 });

@@ -4,6 +4,22 @@
 
 package db
 
+import (
+	"time"
+
+	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5/pgtype"
+)
+
+type Account struct {
+	ID               uuid.UUID
+	Name             string
+	Email            string
+	EmailConfirmedAt *time.Time
+	Bio              *string
+	CreatedAt        time.Time
+}
+
 type Landmark struct {
 	ID        string
 	Name      string
@@ -13,4 +29,60 @@ type Landmark struct {
 	Latitude  float64
 	Longitude float64
 	Position  int32
+}
+
+type MenuGroup struct {
+	ID           int64
+	RestaurantID string
+	Name         string
+	Position     int32
+}
+
+type MenuItem struct {
+	ID          int64
+	GroupID     int64
+	Name        string
+	Price       int32
+	Description *string
+	Position    int32
+}
+
+type OpeningHour struct {
+	RestaurantID string
+	Weekday      int16
+	Opens        pgtype.Time
+	Closes       pgtype.Time
+}
+
+type Restaurant struct {
+	ID          string
+	Name        string
+	Cuisine     string
+	PriceMin    int32
+	PriceMax    int32
+	WalkMinutes int32
+	Latitude    float64
+	Longitude   float64
+	Address     *string
+	WhereToLook *string
+	LandmarkID  *string
+	IsClaimed   bool
+	Tags        []string
+	CreatedAt   time.Time
+}
+
+type RestaurantPhoto struct {
+	RestaurantID string
+	Kind         string
+	Position     int32
+	Photo        string
+}
+
+type Review struct {
+	ID           uuid.UUID
+	RestaurantID string
+	AuthorID     uuid.UUID
+	Stars        int16
+	Text         string
+	CreatedAt    time.Time
 }

@@ -4,7 +4,7 @@ test("a name on a review opens that person's page, without anything private", as
   await page.goto("/restaurants/kanto-kusina");
   await page.getByRole("article").getByRole("link", { name: "Ana R." }).first().click();
 
-  await expect(page).toHaveURL(/\/students\/ana-r$/);
+  await expect(page).toHaveURL(/\/students\/[0-9a-f-]{36}$/);
   await expect(page.getByRole("heading", { level: 1, name: "Ana R." })).toBeVisible();
   const main = page.getByRole("main");
   await expect(main.getByRole("region", { name: "About Ana" })).toContainText("Reviewing since");

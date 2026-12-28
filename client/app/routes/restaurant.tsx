@@ -1,16 +1,8 @@
 import { LuArrowRight } from "react-icons/lu";
-import { data, isRouteErrorResponse, Link } from "react-router";
+import { isRouteErrorResponse, Link } from "react-router";
 import { arrowIconStyle, solidButtonStyle } from "~/components/shared/button-style";
-import {
-  findAddedRestaurant,
-  findRestaurant,
-  RestaurantPage,
-  sampleLandmarks,
-  sampleRestaurants,
-  sampleReviews,
-  useRestaurant,
-  useRestaurants,
-} from "~/features/restaurants";
+import { findAddedRestaurant, RestaurantPage, useRestaurant, useRestaurants, type Review, type SavedRestaurant } from "~/features/restaurants";
+import { readFromApi } from "~/lib/api.server";
 import type { Route } from "./+types/restaurant";
 
 /** Read by the root layout: the page covers the photo at the sides. */
@@ -25,20 +17,24 @@ export function meta({ loaderData }: Route.MetaArgs) {
   ];
 }
 
-export function loader({ params }: Route.LoaderArgs) {
-  const restaurant = findRestaurant(sampleRestaurants, params.restaurantId);
-  if (!restaurant) throw data(null, { status: 404 });
-  return { restaurant };
+export async function loader({ params }: Route.LoaderArgs) {
+  const address = `/restaurants/${encodeURIComponent(params.restaurantId)}` as const;
+  const [restaurant, reviews] = await Promise.all([
+    readFromApi<SavedRestaurant>(address),
+    readFromApi<readonly Review[]>(`${address}/reviews`),
+  ]);
+  return { restaurant, reviews };
 }
 
 /** Places added since the page was loaded are only in this browser tab. Remove once the backend saves them. */
 export async function clientLoader({ params, serverLoader }: Route.ClientLoaderArgs) {
   const added = findAddedRestaurant(params.restaurantId);
-  return added ? { restaurant: added } : serverLoader();
+  return added ? { restaurant: added, reviews: [] } : serverLoader();
 }
 
-export default function Restaurant({ loaderData }: Route.ComponentProps) {
-  const restaurants = useRestaurants(sampleRestaurants);
+export default function Restaurant({ loaderData, matches }: Route.ComponentProps) {
+  const { restaurants: saved, landmarks } = matches[0].loaderData;
+  const restaurants = useRestaurants(saved);
   const restaurant = useRestaurant(loaderData.restaurant);
 
   return (
@@ -47,8 +43,8 @@ export default function Restaurant({ loaderData }: Route.ComponentProps) {
       <RestaurantPage
         key={restaurant.id}
         restaurant={restaurant}
-        reviews={sampleReviews}
-        landmarks={sampleLandmarks}
+        reviews={loaderData.reviews}
+        landmarks={landmarks}
         restaurants={restaurants}
       />
     </main>

@@ -3,21 +3,7 @@ import {
   addressOfRestaurant,
   currentSection,
   directionsTo,
-  findRestaurant,
 } from "~/features/restaurants/domain/restaurant-page.domain";
-import { sampleRestaurants } from "~/features/restaurants/mocks/restaurants";
-
-describe("findRestaurant", () => {
-  it("finds every restaurant by its id", () => {
-    for (const restaurant of sampleRestaurants) {
-      expect(findRestaurant(sampleRestaurants, restaurant.id)).toBe(restaurant);
-    }
-  });
-
-  it("finds nothing for an unknown id", () => {
-    expect(findRestaurant(sampleRestaurants, "nope")).toBeUndefined();
-  });
-});
 
 describe("addressOfRestaurant", () => {
   it("is a readable address", () => {

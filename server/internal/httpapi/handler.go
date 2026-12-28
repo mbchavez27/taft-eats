@@ -4,6 +4,7 @@ package httpapi
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"log/slog"
 	"net/http"
 	"time"
@@ -18,6 +19,10 @@ const pingTimeout = 2 * time.Second
 type Store interface {
 	Ping(ctx context.Context) error
 	ListLandmarks(ctx context.Context) ([]app.Landmark, error)
+	ListRestaurants(ctx context.Context) ([]app.Restaurant, error)
+	FindRestaurant(ctx context.Context, id string) (app.Restaurant, error)
+	ListReviews(ctx context.Context, restaurantID string) ([]app.Review, error)
+	FindStudent(ctx context.Context, id string) (app.Student, error)
 }
 
 type api struct {
@@ -31,6 +36,10 @@ func New(store Store, log *slog.Logger) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", a.health)
 	mux.HandleFunc("GET /landmarks", a.landmarks)
+	mux.HandleFunc("GET /restaurants", a.restaurants)
+	mux.HandleFunc("GET /restaurants/{id}", a.restaurant)
+	mux.HandleFunc("GET /restaurants/{id}/reviews", a.reviews)
+	mux.HandleFunc("GET /students/{id}", a.student)
 	return logRequests(log, mux)
 }
 
@@ -51,11 +60,51 @@ func (a api) landmarks(w http.ResponseWriter, r *http.Request) {
 		a.fail(w, r, err)
 		return
 	}
-	a.send(w, r, http.StatusOK, landmarkBodies(landmarks))
+	a.send(w, r, http.StatusOK, bodies(landmarks, landmarkFrom))
+}
+
+func (a api) restaurants(w http.ResponseWriter, r *http.Request) {
+	restaurants, err := a.store.ListRestaurants(r.Context())
+	if err != nil {
+		a.fail(w, r, err)
+		return
+	}
+	a.send(w, r, http.StatusOK, bodies(restaurants, restaurantFrom))
+}
+
+func (a api) restaurant(w http.ResponseWriter, r *http.Request) {
+	restaurant, err := a.store.FindRestaurant(r.Context(), r.PathValue("id"))
+	if err != nil {
+		a.fail(w, r, err)
+		return
+	}
+	a.send(w, r, http.StatusOK, restaurantFrom(restaurant))
+}
+
+func (a api) reviews(w http.ResponseWriter, r *http.Request) {
+	reviews, err := a.store.ListReviews(r.Context(), r.PathValue("id"))
+	if err != nil {
+		a.fail(w, r, err)
+		return
+	}
+	a.send(w, r, http.StatusOK, bodies(reviews, reviewFrom))
+}
+
+func (a api) student(w http.ResponseWriter, r *http.Request) {
+	student, err := a.store.FindStudent(r.Context(), r.PathValue("id"))
+	if err != nil {
+		a.fail(w, r, err)
+		return
+	}
+	a.send(w, r, http.StatusOK, studentFrom(student))
 }
 
 // fail logs what went wrong, and only tells people that something did.
 func (a api) fail(w http.ResponseWriter, r *http.Request, err error) {
+	if errors.Is(err, app.ErrNotFound) {
+		a.send(w, r, http.StatusNotFound, errorBody{Error: "Not found."})
+		return
+	}
 	a.log.ErrorContext(r.Context(), "request failed", "path", r.URL.Path, "error", err)
 	a.send(w, r, http.StatusInternalServerError, errorBody{Error: "Something went wrong. Try again."})
 }

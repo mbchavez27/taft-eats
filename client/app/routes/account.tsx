@@ -3,7 +3,6 @@ import { AccountPage, isSignedIn, signInForAccount, useAccount } from "~/feature
 import {
   averageStars,
   renameYourReviews,
-  sampleRestaurants,
   sampleYourDishes,
   sampleYourRestaurants,
   sampleYourReviews,
@@ -16,6 +15,7 @@ import {
   YourRestaurants,
   YourReviews,
 } from "~/features/restaurants";
+import type { Route } from "./+types/account";
 
 /** Read by the root layout: the page covers the photo at the sides. */
 export const handle = { isFullWidth: true };
@@ -37,14 +37,15 @@ export function clientLoader() {
   return isSignedIn() ? null : redirect(signInForAccount);
 }
 
-export default function Account() {
+export default function Account({ matches }: Route.ComponentProps) {
+  const { restaurants: saved } = matches[0].loaderData;
   const yourId = useAccount()?.id;
-  const restaurants = useRestaurants(sampleRestaurants);
+  const restaurants = useRestaurants(saved);
   const posted = useYourReviews(yourId);
   // Their own come first, then the made-up ones. One review per place, like everywhere else.
-  const reviews = [...posted, ...sampleYourReviews.filter((sample) => !posted.some(({ restaurantId }) => restaurantId === sample.restaurantId))];
-  const dishes = [...useYourDishes(yourId), ...sampleYourDishes];
-  const added = useOpenNow([...useYourRestaurants(yourId), ...sampleYourRestaurants]);
+  const reviews = [...posted, ...sampleYourReviews(saved).filter((sample) => !posted.some(({ restaurantId }) => restaurantId === sample.restaurantId))];
+  const dishes = [...useYourDishes(yourId), ...sampleYourDishes(saved)];
+  const added = useOpenNow([...useYourRestaurants(yourId), ...sampleYourRestaurants(saved)]);
 
   return (
     <main>
