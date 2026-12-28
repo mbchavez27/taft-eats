@@ -1,7 +1,15 @@
 import { AuthPage, SignInForm } from "~/features/account";
+import { sendToApi } from "~/lib/api.server";
+import { readBox } from "~/lib/read-box";
+import type { Route } from "./+types/sign-in";
 
 export function meta() {
   return [{ title: "Sign in | Taft Eats" }];
+}
+
+export async function action({ request }: Route.ActionArgs) {
+  const typed = await request.formData();
+  return sendToApi(request, "POST", "/sessions", { email: readBox(typed, "email"), password: readBox(typed, "password") });
 }
 
 export default function SignIn() {

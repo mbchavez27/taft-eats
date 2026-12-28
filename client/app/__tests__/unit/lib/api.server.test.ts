@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { readFromApi } from "~/lib/api.server";
+import { readFromApi, readOwnFromApi, sendToApi } from "~/lib/api.server";
 
 const fetchFake = vi.fn<typeof fetch>();
 
@@ -31,5 +31,61 @@ describe("readFromApi", () => {
     fetchFake.mockRejectedValue(new TypeError("fetch failed"));
 
     await expect(readFromApi("/restaurants")).rejects.toMatchObject({ init: { status: 503 } });
+  });
+});
+
+const signedIn = new Request("http://localhost/account", {
+  headers: { Cookie: "session=secret", "Sec-Fetch-Site": "same-origin", "X-Forwarded-For": "1.2.3.4", "User-Agent": "Safari" },
+});
+
+describe("readOwnFromApi", () => {
+  it("passes on who asks, and nothing else about them", async () => {
+    fetchFake.mockResolvedValue(Response.json({ name: "Kai" }));
+
+    expect(await readOwnFromApi(signedIn, "/me")).toEqual({ name: "Kai" });
+    const headers = new Headers(fetchFake.mock.calls[0]?.[1]?.headers);
+    expect(Object.fromEntries(headers)).toEqual({ cookie: "session=secret", "sec-fetch-site": "same-origin", "x-forwarded-for": "1.2.3.4" });
+  });
+
+  it("finds nobody without asking when there is no session", async () => {
+    expect(await readOwnFromApi(new Request("http://localhost/"), "/me")).toBeUndefined();
+    expect(fetchFake).not.toHaveBeenCalled();
+  });
+
+  it("finds nobody when the session is over", async () => {
+    fetchFake.mockResolvedValue(new Response(null, { status: 401 }));
+    expect(await readOwnFromApi(signedIn, "/me")).toBeUndefined();
+  });
+
+  it("doesn't take a broken server for nobody", async () => {
+    fetchFake.mockResolvedValue(new Response(null, { status: 500 }));
+    await expect(readOwnFromApi(signedIn, "/me")).rejects.toMatchObject({ init: { status: 503 } });
+  });
+});
+
+describe("sendToApi", () => {
+  it("sends the change and hands the new session to the browser", async () => {
+    fetchFake.mockResolvedValue(new Response(null, { status: 204, headers: { "Set-Cookie": "session=new; HttpOnly" } }));
+
+    const answer = await sendToApi(signedIn, "POST", "/sessions", { email: "ana@example.com" });
+    expect(answer).toMatchObject({ data: { isDone: true }, init: { headers: { "Set-Cookie": "session=new; HttpOnly" } } });
+    expect(fetchFake).toHaveBeenCalledExactlyOnceWith(
+      "http://127.0.0.1:8080/sessions",
+      expect.objectContaining({ method: "POST", body: '{"email":"ana@example.com"}' }),
+    );
+  });
+
+  it.each([
+    [422, { mistakes: { email: "Enter your email." } }, { mistakes: { email: "Enter your email." } }],
+    [429, { error: "Too many tries." }, { problem: "Too many tries." }],
+    [500, { error: "secret details" }, { problem: "This didn't work. Try again in a minute." }],
+  ])("turns a %i into words for the form", async (status, body, answer) => {
+    fetchFake.mockResolvedValue(Response.json(body, { status }));
+    expect(await sendToApi(signedIn, "POST", "/sessions")).toMatchObject({ data: answer, init: { status } });
+  });
+
+  it("says so when nothing answers", async () => {
+    fetchFake.mockRejectedValue(new TypeError("fetch failed"));
+    expect(await sendToApi(signedIn, "POST", "/sessions")).toMatchObject({ data: { problem: "This didn't work. Try again in a minute." }, init: { status: 503 } });
   });
 });

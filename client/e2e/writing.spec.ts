@@ -102,6 +102,31 @@ test("signing up instead also leads back", async ({ page }) => {
   await expect(page.getByRole("dialog", { name: "Add an item" })).toBeVisible();
 });
 
+test("tapping both links in a hurry still leads back", async ({ page }) => {
+  await page.goto("/restaurants/aling-berta");
+  const blocker = page.getByRole("dialog", { name: "Sign in to add an item" });
+  await expect(async () => {
+    await page.getByRole("button", { name: "Add an item" }).click();
+    await expect(blocker).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  // The second tap comes when the address has changed, but the window is still there.
+  await blocker.evaluate((blockerWindow) => {
+    const [signIn, signUp] = blockerWindow.querySelectorAll("a");
+    const push = history.pushState.bind(history);
+    history.pushState = (...change) => {
+      push(...change);
+      history.pushState = push;
+      setTimeout(() => {
+        if (signUp?.isConnected && !signUp.closest("[inert]")) signUp.click();
+      });
+    };
+    signIn?.click();
+  });
+  await page.getByRole("button", { name: "Continue with Google" }).click();
+  await expect(page).toHaveURL(/aling-berta$/);
+  await expect(page.getByRole("dialog", { name: "Add an item" })).toBeVisible();
+});
+
 test("the first review gives a place its rating", async ({ page }) => {
   await page.goto("/restaurants/dimsum-dash");
   await expect(page.getByText("Be the first to say how the food is at Dimsum Dash.")).toBeVisible();

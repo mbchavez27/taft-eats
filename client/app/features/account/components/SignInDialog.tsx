@@ -25,10 +25,12 @@ export default function SignInDialog({ title, reason, errand, onClose }: Props) 
 
   function handleClick(event: MouseEvent<HTMLDialogElement>) {
     if (event.target === event.currentTarget) close();
+    // A link was chosen. Tapping the other one too, while the page loads, would add a page to the way back.
+    else if (event.defaultPrevented) event.currentTarget.inert = true;
   }
 
   return (
-    // The click only closes it from outside. Keyboards have Escape and the close button.
+    // The click closes it from outside. Keyboards have Escape and the close button.
     // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions
     <dialog ref={dialogRef} aria-labelledby={titleId} onClick={handleClick} onClose={onClose} className={`max-w-sm ${smallWindowStyle}`}>
       <div className="flex items-start justify-between gap-4">

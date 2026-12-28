@@ -1,4 +1,4 @@
-import { useId, useState, type SubmitEvent } from "react";
+import { useEffect, useId } from "react";
 import { LuCheck, LuX } from "react-icons/lu";
 import { boxStyle } from "~/components/shared/box-style";
 import { solidButtonStyle, tallSandButtonStyle, tiltIconStyle } from "~/components/shared/button-style";
@@ -6,34 +6,27 @@ import Field from "~/components/shared/Field";
 import { closeButtonStyle, smallWindowStyle } from "~/components/shared/window-style";
 import { useModal } from "~/hooks/use-modal";
 import { readBox } from "~/lib/read-box";
-import { maxBioLength, maxNameLength, readProfile, type ProfileMistakes } from "../domain/profile.domain";
+import { findProfileMistakes, maxBioLength, maxNameLength } from "../domain/profile.domain";
 import type { Account } from "../hooks/use-account";
+import { useAccountForm } from "../hooks/use-account-form";
+import FormProblem from "./FormProblem";
 
 type Props = {
   account: Account;
-  onSave: (name: string, bio: string | undefined) => void;
   onClose: () => void;
 };
 
 /** The name and a few words about someone. A click outside doesn't close it, because people are typing. */
-export default function EditProfileDialog({ account, onSave, onClose }: Props) {
+export default function EditProfileDialog({ account, onClose }: Props) {
   const titleId = useId();
   const { dialogRef, close } = useModal();
-  const [mistakes, setMistakes] = useState<ProfileMistakes>({});
+  const { formRef, mistakes, problem, isDone, handleSubmit } = useAccountForm("/account", (typed) =>
+    findProfileMistakes({ name: readBox(typed, "name"), bio: readBox(typed, "bio") }),
+  );
 
-  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const form = event.currentTarget;
-    const typed = new FormData(form);
-    const result = readProfile({ name: readBox(typed, "name"), bio: readBox(typed, "bio") });
-    if (result.ok) {
-      onSave(result.name, result.bio);
-      close();
-      return;
-    }
-    setMistakes(result.mistakes);
-    form.querySelector<HTMLElement>(`[name="${result.mistakes.name ? "name" : "bio"}"]`)?.focus();
-  }
+  useEffect(() => {
+    if (isDone) close();
+  }, [isDone, close]);
 
   return (
     <dialog ref={dialogRef} aria-labelledby={titleId} onClose={onClose} className={`max-w-md ${smallWindowStyle}`}>
@@ -45,7 +38,7 @@ export default function EditProfileDialog({ account, onSave, onClose }: Props) {
           <LuX aria-hidden="true" className="size-6" />
         </button>
       </div>
-      <form noValidate onSubmit={handleSubmit} className="mt-4 space-y-5">
+      <form ref={formRef} noValidate method="post" onSubmit={handleSubmit} className="mt-4 space-y-5">
         <Field label="Name" hint="Shown on your reviews" mistake={mistakes.name}>
           {(box) => (
             <input {...box} name="name" autoComplete="name" defaultValue={account.name} maxLength={maxNameLength} className={`h-11 ${boxStyle}`} />
@@ -56,6 +49,7 @@ export default function EditProfileDialog({ account, onSave, onClose }: Props) {
             <textarea {...box} name="bio" rows={3} defaultValue={account.bio} maxLength={maxBioLength} className={`min-h-20 resize-y py-2.5 ${boxStyle}`} />
           )}
         </Field>
+        <FormProblem>{problem}</FormProblem>
         <div className="flex flex-wrap gap-3">
           <button type="submit" className={`cursor-pointer ${solidButtonStyle}`}>
             <LuCheck aria-hidden="true" className={tiltIconStyle} />

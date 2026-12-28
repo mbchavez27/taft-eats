@@ -1,8 +1,9 @@
-import type { ReactNode } from "react";
+import { useEffect, useEffectEvent, useState, type ReactNode } from "react";
 import { Link, useLocation } from "react-router";
 import { lineButtonStyle, tallSandButtonStyle } from "~/components/shared/button-style";
 import { readDestination } from "../domain/destination.domain";
 import { useAccount } from "../hooks/use-account";
+import { useGoOn } from "../hooks/use-go-on";
 import GoogleButton from "./GoogleButton";
 import SchoolBadge from "./SchoolBadge";
 
@@ -27,16 +28,25 @@ export default function AuthPage({ page, title, children, other }: Props) {
   const location = useLocation();
   const state: unknown = location.state;
   const destination = readDestination(location.search);
+  const goOn = useEffectEvent(useGoOn());
+  /** Only for who came here signed in. Someone who signs in here keeps the form until the next page is there. */
+  const [visitor, setVisitor] = useState(account);
+  if (visitor && !account) setVisitor(undefined);
+  const hasSignedIn = account !== undefined && visitor === undefined;
+
+  useEffect(() => {
+    if (hasSignedIn) goOn();
+  }, [hasSignedIn]);
 
   return (
     <main className="page-container pt-8 pb-14 md:pt-12">
       <div className={`mx-auto max-w-sm ${moveStyles[page]}`}>
         <h1 className="text-[1.75rem] leading-tight font-bold tracking-tight md:text-[2rem]">{title}</h1>
-        {account ? (
+        {visitor ? (
           <>
             <p className="mt-2 wrap-break-word">
-              You're signed in as {account.name}
-              {account.school && <SchoolBadge school={account.school} />}
+              You're signed in as {visitor.name}
+              {visitor.school && <SchoolBadge school={visitor.school} />}
             </p>
             <Link to="/" className={`mt-5 ${tallSandButtonStyle}`}>
               See places to eat

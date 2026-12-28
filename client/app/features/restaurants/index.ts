@@ -13,4 +13,3 @@ export { favoriteFood, firstNameOf, reviewingSince, type Student } from "./domai
 export { useYourDishes } from "./hooks/use-menu";
 export { findAddedRestaurant, useOpenNow, useRestaurant, useRestaurants, useYourRestaurants } from "./hooks/use-restaurants";
 export { findPostedReviews, renameYourReviews, useYourReviews } from "./hooks/use-reviews";
-export { sampleYourDishes, sampleYourRestaurants, sampleYourReviews } from "./mocks/your-posts";

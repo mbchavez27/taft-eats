@@ -1,19 +1,17 @@
 import { useRef, useState, type ComponentProps } from "react";
 import { LuLogOut, LuPencil } from "react-icons/lu";
 import { sweepToGreenStyle, sweepToLightStyle, tiltIconStyle } from "~/components/shared/button-style";
-import { updateAccount, useAccount } from "../hooks/use-account";
+import { useAccount } from "../hooks/use-account";
 import { useSignOut } from "../hooks/use-sign-out";
 import AccountInformation from "./AccountInformation";
+import ChangePassword from "./ChangePassword";
 import EditProfileDialog from "./EditProfileDialog";
 import ProfileLayout from "./ProfileLayout";
 
-type Props = Pick<ComponentProps<typeof ProfileLayout>, "numbers" | "posts"> & {
-  /** Changes the name on what they posted before. */
-  onRename: (id: string, name: string) => void;
-};
+type Props = Pick<ComponentProps<typeof ProfileLayout>, "numbers" | "posts">;
 
 /** Someone's own page, with what is private and the buttons to change it. */
-export default function AccountPage({ numbers, posts, onRename }: Props) {
+export default function AccountPage({ numbers, posts }: Props) {
   const account = useAccount();
   const [isEditing, setIsEditing] = useState(false);
   const editRef = useRef<HTMLButtonElement>(null);
@@ -45,19 +43,18 @@ export default function AccountPage({ numbers, posts, onRename }: Props) {
             </button>
           </>
         }
-        about={{ title: "Account information", content: <AccountInformation account={account} /> }}
+        about={{
+          title: "Account information",
+          content: (
+            <>
+              <AccountInformation account={account} />
+              {account.method === "Email" && <ChangePassword email={account.email} />}
+            </>
+          ),
+        }}
         posts={posts}
       />
-      {isEditing && (
-        <EditProfileDialog
-          account={account}
-          onSave={(name, bio) => {
-            onRename(account.id, name);
-            updateAccount({ name, bio });
-          }}
-          onClose={handleClose}
-        />
-      )}
+      {isEditing && <EditProfileDialog account={account} onClose={handleClose} />}
     </>
   );
 }

@@ -30,7 +30,8 @@ export const test = base.extend({
     page.on("response", (response) => {
       const isOurs = baseURL !== undefined && response.url().startsWith(baseURL);
       const isPage = response.request().resourceType() === "document";
-      if (isOurs && !isPage && response.status() >= 400) problems.push(`${response.status()}: ${response.url()}`);
+      // 422 is how our server says what to fix in a form.
+      if (isOurs && !isPage && response.status() >= 400 && response.status() !== 422) problems.push(`${response.status()}: ${response.url()}`);
     });
 
     await page.addInitScript(startAtMondayNoon, Date.parse("2026-12-28T12:30:00+08:00"));
@@ -63,14 +64,40 @@ export async function openMapFilters(page: Page) {
   return filters;
 }
 
+export const password = "sisig-rice-forever";
+
+/** An email nobody has yet, because every test shares one database. */
+export function newEmail(domain = "example.com") {
+  return `${crypto.randomUUID()}@${domain}`;
+}
+
+/** Fills in the sign up page, wherever it leads after. For tests that change an account, which can't share the sample student. */
+export async function signUp(page: Page, name: string, email = newEmail()) {
+  await page.getByLabel("Name").fill(name);
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password", { exact: true }).fill(password);
+  await page.getByLabel("Password", { exact: true }).press("Enter");
+  return email;
+}
+
+/** Taps a button that asks to sign in, makes a new account instead, and returns to what they wanted. */
+export async function signUpThrough(page: Page, button: string | RegExp, name: string) {
+  await askToSignIn(page, button, "Sign up");
+  await signUp(page, name);
+}
+
 /** Taps a button that asks to sign in, signs in as the sample student, and returns to what they wanted. */
 export async function signInThrough(page: Page, button: string | RegExp) {
+  await askToSignIn(page, button, "Sign in");
+  await page.getByRole("button", { name: "Continue with Google" }).click();
+}
+
+async function askToSignIn(page: Page, button: string | RegExp, way: "Sign in" | "Sign up") {
   const blocker = page.getByRole("dialog", { name: /^Sign in to/ });
   // The button only works once the page's scripts are running, so try until it does.
   await expect(async () => {
     await page.getByRole("button", { name: button }).click();
     await expect(blocker).toBeVisible({ timeout: 1000 });
   }).toPass();
-  await blocker.getByRole("link", { name: "Sign in" }).click();
-  await page.getByRole("button", { name: "Continue with Google" }).click();
+  await blocker.getByRole("link", { name: way }).click();
 }

@@ -1,23 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { maxBioLength, readProfile } from "~/features/account/domain/profile.domain";
+import { findProfileMistakes, maxBioLength } from "~/features/account/domain/profile.domain";
 
-describe("readProfile", () => {
-  it("tidies the name and bio", () => {
-    expect(readProfile({ name: "  Ana   Cruz ", bio: " Always looking\nfor sisig " })).toEqual({
-      ok: true,
-      name: "Ana Cruz",
-      bio: "Always looking for sisig",
-    });
-  });
-
-  it("leaves an empty bio out", () => expect(readProfile({ name: "Ana", bio: "  " })).toEqual({ ok: true, name: "Ana" }));
+describe("findProfileMistakes", () => {
+  it("lets people leave the bio out", () => expect(findProfileMistakes({ name: "Ana", bio: "  " })).toEqual({}));
 
   it("names every mistake at once", () => {
-    expect(readProfile({ name: " ", bio: "a".repeat(maxBioLength + 1) })).toEqual({
-      ok: false,
-      mistakes: { name: "Enter your name.", bio: "Use 150 characters at most." },
+    expect(findProfileMistakes({ name: " ", bio: "a".repeat(maxBioLength + 1) })).toEqual({
+      name: "Enter your name.",
+      bio: "Use 150 characters at most.",
     });
   });
 
-  it("takes a bio of exactly the longest length", () => expect(readProfile({ name: "Ana", bio: "a".repeat(maxBioLength) }).ok).toBe(true));
+  it("takes a bio of exactly the longest length, without counting extra spaces", () => {
+    expect(findProfileMistakes({ name: "Ana", bio: ` ${"a".repeat(maxBioLength)} ` })).toEqual({});
+  });
 });

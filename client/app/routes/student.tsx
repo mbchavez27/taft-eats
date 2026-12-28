@@ -1,17 +1,17 @@
 import { LuArrowRight, LuCalendarDays, LuGraduationCap, LuUtensils } from "react-icons/lu";
 import { isRouteErrorResponse, Link } from "react-router";
 import { arrowIconStyle, solidButtonStyle } from "~/components/shared/button-style";
-import { findPublicProfile, InformationRows, ProfileLayout } from "~/features/account";
+import { InformationRows, ProfileLayout } from "~/features/account";
 import {
   averageStars,
   favoriteFood,
   findPostedReviews,
   firstNameOf,
   reviewingSince,
-  sampleYourDishes,
-  sampleYourRestaurants,
   useOpenNow,
   useRestaurants,
+  useYourDishes,
+  useYourRestaurants,
   YourDishes,
   YourRestaurants,
   YourReviews,
@@ -32,18 +32,20 @@ export async function loader({ params }: Route.LoaderArgs) {
   return { student: await readFromApi<PublicStudent>(`/students/${encodeURIComponent(params.studentId)}`) };
 }
 
-/** People who signed in since the page was loaded are only in this browser tab. Remove once the backend saves them. */
-export async function clientLoader({ params, serverLoader }: Route.ClientLoaderArgs) {
-  const profile = findPublicProfile(params.studentId);
-  return profile ? { student: { ...profile, reviews: findPostedReviews(profile.id) } } : serverLoader();
+/** Reviews written since the page was loaded are only in this browser tab. Remove once the server saves them. */
+export async function clientLoader({ serverLoader }: Route.ClientLoaderArgs) {
+  const { student } = await serverLoader();
+  const posted = findPostedReviews(student.id);
+  const others = student.reviews.filter(({ restaurantId }) => !posted.some((review) => review.restaurantId === restaurantId));
+  return { student: { ...student, reviews: [...posted, ...others] } };
 }
 
 export default function Student({ loaderData, matches }: Route.ComponentProps) {
   const { student } = loaderData;
   const { restaurants: saved } = matches[0].loaderData;
   const restaurants = useRestaurants(saved);
-  const dishes = sampleYourDishes(saved);
-  const added = useOpenNow(sampleYourRestaurants(saved));
+  const dishes = useYourDishes(student.id);
+  const added = useOpenNow(useYourRestaurants(student.id));
   const { reviews } = student;
   const firstName = firstNameOf(student.name);
 
@@ -73,9 +75,8 @@ export default function Student({ loaderData, matches }: Route.ComponentProps) {
         }}
         posts={[
           { title: `${firstName}'s reviews`, list: <YourReviews reviews={reviews} restaurants={restaurants} /> },
-          // Leave a list out when it is empty, once these are real.
-          { title: `Dishes ${firstName} added`, list: <YourDishes dishes={dishes} restaurants={restaurants} /> },
-          { title: `Restaurants ${firstName} added`, list: <YourRestaurants restaurants={added} /> },
+          ...(dishes.length > 0 ? [{ title: `Dishes ${firstName} added`, list: <YourDishes dishes={dishes} restaurants={restaurants} /> }] : []),
+          ...(added.length > 0 ? [{ title: `Restaurants ${firstName} added`, list: <YourRestaurants restaurants={added} /> }] : []),
         ]}
       />
     </main>

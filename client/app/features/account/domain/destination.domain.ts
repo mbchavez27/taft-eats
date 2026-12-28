@@ -9,3 +9,8 @@ export const signInForAccount = "/sign-in?to=account";
 export function readDestination(search: string): Destination | undefined {
   return new URLSearchParams(search).get("to") === "account" ? accountPage : undefined;
 }
+
+/** Whether the page they wanted turned them away because they aren't signed in. */
+export function isSentToSignIn(search: string): boolean {
+  return readDestination(search) !== undefined;
+}

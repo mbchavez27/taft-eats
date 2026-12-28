@@ -52,6 +52,6 @@ export function findPostedReviews(authorId: string): readonly Review[] {
 /** Puts a new name on what someone wrote before. */
 export function renameYourReviews(yourId: string, name: string) {
   for (const review of postedReviews.all()) {
-    if (review.authorId === yourId) postedReviews.set(keyOf(review.restaurantId, yourId), { ...review, author: name });
+    if (review.authorId === yourId && review.author !== name) postedReviews.set(keyOf(review.restaurantId, yourId), { ...review, author: name });
   }
 }

@@ -5,32 +5,36 @@ import {
   Outlet,
   Scripts,
   ScrollRestoration,
+  type ShouldRevalidateFunctionArgs,
 } from "react-router";
 
 import Navbar from "~/components/shared/Navbar";
 import PageBackdrop from "~/components/shared/PageBackdrop";
-import { AccountLink, SideAccount } from "~/features/account";
+import { AccountLink, isSentToSignIn, SideAccount, type Account } from "~/features/account";
 import { RestaurantSearch, ViewMenu, ViewSwitch, type Landmark, type SavedRestaurant } from "~/features/restaurants";
 import { useIsFullWidth } from "~/hooks/use-is-full-width";
 import { useSwipeBack } from "~/hooks/use-swipe-back";
 import type { Route } from "./+types/root";
-import { readFromApi } from "./lib/api.server";
+import { readFromApi, readOwnFromApi } from "./lib/api.server";
 import { styleGuardScript } from "./lib/security-headers";
 import { startOfMinute } from "./lib/start-of-minute";
 import "./app.css";
 
-/** What every page needs: the places, and the time for the first render, so the server and the browser agree on what is open. */
-export async function loader() {
-  const [restaurants, landmarks] = await Promise.all([
+/** What every page needs: who is signed in, the places, and the time for the first render, so the server and the browser agree on what is open. */
+export async function loader({ request }: Route.LoaderArgs) {
+  const [account, restaurants, landmarks] = await Promise.all([
+    readOwnFromApi<Account>(request, "/me"),
     readFromApi<readonly SavedRestaurant[]>("/restaurants"),
     readFromApi<readonly Landmark[]>("/landmarks"),
   ]);
-  return { now: startOfMinute(Date.now()), restaurants, landmarks };
+  return { now: startOfMinute(Date.now()), account, restaurants, landmarks };
 }
 
-/** After that, the browser has its own clock, and keeps the places until a reload. */
-export function shouldRevalidate() {
-  return false;
+/** After that, the browser has its own clock, and keeps all this until someone signs in or out, or changes their profile. */
+export function shouldRevalidate({ formMethod, actionStatus = 200, nextUrl }: ShouldRevalidateFunctionArgs) {
+  const hasChanged = formMethod !== undefined && formMethod !== "GET" && actionStatus < 400;
+  // Our server doesn't know them anymore, whatever the page still says.
+  return hasChanged || isSentToSignIn(nextUrl.search);
 }
 
 export function Layout({ children }: { children: React.ReactNode }) {

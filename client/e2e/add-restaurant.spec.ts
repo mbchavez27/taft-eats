@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { BrowserContext, Page } from "@playwright/test";
-import { expect, searchFor, signInThrough, test, useEmptyMap } from "./fixtures";
+import { expect, searchFor, signInThrough, signUpThrough, test, useEmptyMap } from "./fixtures";
 
 const photo = "public/sample-restaurant-640.webp";
 
@@ -40,7 +40,7 @@ async function addKuyas(page: Page) {
 test("adds a place that people can open, add dishes to and review", async ({ page, context }) => {
   await standAtAgno(context);
   await page.goto("/");
-  await signInThrough(page, "Add a restaurant");
+  await signUpThrough(page, "Add a restaurant", "Kai M.");
   await addKuyas(page);
   await expect(page.getByRole("button", { name: "Add a restaurant" })).toBeFocused();
   await expect(page.getByText("Added Kuya's Grill.")).toBeVisible();

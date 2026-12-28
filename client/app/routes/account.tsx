@@ -1,11 +1,9 @@
+import { useEffect } from "react";
 import { redirect } from "react-router";
-import { AccountPage, isSignedIn, signInForAccount, useAccount } from "~/features/account";
+import { AccountPage, signInForAccount, useAccount, type Account as OwnAccount } from "~/features/account";
 import {
   averageStars,
   renameYourReviews,
-  sampleYourDishes,
-  sampleYourRestaurants,
-  sampleYourReviews,
   useOpenNow,
   useRestaurants,
   useYourDishes,
@@ -15,6 +13,8 @@ import {
   YourRestaurants,
   YourReviews,
 } from "~/features/restaurants";
+import { readOwnFromApi, sendToApi } from "~/lib/api.server";
+import { readBox } from "~/lib/read-box";
 import type { Route } from "./+types/account";
 
 /** Read by the root layout: the page covers the photo at the sides. */
@@ -24,28 +24,32 @@ export function meta() {
   return [{ title: "Your account | Taft Eats" }];
 }
 
-/**
- * Opening the address or reloading. The server can't know anyone yet, so everyone has to sign in.
- * Once there is a backend, check their session here: only the server can really keep people out.
- */
-export function loader() {
-  return redirect(signInForAccount);
+/** Only for people who are signed in. */
+export async function loader({ request }: Route.LoaderArgs) {
+  return (await readOwnFromApi<OwnAccount>(request, "/me")) ? null : redirect(signInForAccount);
 }
 
-/** Coming from another page. Only this browser tab knows who is signed in, so it doesn't ask the server. */
-export function clientLoader() {
-  return isSignedIn() ? null : redirect(signInForAccount);
+/** Edits the profile. */
+export async function action({ request }: Route.ActionArgs) {
+  const typed = await request.formData();
+  const answer = await sendToApi(request, "PATCH", "/me", { name: readBox(typed, "name"), bio: readBox(typed, "bio") });
+  return answer.init?.status === 401 ? redirect(signInForAccount) : answer;
 }
 
 export default function Account({ matches }: Route.ComponentProps) {
   const { restaurants: saved } = matches[0].loaderData;
-  const yourId = useAccount()?.id;
+  const account = useAccount();
+  const yourId = account?.id;
+  const yourName = account?.name;
   const restaurants = useRestaurants(saved);
-  const posted = useYourReviews(yourId);
-  // Their own come first, then the made-up ones. One review per place, like everywhere else.
-  const reviews = [...posted, ...sampleYourReviews(saved).filter((sample) => !posted.some(({ restaurantId }) => restaurantId === sample.restaurantId))];
-  const dishes = [...useYourDishes(yourId), ...sampleYourDishes(saved)];
-  const added = useOpenNow([...useYourRestaurants(yourId), ...sampleYourRestaurants(saved)]);
+  const reviews = useYourReviews(yourId);
+  const dishes = useYourDishes(yourId);
+  const added = useOpenNow(useYourRestaurants(yourId));
+
+  // Reviews are only in this browser tab for now, so a new name has to be put on them here.
+  useEffect(() => {
+    if (yourId !== undefined && yourName !== undefined) renameYourReviews(yourId, yourName);
+  }, [yourId, yourName]);
 
   return (
     <main>
@@ -56,7 +60,6 @@ export default function Account({ matches }: Route.ComponentProps) {
           { title: "Dishes you added", list: <YourDishes dishes={dishes} restaurants={restaurants} /> },
           { title: "Restaurants you added", list: <YourRestaurants restaurants={added} /> },
         ]}
-        onRename={renameYourReviews}
       />
     </main>
   );
