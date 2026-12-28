@@ -23,6 +23,14 @@ npm run dev
 
 Then open http://localhost:5173
 
+Or run the real build in Docker, from the root folder:
+
+```bash
+docker compose up --build
+```
+
+Then open http://localhost:3000. If something else uses that port, put `CLIENT_PORT=3001` in front.
+
 ## Check it
 
 ```bash

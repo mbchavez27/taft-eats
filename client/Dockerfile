@@ -1,22 +1,23 @@
-FROM node:24-alpine AS development-dependencies-env
-COPY . /app
+FROM node:24-alpine AS base
 WORKDIR /app
+# Copied before the code, so packages only install again when they change.
+COPY package.json package-lock.json ./
+
+FROM base AS build
 RUN npm ci
-
-FROM node:24-alpine AS production-dependencies-env
-COPY ./package.json package-lock.json /app/
-WORKDIR /app
-RUN npm ci --omit=dev
-
-FROM node:24-alpine AS build-env
-COPY . /app/
-COPY --from=development-dependencies-env /app/node_modules /app/node_modules
-WORKDIR /app
+COPY . .
 RUN npm run build
 
-FROM node:24-alpine
-COPY ./package.json package-lock.json /app/
-COPY --from=production-dependencies-env /app/node_modules /app/node_modules
-COPY --from=build-env /app/build /app/build
-WORKDIR /app
-CMD ["npm", "run", "start"]
+FROM base AS production-packages
+RUN npm ci --omit=dev
+
+FROM base
+ENV NODE_ENV=production
+ENV PORT=3000
+COPY --from=production-packages /app/node_modules ./node_modules
+COPY --from=build /app/build ./build
+# Without this, the site would run as root.
+USER node
+EXPOSE 3000
+# Not through npm, so the site gets the signal to stop.
+CMD ["node_modules/.bin/react-router-serve", "./build/server/index.js"]
