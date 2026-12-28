@@ -47,7 +47,7 @@ export async function readOwnFromApi<T>(request: Request, path: Path): Promise<T
 }
 
 /** Sends a change for whoever asked, and gives their browser the new session, if any. */
-export async function sendToApi(request: Request, method: "POST" | "PUT" | "PATCH" | "DELETE", path: Path, body?: Readonly<Record<string, string>>) {
+export async function sendToApi(request: Request, method: "POST" | "PUT" | "PATCH" | "DELETE", path: Path, body?: Readonly<Record<string, string | number>>) {
   const response = await ask(path, { method, headers: headersOf(request), ...(body && { body: JSON.stringify(body) }) });
   if (response?.ok) {
     const session = response.headers.get("Set-Cookie");
@@ -57,9 +57,11 @@ export async function sendToApi(request: Request, method: "POST" | "PUT" | "PATC
     const { mistakes } = (await response.json()) as { mistakes: FormMistakes };
     return data<FormAnswer>({ mistakes }, { status: 422 });
   }
-  if (response?.status === 429) {
+  if (response?.status === 401) return data<FormAnswer>({ isSignedOut: true }, { status: 401 });
+  // Both come with words for people: too many today, and a menu that isn't theirs to change.
+  if (response?.status === 429 || response?.status === 409) {
     const { error } = (await response.json()) as { error: string };
-    return data<FormAnswer>({ problem: error }, { status: 429 });
+    return data<FormAnswer>({ problem: error }, { status: response.status });
   }
   return data<FormAnswer>({ problem: "This didn't work. Try again in a minute." }, { status: response?.status ?? 503 });
 }

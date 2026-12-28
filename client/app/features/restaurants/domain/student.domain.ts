@@ -1,3 +1,4 @@
+import type { AddedDish } from "./menu-item.domain";
 import type { SavedRestaurant } from "./restaurant.domain";
 import type { Review } from "./review.domain";
 
@@ -17,6 +18,8 @@ export type Student = Readonly<{
   school?: string;
   /** Newest first, one per place. */
   reviews: readonly Review[];
+  /** What they added to menus, newest first. */
+  dishes: readonly AddedDish[];
 }>;
 
 /** The kind of food they reviewed most. */

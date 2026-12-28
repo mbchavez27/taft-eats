@@ -6,6 +6,8 @@ import (
 	"strings"
 	"sync"
 	"unicode"
+
+	"github.com/mbchavez27/taft-eats/server/internal/domain/typed"
 )
 
 const (
@@ -34,7 +36,7 @@ var commonPasswords = sync.OnceValue(func() map[string]bool {
 })
 
 func newPasswordMistake(password, name, email string) string {
-	if lengthOf(password) < minPasswordLength {
+	if typed.Length(password) < minPasswordLength {
 		return fmt.Sprintf("Use at least %d characters.", minPasswordLength)
 	}
 	if isCommon(password) || isRepetitive(password) || isAbout(password, name, email) {
@@ -75,7 +77,7 @@ func isAbout(password, name, email string) bool {
 			hasPersonal = true
 		}
 	}
-	return hasPersonal && lengthOf(left) < minOwnCharacters
+	return hasPersonal && typed.Length(left) < minOwnCharacters
 }
 
 // plain leaves only small letters and digits, so "Ana.Cruz" is the same as "anacruz".

@@ -91,7 +91,7 @@ func TestAnswers(t *testing.T) {
 		"one place":                {feed, "GET", "/restaurants/kanto", 200, fullPlace},
 		"unknown place":            {feed, "GET", "/restaurants/nope", 404, `{"error":"Not found."}`},
 		"reviews":                  {fakeStore{reviews: []app.Review{review}}, "GET", "/restaurants/kanto/reviews", 200, `[{"id":"r1","restaurantId":"kanto","authorId":"a1","author":"Ana R.","stars":5,"text":"Sulit \u003c3","date":"2026-12-08"}]`},
-		"student":                  {fakeStore{student: app.Student{ID: "a1", Name: "Ana R.", School: "DLSU"}}, "GET", "/students/a1", 200, `{"id":"a1","name":"Ana R.","school":"DLSU","reviews":[]}`},
+		"student":                  {fakeStore{student: app.Student{ID: "a1", Name: "Ana R.", School: "DLSU"}}, "GET", "/students/a1", 200, `{"id":"a1","name":"Ana R.","school":"DLSU","reviews":[],"dishes":[]}`},
 		"reviews of unknown place": {fakeStore{}, "GET", "/restaurants/nope/reviews", 404, `{"error":"Not found."}`},
 		"unknown student":          {fakeStore{}, "GET", "/students/nobody", 404, `{"error":"Not found."}`},
 		"unknown address":          {fakeStore{}, "GET", "/nothing", 404, "404 page not found"},
@@ -100,7 +100,7 @@ func TestAnswers(t *testing.T) {
 	for name, test := range tests {
 		t.Run(name, func(t *testing.T) {
 			response := httptest.NewRecorder()
-			New(test.store, nil, Options{}, slog.New(slog.DiscardHandler)).ServeHTTP(response, httptest.NewRequestWithContext(t.Context(), test.method, test.path, http.NoBody))
+			New(test.store, nil, nil, Options{}, slog.New(slog.DiscardHandler)).ServeHTTP(response, httptest.NewRequestWithContext(t.Context(), test.method, test.path, http.NoBody))
 			if response.Code != test.status {
 				t.Errorf("got status %d, want %d", response.Code, test.status)
 			}

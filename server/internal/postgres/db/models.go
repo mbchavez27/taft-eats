@@ -47,6 +47,8 @@ type MenuItem struct {
 	Price       int32
 	Description *string
 	Position    int32
+	AddedBy     pgtype.UUID
+	AddedAt     time.Time
 }
 
 type OpeningHour struct {
@@ -87,6 +89,7 @@ type Review struct {
 	Stars        int16
 	Text         string
 	CreatedAt    time.Time
+	EditedAt     *time.Time
 }
 
 type Session struct {

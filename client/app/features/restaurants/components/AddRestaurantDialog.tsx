@@ -58,7 +58,8 @@ export default function AddRestaurantDialog({ personId, restaurants, landmarks, 
   const [menuPhotos, setMenuPhotos] = useState<readonly Photo[]>(chosen?.menuPhotos ?? []);
   const [pin, setPin] = useState(words?.pin);
   const [hours, setHours] = useState<HoursFields>(words?.hours ?? everyDay);
-  const { formRef, finish } = useFormDraft((typed) => keepRestaurantDraft(personId, readFields(typed)));
+  const formRef = useRef<HTMLFormElement>(null);
+  const stopDraft = useFormDraft(formRef, (typed) => keepRestaurantDraft(personId, readFields(typed)));
   const openedAt = useRef(0);
   const trapRef = useRef<HTMLInputElement>(null);
   const [isSuspicious, setIsSuspicious] = useState(false);
@@ -114,7 +115,7 @@ export default function AddRestaurantDialog({ personId, restaurants, landmarks, 
         setIsSuspicious(true);
         return;
       }
-      finish();
+      stopDraft();
       forgetRestaurantDraft(personId);
       onAdd(result.restaurant);
       close();

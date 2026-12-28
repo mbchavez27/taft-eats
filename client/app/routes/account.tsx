@@ -1,17 +1,15 @@
-import { useEffect } from "react";
 import { redirect } from "react-router";
-import { AccountPage, signInForAccount, useAccount, type Account as OwnAccount } from "~/features/account";
+import { AccountPage, signInForAccount, useAccount } from "~/features/account";
 import {
   averageStars,
-  renameYourReviews,
   useOpenNow,
   useRestaurants,
-  useYourDishes,
   useYourRestaurants,
-  useYourReviews,
   YourDishes,
   YourRestaurants,
   YourReviews,
+  type AddedDish,
+  type Review,
 } from "~/features/restaurants";
 import { readOwnFromApi, sendToApi } from "~/lib/api.server";
 import { keepTrying, sendForm } from "~/lib/connection";
@@ -25,9 +23,12 @@ export function meta() {
   return [{ title: "Your account | Taft Eats" }];
 }
 
-/** Only for people who are signed in. */
+/** Newest first. */
+type Posts = Readonly<{ reviews: readonly Review[]; dishes: readonly AddedDish[] }>;
+
+/** What they added. Only for people who are signed in. */
 export async function loader({ request }: Route.LoaderArgs) {
-  return (await readOwnFromApi<OwnAccount>(request, "/me")) ? null : redirect(signInForAccount);
+  return (await readOwnFromApi<Posts>(request, "/me/posts")) ?? redirect(signInForAccount);
 }
 
 export function clientLoader({ request, serverLoader }: Route.ClientLoaderArgs) {
@@ -45,20 +46,11 @@ export function clientAction({ serverAction }: Route.ClientActionArgs) {
   return sendForm(() => serverAction());
 }
 
-export default function Account({ matches }: Route.ComponentProps) {
+export default function Account({ loaderData, matches }: Route.ComponentProps) {
   const { restaurants: saved } = matches[0].loaderData;
-  const account = useAccount();
-  const yourId = account?.id;
-  const yourName = account?.name;
+  const { reviews, dishes } = loaderData;
   const restaurants = useRestaurants(saved);
-  const reviews = useYourReviews(yourId);
-  const dishes = useYourDishes(yourId);
-  const added = useOpenNow(useYourRestaurants(yourId));
-
-  // Reviews are only in this browser tab for now, so a new name has to be put on them here.
-  useEffect(() => {
-    if (yourId !== undefined && yourName !== undefined) renameYourReviews(yourId, yourName);
-  }, [yourId, yourName]);
+  const added = useOpenNow(useYourRestaurants(useAccount()?.id));
 
   return (
     <main>

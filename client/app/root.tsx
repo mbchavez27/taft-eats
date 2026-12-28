@@ -40,11 +40,11 @@ export function clientLoader({ request, serverLoader }: Route.ClientLoaderArgs) 
   return keepTrying(() => serverLoader(), request.signal);
 }
 
-/** After that, the browser has its own clock, and keeps all this until someone signs in or out, or changes their profile. */
+/** After that, the browser has its own clock, and keeps all this until someone changes something, or their session is over. */
 export function shouldRevalidate({ formMethod, actionStatus = 200, nextUrl }: ShouldRevalidateFunctionArgs) {
   const hasChanged = formMethod !== undefined && formMethod !== "GET" && actionStatus < 400;
   // Our server doesn't know them anymore, whatever the page still says.
-  return hasChanged || isSentToSignIn(nextUrl.search);
+  return hasChanged || actionStatus === 401 || isSentToSignIn(nextUrl.search);
 }
 
 export function Layout({ children }: { children: React.ReactNode }) {

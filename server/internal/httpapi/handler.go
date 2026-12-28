@@ -36,13 +36,14 @@ type Options struct {
 type api struct {
 	store    Store
 	accounts Accounts
+	posting  Posting
 	options  Options
 	log      *slog.Logger
 }
 
 // New gives the handler of every address.
-func New(store Store, accounts Accounts, options Options, log *slog.Logger) http.Handler {
-	a := api{store: store, accounts: accounts, options: options, log: log}
+func New(store Store, accounts Accounts, posting Posting, options Options, log *slog.Logger) http.Handler {
+	a := api{store: store, accounts: accounts, posting: posting, options: options, log: log}
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", a.health)
 	mux.HandleFunc("GET /landmarks", a.landmarks)
@@ -56,6 +57,9 @@ func New(store Store, accounts Accounts, options Options, log *slog.Logger) http
 	mux.HandleFunc("GET /me", a.me)
 	mux.HandleFunc("PATCH /me", a.updateMe)
 	mux.HandleFunc("PUT /me/password", a.changePassword)
+	mux.HandleFunc("GET /me/posts", a.myPosts)
+	mux.HandleFunc("PUT /restaurants/{id}/review", a.postReview)
+	mux.HandleFunc("POST /restaurants/{id}/dishes", a.addDish)
 	if options.SampleSignIn {
 		mux.HandleFunc("POST /sessions/sample", a.signInAsSample)
 	}
@@ -122,9 +126,16 @@ func (a api) student(w http.ResponseWriter, r *http.Request) {
 // fail logs what went wrong, and only tells people that something did.
 func (a api) fail(w http.ResponseWriter, r *http.Request, err error) {
 	var form app.MistakesError
+	var enough app.DailyLimitError
 	switch {
 	case errors.As(err, &form):
 		a.send(w, r, http.StatusUnprocessableEntity, mistakesBody{Mistakes: form.Mistakes})
+		return
+	case errors.As(err, &enough):
+		a.send(w, r, http.StatusTooManyRequests, errorBody{Error: enough.Error()})
+		return
+	case errors.Is(err, app.ErrClaimed):
+		a.send(w, r, http.StatusConflict, errorBody{Error: "The owner looks after this menu now, so only they can add to it."})
 		return
 	case errors.Is(err, app.ErrNotFound):
 		a.send(w, r, http.StatusNotFound, errorBody{Error: "Not found."})

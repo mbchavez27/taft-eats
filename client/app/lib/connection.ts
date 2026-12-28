@@ -56,8 +56,8 @@ export async function sendForm(send: () => Promise<FormAnswer>) {
     if (isLostConnection(error)) return { problem: "No connection. Check your internet, then try again." };
     throw error;
   });
-  // Only a change that worked is a reason to load everything again.
-  return data(answer, { status: answer.isDone ? 200 : 422 });
+  // Only a change that worked, or a session that is over, is a reason to load everything again.
+  return data(answer, { status: answer.isDone ? 200 : answer.isSignedOut ? 401 : 422 });
 }
 
 /** For a button without a place for words. */

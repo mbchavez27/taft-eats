@@ -83,23 +83,24 @@ test("says when an email already has an account", async ({ page, context }) => {
   await expect(page.getByLabel("Email")).toBeFocused();
 });
 
-test("refuses a password that is easy to guess", async ({ page }) => {
-  await page.goto("/sign-up");
-  await page.getByLabel("Name").fill("Ana Cruz");
-  await page.getByLabel("Email").fill(newEmail());
-  const box = page.getByLabel("Password", { exact: true });
-  for (const easy of ["1234567890", "AnaCruz2026"]) {
+for (const easy of ["1234567890", "AnaCruz2026"]) {
+  test(`refuses ${easy}, which is easy to guess`, async ({ page }) => {
+    await page.goto("/sign-up");
+    await page.getByLabel("Name").fill("Ana Cruz");
+    await page.getByLabel("Email").fill(newEmail());
+    const box = page.getByLabel("Password", { exact: true });
     await box.fill(easy);
     const answer = page.waitForResponse(/sign-up\.data/);
     await box.press("Enter");
     expect((await answer).status()).toBe(422);
     await expect(page.getByText("This is easy to guess. Try a few words that don't belong together.")).toBeVisible();
     await expect(box).toBeFocused();
-  }
-  await box.fill(password);
-  await box.press("Enter");
-  await expect(page.getByRole("heading", { level: 1, name: "Where to eat" })).toBeVisible();
-});
+
+    await box.fill(password);
+    await box.press("Enter");
+    await expect(page.getByRole("heading", { level: 1, name: "Where to eat" })).toBeVisible();
+  });
+}
 
 test("another site can't sign anyone in", async ({ request }) => {
   const form = { email: newEmail(), password };

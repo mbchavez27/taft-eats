@@ -46,18 +46,15 @@ func (s *Store) FindStudent(ctx context.Context, id string) (app.Student, error)
 	if err != nil {
 		return app.Student{}, fmt.Errorf("find student: %w", err)
 	}
-	rows, err := s.queries.ListReviewsOfStudent(ctx, studentID)
+	posts, err := s.ListPosts(ctx, id)
 	if err != nil {
-		return app.Student{}, fmt.Errorf("list reviews of a student: %w", err)
+		return app.Student{}, err
 	}
 
-	student := app.Student{ID: row.ID.String(), Name: row.Name, Bio: textOf(row.Bio), Reviews: make([]app.Review, len(rows))}
+	student := app.Student{ID: row.ID.String(), Name: row.Name, Bio: textOf(row.Bio), Posts: posts}
 	// The email goes no further than here.
 	if row.EmailConfirmedAt != nil {
 		student.School = account.SchoolBadge(row.Email)
-	}
-	for i, review := range rows {
-		student.Reviews[i] = reviewFrom(db.ListReviewsOfRestaurantRow(review))
 	}
 	return student, nil
 }

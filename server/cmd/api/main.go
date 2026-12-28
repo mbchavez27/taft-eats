@@ -51,11 +51,12 @@ func run(log *slog.Logger) error {
 	defer store.Close()
 
 	accounts := app.NewAccounts(store, password.NewHasher(), time.Now)
+	posting := app.NewPosting(store, accounts, time.Now)
 	options := httpapi.Options{SecureCookies: !settings.AllowsSamples(), SampleSignIn: settings.AllowsSamples()}
 
 	return serve(ctx, log, &http.Server{
 		Addr:              settings.Address(),
-		Handler:           httpapi.New(store, accounts, options, log),
+		Handler:           httpapi.New(store, accounts, posting, options, log),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       30 * time.Second,
 		WriteTimeout:      30 * time.Second,

@@ -1,17 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { averageStars, formatReviewDate, happyPercent, reviewsBy, reviewsOf, starShares, viewReviews, type Review } from "~/features/restaurants/domain/review.domain";
+import { averageStars, formatReviewDate, happyPercent, starShares, viewReviews, type Review } from "~/features/restaurants/domain/review.domain";
 
 function review(id: string, restaurantId: string, date: string): Review {
   return { id, restaurantId, authorId: "ana", author: "Ana R.", stars: 5, text: "Good.", date };
 }
-
-describe("reviewsOf", () => {
-  it("lists only that place, newest first", () => {
-    const reviews = [review("a", "x", "2026-10-01"), review("b", "y", "2026-12-01"), review("c", "x", "2026-11-01")];
-    expect(reviewsOf("x", reviews).map(({ id }) => id)).toEqual(["c", "a"]);
-    expect(reviews.map(({ id }) => id)).toEqual(["a", "b", "c"]);
-  });
-});
 
 describe("starShares", () => {
   it("goes from 5 stars to 1 with each part of the total", () => {
@@ -36,7 +28,7 @@ describe("happyPercent", () => {
 });
 
 describe("viewReviews", () => {
-  // Newest first, as `reviewsOf` gives them.
+  // Newest first, as the server gives them.
   const reviews = [
     { ...review("newest", "x", "2026-12-03"), stars: 3 },
     { ...review("middle", "x", "2026-12-02"), stars: 5 },
@@ -57,14 +49,6 @@ describe("viewReviews", () => {
   it("leaves the original order alone", () => {
     viewReviews(reviews, { sort: "highest" });
     expect(reviews[0]?.id).toBe("newest");
-  });
-});
-
-describe("reviewsBy", () => {
-  it("lists only what that person wrote, the last one first, also on the same day", () => {
-    const posted = [review("a", "x", "2026-11-01"), { ...review("b", "y", "2026-11-02"), authorId: "other-ana" }, review("c", "z", "2026-11-01"), review("d", "w", "2026-12-01")];
-    expect(reviewsBy("ana", posted).map(({ id }) => id)).toEqual(["d", "c", "a"]);
-    expect(posted.map(({ id }) => id)).toEqual(["a", "b", "c", "d"]);
   });
 });
 

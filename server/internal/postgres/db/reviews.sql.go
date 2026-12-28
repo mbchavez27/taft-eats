@@ -41,11 +41,11 @@ func (q *Queries) FindStudent(ctx context.Context, id uuid.UUID) (FindStudentRow
 
 const listReviewsOfRestaurant = `-- name: ListReviewsOfRestaurant :many
 SELECT r.id, r.restaurant_id, r.author_id, a.name AS author, r.stars, r.text,
-       to_char(r.created_at AT TIME ZONE 'Asia/Manila', 'YYYY-MM-DD')::text AS date
+       to_char(coalesce(r.edited_at, r.created_at) AT TIME ZONE 'Asia/Manila', 'YYYY-MM-DD')::text AS date
 FROM reviews r
 JOIN accounts a ON a.id = r.author_id
 WHERE r.restaurant_id = $1
-ORDER BY r.created_at DESC, r.id
+ORDER BY coalesce(r.edited_at, r.created_at) DESC, r.id
 `
 
 type ListReviewsOfRestaurantRow struct {
@@ -58,7 +58,7 @@ type ListReviewsOfRestaurantRow struct {
 	Date         string
 }
 
-// The date is the day in Manila, wherever the server is.
+// The date is the day in Manila, wherever the server is. Changing a review makes it new again.
 func (q *Queries) ListReviewsOfRestaurant(ctx context.Context, restaurantID string) ([]ListReviewsOfRestaurantRow, error) {
 	rows, err := q.db.Query(ctx, listReviewsOfRestaurant, restaurantID)
 	if err != nil {
@@ -89,11 +89,11 @@ func (q *Queries) ListReviewsOfRestaurant(ctx context.Context, restaurantID stri
 
 const listReviewsOfStudent = `-- name: ListReviewsOfStudent :many
 SELECT r.id, r.restaurant_id, r.author_id, a.name AS author, r.stars, r.text,
-       to_char(r.created_at AT TIME ZONE 'Asia/Manila', 'YYYY-MM-DD')::text AS date
+       to_char(coalesce(r.edited_at, r.created_at) AT TIME ZONE 'Asia/Manila', 'YYYY-MM-DD')::text AS date
 FROM reviews r
 JOIN accounts a ON a.id = r.author_id
 WHERE r.author_id = $1
-ORDER BY r.created_at DESC, r.id
+ORDER BY coalesce(r.edited_at, r.created_at) DESC, r.id
 `
 
 type ListReviewsOfStudentRow struct {

@@ -78,6 +78,8 @@ describe("sendToApi", () => {
   it.each([
     [422, { mistakes: { email: "Enter your email." } }, { mistakes: { email: "Enter your email." } }],
     [429, { error: "Too many tries." }, { problem: "Too many tries." }],
+    [409, { error: "The owner looks after this menu now." }, { problem: "The owner looks after this menu now." }],
+    [401, { error: "Sign in first." }, { isSignedOut: true }],
     [500, { error: "secret details" }, { problem: "This didn't work. Try again in a minute." }],
   ])("turns a %i into words for the form", async (status, body, answer) => {
     fetchFake.mockResolvedValue(Response.json(body, { status }));

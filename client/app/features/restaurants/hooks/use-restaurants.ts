@@ -4,15 +4,12 @@ import { createTabStore, useTabValues } from "~/lib/tab-store";
 import type { AddedRestaurant } from "../domain/new-restaurant.domain";
 import { openAt } from "../domain/hours.domain";
 import type { Restaurant, SavedRestaurant } from "../domain/restaurant.domain";
-import { addDish } from "./use-menu";
 
 /** By restaurant id. */
 const added = createTabStore<AddedRestaurant>();
 
-/** Its dishes count as added by the same person. */
 export function addRestaurant(addedBy: string, restaurant: SavedRestaurant) {
   added.set(restaurant.id, { restaurant, addedBy });
-  for (const { name, items } of restaurant.menu ?? []) for (const item of items) addDish({ restaurantId: restaurant.id, groupName: name, item, addedBy });
 }
 
 /** For routes, which can't use hooks. Nothing on the server. */

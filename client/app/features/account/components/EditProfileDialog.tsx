@@ -4,13 +4,13 @@ import { boxStyle } from "~/components/shared/box-style";
 import BusyIcon from "~/components/shared/BusyIcon";
 import { solidButtonStyle, tallSandButtonStyle, tiltIconStyle } from "~/components/shared/button-style";
 import Field from "~/components/shared/Field";
+import FormProblem from "~/components/shared/FormProblem";
 import { closeButtonStyle, smallWindowStyle } from "~/components/shared/window-style";
 import { useModal } from "~/hooks/use-modal";
+import { useServerForm } from "~/hooks/use-server-form";
 import { readBox } from "~/lib/read-box";
 import { findProfileMistakes, maxBioLength, maxNameLength } from "../domain/profile.domain";
 import type { Account } from "../hooks/use-account";
-import { useAccountForm } from "../hooks/use-account-form";
-import FormProblem from "./FormProblem";
 
 type Props = {
   account: Account;
@@ -21,7 +21,7 @@ type Props = {
 export default function EditProfileDialog({ account, onClose }: Props) {
   const titleId = useId();
   const { dialogRef, close } = useModal();
-  const { formRef, mistakes, problem, isBusy, isDone, handleSubmit } = useAccountForm("/account", (typed) =>
+  const { formRef, mistakes, problem, isBusy, isDone, handleSubmit } = useServerForm("/account", (typed) =>
     findProfileMistakes({ name: readBox(typed, "name"), bio: readBox(typed, "bio") }),
   );
 

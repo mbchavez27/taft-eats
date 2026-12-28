@@ -2,49 +2,49 @@ import { useRef, useState } from "react";
 import { LuPlus } from "react-icons/lu";
 import { lineButtonStyle } from "~/components/shared/button-style";
 import { finishErrand, SignInDialog, useAccount, useErrand } from "~/features/account";
-import { formatPeso, type MenuGroup, type MenuItem } from "../domain/restaurant.domain";
+import { formatPeso, type MenuGroup } from "../domain/restaurant.domain";
 import AddItemDialog from "./AddItemDialog";
 import { partTitleStyle } from "./part-title-style";
 
 type Props = {
   restaurantId: string;
   menu: readonly MenuGroup[];
-  /** Absent when only the owner can add to the menu. */
-  onAdd?: (addedBy: string, groupName: string, item: MenuItem) => void;
+  /** Not when only the owner can add to the menu. */
+  canAdd: boolean;
 };
 
 /** Everything a place serves, like a printed menu. Each group reads straight down, with prices lined up on the right. */
-export default function MenuList({ restaurantId, menu, onAdd }: Props) {
+export default function MenuList({ restaurantId, menu, canAdd }: Props) {
   const addButtonRef = useRef<HTMLButtonElement>(null);
   const account = useAccount();
   const errand = useErrand("item");
-  const [isAdding, setIsAdding] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
   const [news, setNews] = useState("");
-  // After signing in, it goes on by itself.
-  const isOpen = isAdding || (account !== undefined && errand !== undefined);
+  // After signing in, it goes on by itself, and stays open if their session ends.
+  if (account && errand && !isOpen) setIsOpen(true);
 
   function handleClose() {
-    setIsAdding(false);
+    setIsOpen(false);
     finishErrand();
     // Safari doesn't return to a button that was tapped.
     addButtonRef.current?.focus({ preventScroll: true });
   }
 
   const emptyText = <p className="text-ink-soft">The prices are only in the pictures for now.</p>;
-  if (menu.length === 0 && !onAdd) return emptyText;
+  if (menu.length === 0 && !canAdd) return emptyText;
 
   return (
     // The line and title set it apart from the pictures above.
     <div className="@container border-t border-line pt-10 md:pt-12 md:text-lg">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-4">
         <h3 className={partTitleStyle}>Dishes and prices</h3>
-        {onAdd && (
+        {canAdd && (
           // Taller than the title, but the space around stays the same as without it.
           <button
             ref={addButtonRef}
             type="button"
             aria-haspopup="dialog"
-            onClick={() => setIsAdding(true)}
+            onClick={() => setIsOpen(true)}
             className={`-my-2 ${lineButtonStyle}`}
           >
             <LuPlus aria-hidden="true" className="size-4 shrink-0" />
@@ -52,13 +52,13 @@ export default function MenuList({ restaurantId, menu, onAdd }: Props) {
           </button>
         )}
       </div>
-      {onAdd && (
+      {canAdd && (
         // Always there, so screen readers notice when it gets words.
         <p role="status" className="text-base font-medium text-primary not-empty:mt-4">
           {news}
         </p>
       )}
-      {isOpen && onAdd && !account && (
+      {isOpen && canAdd && !account && (
         <SignInDialog
           title="Sign in to add an item"
           reason="Help others see what this place serves."
@@ -66,14 +66,12 @@ export default function MenuList({ restaurantId, menu, onAdd }: Props) {
           onClose={handleClose}
         />
       )}
-      {isOpen && onAdd && account && (
+      {isOpen && canAdd && account && (
         <AddItemDialog
-          draftKey={`item/${restaurantId}/${account.id}`}
+          restaurantId={restaurantId}
+          personId={account.id}
           menu={menu}
-          onAdd={(groupName, item) => {
-            onAdd(account.id, groupName, item);
-            setNews(`Added ${item.name} to ${groupName}.`);
-          }}
+          onAdded={setNews}
           onClose={handleClose}
         />
       )}

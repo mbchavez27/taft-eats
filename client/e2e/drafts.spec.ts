@@ -1,4 +1,4 @@
-import { expect, signInThrough, signUpThrough, test } from "./fixtures";
+import { expect, newDish, ownPlace, signUpThrough, test } from "./fixtures";
 
 const photo = "public/sample-restaurant-640.webp";
 
@@ -63,7 +63,7 @@ test("a half-filled restaurant is still there after closing it and after a reloa
 });
 
 test("a half-written review survives a reload, posting clears it, and nobody else gets it", async ({ page }) => {
-  await page.goto("/restaurants/kanto-kusina");
+  await page.goto(ownPlace("noodle-nook", "basil-republic"));
   await signUpThrough(page, "Give 4 stars", "Mika");
   const form = page.getByRole("dialog", { name: "Your review" });
   const words = form.getByLabel("What should other students know?");
@@ -80,7 +80,7 @@ test("a half-written review survives a reload, posting clears it, and nobody els
   // Someone else on the same tab.
   await page.context().clearCookies();
   await page.reload();
-  await signInThrough(page, /How was the food/);
+  await signUpThrough(page, /How was the food/, "Ben");
   await expect(words).toHaveValue("");
   await words.fill("Great rice.");
   await form.getByText("5 stars, Loved it").locator("..").click();
@@ -95,7 +95,8 @@ test("a half-filled dish is still there after a reload, and gone once added", as
   await page.goto("/restaurants/aling-berta");
   await signUpThrough(page, "Add an item", "Mika");
   const form = page.getByRole("dialog", { name: "Add an item" });
-  await form.getByLabel("Name", { exact: true }).fill("Halo-halo");
+  const halo = newDish("Halo-halo");
+  await form.getByLabel("Name", { exact: true }).fill(halo);
   await form.getByLabel("Food type", { exact: true }).selectOption("New type");
   await form.getByLabel("Food type", { exact: true }).fill("Cold desserts");
   await page.reload();
@@ -103,7 +104,7 @@ test("a half-filled dish is still there after a reload, and gone once added", as
     await page.getByRole("button", { name: "Add an item" }).click();
     await expect(form).toBeVisible({ timeout: 1000 });
   }).toPass();
-  await expect(form.getByLabel("Name", { exact: true })).toHaveValue("Halo-halo");
+  await expect(form.getByLabel("Name", { exact: true })).toHaveValue(halo);
   await expect(form.getByLabel("Food type", { exact: true })).toHaveValue("Cold desserts");
 
   await form.getByLabel("Price in pesos").fill("85");

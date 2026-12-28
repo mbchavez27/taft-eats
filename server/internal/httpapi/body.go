@@ -153,16 +153,35 @@ type reviewBody struct {
 
 func reviewFrom(review app.Review) reviewBody { return reviewBody(review) }
 
+type addedDishBody struct {
+	RestaurantID string       `json:"restaurantId"`
+	GroupName    string       `json:"groupName"`
+	Item         menuItemBody `json:"item"`
+}
+
+func addedDishFrom(dish app.AddedDish) addedDishBody {
+	return addedDishBody{RestaurantID: dish.RestaurantID, GroupName: dish.Group, Item: menuItemBody(dish.Item)}
+}
+
+type postsBody struct {
+	Reviews []reviewBody    `json:"reviews"`
+	Dishes  []addedDishBody `json:"dishes"`
+}
+
+func postsFrom(posts app.Posts) postsBody {
+	return postsBody{Reviews: bodies(posts.Reviews, reviewFrom), Dishes: bodies(posts.Dishes, addedDishFrom)}
+}
+
 type studentBody struct {
-	ID      string       `json:"id"`
-	Name    string       `json:"name"`
-	Bio     string       `json:"bio,omitempty"`
-	School  string       `json:"school,omitempty"`
-	Reviews []reviewBody `json:"reviews"`
+	ID     string `json:"id"`
+	Name   string `json:"name"`
+	Bio    string `json:"bio,omitempty"`
+	School string `json:"school,omitempty"`
+	postsBody
 }
 
 func studentFrom(s app.Student) studentBody {
-	return studentBody{ID: s.ID, Name: s.Name, Bio: s.Bio, School: s.School, Reviews: bodies(s.Reviews, reviewFrom)}
+	return studentBody{ID: s.ID, Name: s.Name, Bio: s.Bio, School: s.School, postsBody: postsFrom(s.Posts)}
 }
 
 // bodies turns a whole list, and never gives null.

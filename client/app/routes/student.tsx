@@ -6,12 +6,10 @@ import { InformationRows, ProfileLayout } from "~/features/account";
 import {
   averageStars,
   favoriteFood,
-  findPostedReviews,
   firstNameOf,
   reviewingSince,
   useOpenNow,
   useRestaurants,
-  useYourDishes,
   useYourRestaurants,
   YourDishes,
   YourRestaurants,
@@ -34,21 +32,16 @@ export async function loader({ params }: Route.LoaderArgs) {
   return { student: await readFromApi<PublicStudent>(`/students/${encodeURIComponent(params.studentId)}`) };
 }
 
-/** Reviews written since the page was loaded are only in this browser tab. Remove once the server saves them. */
-export async function clientLoader({ request, serverLoader }: Route.ClientLoaderArgs) {
-  const { student } = await keepTrying(() => serverLoader(), request.signal);
-  const posted = findPostedReviews(student.id);
-  const others = student.reviews.filter(({ restaurantId }) => !posted.some((review) => review.restaurantId === restaurantId));
-  return { student: { ...student, reviews: [...posted, ...others] } };
+export function clientLoader({ request, serverLoader }: Route.ClientLoaderArgs) {
+  return keepTrying(() => serverLoader(), request.signal);
 }
 
 export default function Student({ loaderData, matches }: Route.ComponentProps) {
   const { student } = loaderData;
   const { restaurants: saved } = matches[0].loaderData;
   const restaurants = useRestaurants(saved);
-  const dishes = useYourDishes(student.id);
   const added = useOpenNow(useYourRestaurants(student.id));
-  const { reviews } = student;
+  const { reviews, dishes } = student;
   const firstName = firstNameOf(student.name);
 
   return (

@@ -1,5 +1,5 @@
-import type { Page } from "@playwright/test";
-import { expect, signInThrough, test } from "./fixtures";
+import { test as plainTest, type Page } from "@playwright/test";
+import { askToSignIn, expect, newDish, ownPlace, password, postReview, signInThrough, signUp, signUpThrough, test } from "./fixtures";
 
 async function startReview(page: Page) {
   await page.goto("/restaurants/kanto-kusina");
@@ -24,16 +24,26 @@ test("someone signed out can close the question and stays where they were", asyn
   await expect(star).toBeFocused();
 });
 
-test("signing in goes back to the review with the same stars, and posts it", async ({ page }) => {
-  const form = await startReview(page);
-  await expect(page).toHaveURL(/kanto-kusina$/);
+/** The number in a button such as "See all 128". */
+async function numberIn(page: Page, name: RegExp) {
+  const words = await page.getByRole("button", { name }).first().textContent();
+  return Number(/\d+/.exec(words ?? "")?.[0]);
+}
+
+test("signing in goes back to the review with the same stars, and posts it for everyone", async ({ page, browser }) => {
+  const place = ownPlace("burger-block", "wrap-star");
+  await page.goto(place);
+  const before = await numberIn(page, /^See all \d/);
+  await signUpThrough(page, "Give 4 stars", "Mika Santos");
+  const form = page.getByRole("dialog", { name: "Your review" });
+  await expect(page).toHaveURL(new RegExp(`${place}$`));
   await expect(form.getByRole("radio", { name: "4 stars, Good" })).toBeChecked();
 
   await form.getByRole("button", { name: "Post review" }).click();
   await expect(form.getByText("Write a few words about this place.")).toBeVisible();
   const words = form.getByLabel("What should other students know?");
   await expect(words).toBeFocused();
-  await words.fill("Ask for extra sauce.");
+  await words.fill("Ask for extra sauce.\n\nAnd rice.");
   await form.getByRole("button", { name: "Post review" }).click();
 
   await expect(form).toBeHidden();
@@ -41,18 +51,75 @@ test("signing in goes back to the review with the same stars, and posts it", asy
   const edit = page.getByRole("button", { name: "Edit your review" });
   await expect(edit).toBeFocused();
   await expect(page.getByRole("article").first()).toContainText("Ask for extra sauce.");
-  await expect(page.getByRole("article").first()).toContainText("Kai M.");
-  await expect(page.getByRole("button", { name: "See all 129" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "4 stars: 15 reviews" })).toBeVisible();
+  await expect(page.getByRole("article").first()).toContainText("Mika Santos");
+  await expect(page.getByRole("button", { name: `See all ${before + 1}` })).toBeVisible();
 
   await edit.click();
-  await expect(words).toHaveValue("Ask for extra sauce.");
+  await expect(words).toHaveValue("Ask for extra sauce.\n\nAnd rice.");
   await form.getByRole("radio", { name: "4 stars, Good" }).focus();
   await page.keyboard.press("ArrowRight");
   await expect(form.getByRole("radio", { name: "5 stars, Loved it" })).toBeChecked();
   await form.getByRole("button", { name: "Post review" }).click();
-  await expect(page.getByRole("button", { name: "See all 129" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "5 stars: 101 reviews" })).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "Your changes are in." })).toBeVisible();
+  await expect(page.getByRole("button", { name: `See all ${before + 1}` })).toBeVisible();
+
+  // Still theirs after a reload, and there for a stranger too.
+  await page.reload();
+  await expect(edit).toBeVisible();
+  const stranger = await (await browser.newContext()).newPage();
+  await stranger.goto(place);
+  await expect(stranger.getByRole("article").first()).toContainText("Ask for extra sauce.");
+  await expect(stranger.getByRole("article").first()).toContainText("5 out of 5 stars");
+  await expect(stranger.getByRole("button", { name: "Edit your review" })).toHaveCount(0);
+  await stranger.context().close();
+});
+
+// The usual one fails on any answer that went wrong, and here the server has to refuse.
+plainTest("someone whose session ended signs in again and keeps their words", async ({ page }) => {
+  await page.goto(ownPlace("crust-theory", "casa-burrito"));
+  await askToSignIn(page, "Give 2 stars", "Sign up");
+  const email = await signUp(page, "Mika Santos");
+  const form = page.getByRole("dialog", { name: "Your review" });
+  await form.getByLabel("What should other students know?").fill("Too salty for me.");
+  await form.getByText("3 stars, Okay").locator("..").click();
+  await page.context().clearCookies();
+  await form.getByRole("button", { name: "Post review" }).click();
+
+  const blocker = page.getByRole("dialog", { name: "Sign in to write a review" });
+  await expect(blocker).toContainText("Your 3 stars will be waiting.");
+  await blocker.getByRole("link", { name: "Sign in" }).click();
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password", { exact: true }).fill(password);
+  await page.getByLabel("Password", { exact: true }).press("Enter");
+  await expect(form.getByLabel("What should other students know?")).toHaveValue("Too salty for me.");
+  await expect(form.getByRole("radio", { name: "3 stars, Okay" })).toBeChecked();
+  await form.getByRole("button", { name: "Post review" }).click();
+  await expect(form).toBeHidden();
+  await expect(page.getByRole("article").first()).toContainText("Too salty for me.");
+});
+
+// The same, for a dish.
+plainTest("a dish is still there after signing in again", async ({ page }) => {
+  await page.goto("/restaurants/aling-berta");
+  await askToSignIn(page, "Add an item", "Sign up");
+  const email = await signUp(page, "Mika Santos");
+  const form = page.getByRole("dialog", { name: "Add an item" });
+  const dish = newDish("Pancit");
+  await form.getByLabel("Name", { exact: true }).fill(dish);
+  await form.getByLabel("Price in pesos").fill("60");
+  await form.getByLabel("Food type", { exact: true }).selectOption("New type");
+  await form.getByLabel("Food type", { exact: true }).fill(newDish("Noodles"));
+  await page.context().clearCookies();
+  await form.getByRole("button", { name: "Add to menu" }).click();
+
+  await page.getByRole("dialog", { name: "Sign in to add an item" }).getByRole("link", { name: "Sign in" }).click();
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password", { exact: true }).fill(password);
+  await page.getByLabel("Password", { exact: true }).press("Enter");
+  await expect(form.getByLabel("Name", { exact: true })).toHaveValue(dish);
+  await form.getByRole("button", { name: "Add to menu" }).click();
+  await expect(form).toBeHidden();
+  await expect(page.getByRole("listitem").filter({ hasText: dish })).toContainText("₱60");
 });
 
 test("starting with the words asks for the stars later", async ({ page }) => {
@@ -128,12 +195,12 @@ test("tapping both links in a hurry still leads back", async ({ page }) => {
 });
 
 test("the first review gives a place its rating", async ({ page }) => {
+  // There is only one place without reviews, and a review stays.
+  test.skip(test.info().project.name !== "laptop" || test.info().retry > 0);
   await page.goto("/restaurants/dimsum-dash");
   await expect(page.getByText("Be the first to say how the food is at Dimsum Dash.")).toBeVisible();
-  await signInThrough(page, "Give 5 stars");
-  const form = page.getByRole("dialog", { name: "Your review" });
-  await form.getByLabel("What should other students know?").fill("Great siomai.");
-  await form.getByRole("button", { name: "Post review" }).click();
+  await signUpThrough(page, "Give 5 stars", "Mika Santos");
+  await postReview(page, "Great siomai.");
 
   await expect(page.getByRole("heading", { name: "Ratings" })).toBeVisible();
   await expect(page.getByText("100% gave 4 or 5 stars")).toBeVisible();

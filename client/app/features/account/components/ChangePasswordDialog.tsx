@@ -2,12 +2,12 @@ import { useEffect, useEffectEvent, useId } from "react";
 import { LuCheck, LuX } from "react-icons/lu";
 import BusyIcon from "~/components/shared/BusyIcon";
 import { solidButtonStyle, tallSandButtonStyle, tiltIconStyle } from "~/components/shared/button-style";
+import FormProblem from "~/components/shared/FormProblem";
 import { closeButtonStyle, smallWindowStyle } from "~/components/shared/window-style";
 import { useModal } from "~/hooks/use-modal";
+import { useServerForm } from "~/hooks/use-server-form";
 import { readBox } from "~/lib/read-box";
 import { findNewPasswordMistakes, minPasswordLength } from "../domain/credentials.domain";
-import { useAccountForm } from "../hooks/use-account-form";
-import FormProblem from "./FormProblem";
 import PasswordField from "./PasswordField";
 
 type Props = {
@@ -20,7 +20,7 @@ type Props = {
 export default function ChangePasswordDialog({ email, onChanged, onClose }: Props) {
   const titleId = useId();
   const { dialogRef, close } = useModal();
-  const { formRef, mistakes, problem, isBusy, isDone, handleSubmit } = useAccountForm("/account/password", (typed) =>
+  const { formRef, mistakes, problem, isBusy, isDone, handleSubmit } = useServerForm("/account/password", (typed) =>
     findNewPasswordMistakes({ current: readBox(typed, "current"), next: readBox(typed, "next") }),
   );
   const finish = useEffectEvent(() => {

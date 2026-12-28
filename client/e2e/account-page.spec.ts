@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
-import { expect, password, signUp, signUpThrough, test } from "./fixtures";
+import { expect, newDish, ownPlace, password, postReview, signUp, signUpThrough, test } from "./fixtures";
 
 /** Goes there through the navbar, or the sidebar on phones. */
 async function viewAccount(page: Page) {
@@ -47,12 +47,9 @@ test("shows who is signed in, and slides in", async ({ page }) => {
 });
 
 test("lists what they wrote, and a new name goes on it too", async ({ page }) => {
-  await page.goto("/restaurants/kanto-kusina");
+  await page.goto(ownPlace("curry-club", "study-cup"));
   await signUpThrough(page, "Give 4 stars", "Kai M.");
-  const form = page.getByRole("dialog", { name: "Your review" });
-  await form.getByLabel("What should other students know?").fill("Ask for extra sauce.");
-  await form.getByRole("button", { name: "Post review" }).click();
-  await expect(form).toBeHidden();
+  await postReview(page, "Ask for extra sauce.");
   await viewAccount(page);
   await expect(reviews(page).getByRole("listitem").first()).toContainText("Ask for extra sauce.");
   await expect(numbers(page)).toHaveText(["1", "4.0 stars", "0", "0"]);
@@ -73,8 +70,8 @@ test("lists what they wrote, and a new name goes on it too", async ({ page }) =>
   await expect(page.getByRole("heading", { level: 1, name: "Kai Mendoza" })).toBeVisible();
   await expect(page.getByText("Always looking for sisig")).toBeVisible();
   await expect(reviews(page)).toContainText("Ask for extra sauce.");
-  await reviews(page).getByRole("link", { name: "Kanto Kusina" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Kanto Kusina" })).toBeVisible();
+  await reviews(page).getByRole("link").first().click();
+  await expect(page).toHaveURL(new RegExp(ownPlace("curry-club", "study-cup")));
   await expect(page.getByRole("article").first()).toContainText("Kai Mendoza");
 });
 
@@ -104,10 +101,11 @@ test("lists the dishes they added, also under a new name", async ({ page }) => {
   await page.goto("/restaurants/aling-berta");
   await signUpThrough(page, "Add an item", "Kai M.");
   const form = page.getByRole("dialog", { name: "Add an item" });
-  await form.getByLabel("Name", { exact: true }).fill("Lugaw with egg");
+  const lugaw = newDish("Lugaw with egg");
+  await form.getByLabel("Name", { exact: true }).fill(lugaw);
   await form.getByLabel("Price in pesos").fill("45");
   await form.getByLabel("Food type", { exact: true }).selectOption("New type");
-  await form.getByLabel("Food type", { exact: true }).fill("Merienda");
+  await form.getByLabel("Food type", { exact: true }).fill(newDish("Merienda"));
   await form.getByRole("button", { name: "Add to menu" }).click();
   await expect(form).toBeHidden();
   await viewAccount(page);
@@ -117,7 +115,7 @@ test("lists the dishes they added, also under a new name", async ({ page }) => {
   await page.getByRole("button", { name: "Edit profile" }).click();
   await page.getByLabel("Name").fill("Kai Mendoza");
   await page.getByRole("button", { name: "Save" }).click();
-  await expect(dishes(page)).toContainText("Lugaw with egg");
+  await expect(dishes(page)).toContainText(lugaw);
 
   expect((await new AxeBuilder({ page }).exclude("dialog").analyze()).violations).toEqual([]);
   await dishes(page).getByRole("link").first().click();

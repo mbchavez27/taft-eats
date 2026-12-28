@@ -21,6 +21,5 @@ type Student struct {
 	Bio string
 	// What their school badge says, or empty.
 	School string
-	// Newest first.
-	Reviews []Review
+	Posts
 }

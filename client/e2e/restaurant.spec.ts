@@ -1,4 +1,4 @@
-import { expect, signInThrough, test } from "./fixtures";
+import { expect, newDish, signUpThrough, test } from "./fixtures";
 
 test("opens from a card and returns to the same spot with the filters kept", async ({ page }) => {
   const address = /\/\?budget=150&sort=price$/;
@@ -165,8 +165,10 @@ test("anyone signed in can add an item to the menu of a place not claimed yet", 
   await expect(page.getByText("Not claimed yet")).toBeVisible();
   const open = page.getByRole("button", { name: "Add an item" });
   const form = page.getByRole("dialog", { name: "Add an item" });
+  const turon = newDish("Turon");
+  const sweets = newDish("Sweets");
 
-  await signInThrough(page, "Add an item");
+  await signUpThrough(page, "Add an item", "Mika Santos");
   await expect(page).toHaveURL(/aling-berta$/);
   await expect(form).toBeVisible();
   await page.keyboard.press("Escape");
@@ -174,9 +176,9 @@ test("anyone signed in can add an item to the menu of a place not claimed yet", 
   await expect(open).toBeFocused();
 
   await open.click();
-  await form.getByLabel("Name", { exact: true }).fill("Turon");
+  await form.getByLabel("Name", { exact: true }).fill(turon);
   await form.getByLabel("Food type", { exact: true }).selectOption("New type");
-  await form.getByLabel("Food type", { exact: true }).fill("Sweets");
+  await form.getByLabel("Food type", { exact: true }).fill(sweets);
   await form.getByRole("button", { name: "Add to menu" }).click();
   await expect(form.getByText("Whole pesos, 5 to 10,000.")).toBeVisible();
   await expect(form.getByLabel("Price")).toBeFocused();
@@ -184,9 +186,12 @@ test("anyone signed in can add an item to the menu of a place not claimed yet", 
   await form.getByLabel("Price").fill("25");
   await form.getByRole("button", { name: "Add to menu" }).click();
   await expect(form).toBeHidden();
-  await expect(page.getByRole("status").filter({ hasText: "Added Turon to Sweets." })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Sweets" })).toBeVisible();
-  await expect(page.getByRole("listitem").filter({ hasText: "Turon" })).toContainText("₱25");
+  await expect(page.getByRole("status").filter({ hasText: `Added ${turon} to ${sweets}.` })).toBeVisible();
+  await expect(page.getByRole("heading", { name: sweets })).toBeVisible();
+  const onMenu = page.getByRole("listitem").filter({ hasText: turon });
+  await expect(onMenu).toContainText("₱25");
+  await page.reload();
+  await expect(onMenu).toContainText("₱25");
 });
 
 test("shows all reviews, by stars, sorted, and ten at a time", async ({ page }) => {

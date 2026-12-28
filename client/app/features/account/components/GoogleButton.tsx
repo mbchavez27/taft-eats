@@ -1,9 +1,9 @@
 import { useFetcher } from "react-router";
 import BusyIcon from "~/components/shared/BusyIcon";
+import FormProblem from "~/components/shared/FormProblem";
 import { useIsBrowser } from "~/hooks/use-is-browser";
 import { useIsSlow } from "~/hooks/use-is-slow";
 import type { FormAnswer } from "~/lib/form-answer";
-import FormProblem from "./FormProblem";
 
 /** Follows Google's rules for this button: white, their gray outline, and their logo as it is. */
 export default function GoogleButton() {

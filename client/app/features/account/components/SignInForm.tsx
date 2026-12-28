@@ -3,17 +3,17 @@ import { boxStyle } from "~/components/shared/box-style";
 import BusyIcon from "~/components/shared/BusyIcon";
 import { arrowIconStyle, solidButtonStyle } from "~/components/shared/button-style";
 import Field from "~/components/shared/Field";
+import FormProblem from "~/components/shared/FormProblem";
 import { useIsBrowser } from "~/hooks/use-is-browser";
+import { useServerForm } from "~/hooks/use-server-form";
 import { readBox } from "~/lib/read-box";
 import { findSignInMistakes } from "../domain/credentials.domain";
-import { useAccountForm } from "../hooks/use-account-form";
-import FormProblem from "./FormProblem";
 import PasswordField from "./PasswordField";
 
 /** For people who have an account with an email and password. `AuthPage` goes on once they are in. */
 export default function SignInForm() {
   const isBrowser = useIsBrowser();
-  const { formRef, mistakes, problem, isBusy, handleSubmit } = useAccountForm("/sign-in", (typed) =>
+  const { formRef, mistakes, problem, isBusy, handleSubmit } = useServerForm("/sign-in", (typed) =>
     findSignInMistakes({ email: readBox(typed, "email"), password: readBox(typed, "password") }),
   );
 

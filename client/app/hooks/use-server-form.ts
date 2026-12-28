@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, type RefObject, type SubmitEvent } from "react";
 import { useFetcher } from "react-router";
-import { useIsSlow } from "~/hooks/use-is-slow";
 import type { FormAnswer, FormMistakes } from "~/lib/form-answer";
+import { useIsSlow } from "./use-is-slow";
 
-type AccountForm = Readonly<{
+type ServerForm = Readonly<{
   formRef: RefObject<HTMLFormElement | null>;
   mistakes: FormMistakes;
   problem: string | undefined;
@@ -12,14 +12,17 @@ type AccountForm = Readonly<{
   /** Once it is saved and the page shows it. */
   isDone: boolean;
   handleSubmit: (event: SubmitEvent<HTMLFormElement>) => void;
+  /** Takes away what was wrong with a box, for one that is surely right after any change. */
+  forgive: (name: string) => void;
 }>;
 
 /** Checks a form right away, then sends it to one of our routes, which has the last word. */
-export function useAccountForm(address: string, findMistakes: (typed: FormData) => FormMistakes): AccountForm {
+export function useServerForm(address: string, findMistakes: (typed: FormData) => FormMistakes): ServerForm {
   const fetcher = useFetcher<FormAnswer>();
   const formRef = useRef<HTMLFormElement>(null);
   /** Found here, so nothing was sent. */
   const [found, setFound] = useState<FormMistakes>();
+  const [forgiven, setForgiven] = useState<readonly string[]>([]);
   const answer = found ? { mistakes: found } : fetcher.data;
   const isBusy = useIsSlow(fetcher.state !== "idle");
   const refused = fetcher.data?.mistakes;
@@ -35,6 +38,7 @@ export function useAccountForm(address: string, findMistakes: (typed: FormData) 
     const form = event.currentTarget;
     const mistakes = findMistakes(new FormData(form));
     const isFine = Object.keys(mistakes).length === 0;
+    setForgiven([]);
     setFound(isFine ? undefined : mistakes);
     if (isFine) void fetcher.submit(form, { method: "post", action: address });
     else focusFirst(form, mistakes);
@@ -42,15 +46,19 @@ export function useAccountForm(address: string, findMistakes: (typed: FormData) 
 
   return {
     formRef,
-    mistakes: answer?.mistakes ?? {},
+    mistakes: Object.fromEntries(Object.entries(answer?.mistakes ?? {}).filter(([name]) => !forgiven.includes(name))),
     problem: answer?.problem,
     isBusy,
     isDone: fetcher.state === "idle" && answer?.isDone === true,
     handleSubmit,
+    forgive: (name) => setForgiven([...forgiven, name]),
   };
 }
 
 function focusFirst(form: HTMLFormElement | null, mistakes: FormMistakes) {
-  const boxes = [...(form?.querySelectorAll<HTMLElement>("[name]") ?? [])];
-  boxes.find((box) => (box.getAttribute("name") ?? "") in mistakes)?.focus();
+  const boxes = [...(form?.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("[name]") ?? [])];
+  const box = boxes.find(({ name }) => name in mistakes);
+  // A dropdown of ours keeps its answer in a hidden box beside it.
+  const target = box?.type === "hidden" ? box.parentElement?.querySelector("select") : box;
+  target?.focus();
 }
