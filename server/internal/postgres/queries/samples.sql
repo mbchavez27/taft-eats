@@ -1,5 +1,5 @@
--- name: HasAnything :one
-SELECT EXISTS (SELECT FROM restaurants) OR EXISTS (SELECT FROM accounts);
+-- name: HasRestaurants :one
+SELECT EXISTS (SELECT FROM restaurants);
 
 -- name: AddRestaurant :exec
 INSERT INTO restaurants (id, name, cuisine, price_min, price_max, walk_minutes, latitude, longitude,

@@ -154,13 +154,13 @@ type AddReviewsParams struct {
 	CreatedAt    time.Time
 }
 
-const hasAnything = `-- name: HasAnything :one
-SELECT EXISTS (SELECT FROM restaurants) OR EXISTS (SELECT FROM accounts)
+const hasRestaurants = `-- name: HasRestaurants :one
+SELECT EXISTS (SELECT FROM restaurants)
 `
 
-func (q *Queries) HasAnything(ctx context.Context) (*bool, error) {
-	row := q.db.QueryRow(ctx, hasAnything)
-	var column_1 *bool
-	err := row.Scan(&column_1)
-	return column_1, err
+func (q *Queries) HasRestaurants(ctx context.Context) (bool, error) {
+	row := q.db.QueryRow(ctx, hasRestaurants)
+	var exists bool
+	err := row.Scan(&exists)
+	return exists, err
 }

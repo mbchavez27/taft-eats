@@ -63,7 +63,7 @@ func readPort(text string) (int, error) {
 // DatabaseURL has the password in it, so never log it.
 func (c Config) DatabaseURL() string { return c.databaseURL }
 
-// AllowsSamples says whether made-up places may go in the database. Never on the real site.
+// AllowsSamples says whether made-up places and people may be used. Never on the real site.
 func (c Config) AllowsSamples() bool { return c.environment != production }
 
 // Address is where the server listens.

@@ -25,14 +25,24 @@ type Store interface {
 	FindStudent(ctx context.Context, id string) (app.Student, error)
 }
 
+// Options is what differs between the real site and a computer of ours.
+type Options struct {
+	// SecureCookies only sends the session over HTTPS.
+	SecureCookies bool
+	// SampleSignIn lets anyone in as a made-up student. Never on the real site.
+	SampleSignIn bool
+}
+
 type api struct {
-	store Store
-	log   *slog.Logger
+	store    Store
+	accounts Accounts
+	options  Options
+	log      *slog.Logger
 }
 
 // New gives the handler of every address.
-func New(store Store, log *slog.Logger) http.Handler {
-	a := api{store: store, log: log}
+func New(store Store, accounts Accounts, options Options, log *slog.Logger) http.Handler {
+	a := api{store: store, accounts: accounts, options: options, log: log}
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", a.health)
 	mux.HandleFunc("GET /landmarks", a.landmarks)
@@ -40,7 +50,17 @@ func New(store Store, log *slog.Logger) http.Handler {
 	mux.HandleFunc("GET /restaurants/{id}", a.restaurant)
 	mux.HandleFunc("GET /restaurants/{id}/reviews", a.reviews)
 	mux.HandleFunc("GET /students/{id}", a.student)
-	return logRequests(log, mux)
+	mux.HandleFunc("POST /accounts", a.signUp)
+	mux.HandleFunc("POST /sessions", a.signIn)
+	mux.HandleFunc("DELETE /sessions/current", a.signOut)
+	mux.HandleFunc("GET /me", a.me)
+	mux.HandleFunc("PATCH /me", a.updateMe)
+	mux.HandleFunc("PUT /me/password", a.changePassword)
+	if options.SampleSignIn {
+		mux.HandleFunc("POST /sessions/sample", a.signInAsSample)
+	}
+	// Refuses changes that another site sends from someone's browser.
+	return logRequests(log, http.NewCrossOriginProtection().Handler(mux))
 }
 
 func (a api) health(w http.ResponseWriter, r *http.Request) {
@@ -101,8 +121,19 @@ func (a api) student(w http.ResponseWriter, r *http.Request) {
 
 // fail logs what went wrong, and only tells people that something did.
 func (a api) fail(w http.ResponseWriter, r *http.Request, err error) {
-	if errors.Is(err, app.ErrNotFound) {
+	var form app.MistakesError
+	switch {
+	case errors.As(err, &form):
+		a.send(w, r, http.StatusUnprocessableEntity, mistakesBody{Mistakes: form.Mistakes})
+		return
+	case errors.Is(err, app.ErrNotFound):
 		a.send(w, r, http.StatusNotFound, errorBody{Error: "Not found."})
+		return
+	case errors.Is(err, app.ErrNotSignedIn):
+		a.send(w, r, http.StatusUnauthorized, errorBody{Error: "Sign in first."})
+		return
+	case errors.Is(err, app.ErrTooMany):
+		a.send(w, r, http.StatusTooManyRequests, errorBody{Error: "Too many tries. Wait a while, then try again."})
 		return
 	}
 	a.log.ErrorContext(r.Context(), "request failed", "path", r.URL.Path, "error", err)

@@ -12,6 +12,22 @@ type errorBody struct {
 	Error string `json:"error"`
 }
 
+// By box, in words.
+type mistakesBody struct {
+	Mistakes map[string]string `json:"mistakes"`
+}
+
+type accountBody struct {
+	ID     string `json:"id"`
+	Name   string `json:"name"`
+	Email  string `json:"email"`
+	Method string `json:"method"`
+	Bio    string `json:"bio,omitempty"`
+	School string `json:"school,omitempty"`
+}
+
+func accountFrom(account app.Account) accountBody { return accountBody(account) }
+
 type locationBody struct {
 	Latitude  float64 `json:"latitude"`
 	Longitude float64 `json:"longitude"`

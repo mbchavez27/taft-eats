@@ -13,8 +13,8 @@ import (
 	"github.com/mbchavez27/taft-eats/server/internal/postgres/db"
 )
 
-// ErrNotEmpty means that the database already has places or people.
-var ErrNotEmpty = errors.New("the database isn't empty")
+// ErrNotEmpty means that the database already has places.
+var ErrNotEmpty = errors.New("the database already has places")
 
 // Samples is made-up data for developing.
 type Samples struct {
@@ -45,11 +45,11 @@ type SampleReview struct {
 func (s *Store) AddSamples(ctx context.Context, samples Samples) error {
 	return pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
 		queries := s.queries.WithTx(tx)
-		hasAnything, err := queries.HasAnything(ctx)
+		hasRestaurants, err := queries.HasRestaurants(ctx)
 		if err != nil {
 			return err
 		}
-		if hasAnything != nil && *hasAnything {
+		if hasRestaurants {
 			return ErrNotEmpty
 		}
 		now := time.Now()

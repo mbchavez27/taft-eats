@@ -12,8 +12,10 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/mbchavez27/taft-eats/server/internal/app"
 	"github.com/mbchavez27/taft-eats/server/internal/config"
 	"github.com/mbchavez27/taft-eats/server/internal/httpapi"
+	"github.com/mbchavez27/taft-eats/server/internal/password"
 	"github.com/mbchavez27/taft-eats/server/internal/postgres"
 )
 
@@ -48,9 +50,12 @@ func run(log *slog.Logger) error {
 	}
 	defer store.Close()
 
+	accounts := app.NewAccounts(store, password.NewHasher(), time.Now)
+	options := httpapi.Options{SecureCookies: !settings.AllowsSamples(), SampleSignIn: settings.AllowsSamples()}
+
 	return serve(ctx, log, &http.Server{
 		Addr:              settings.Address(),
-		Handler:           httpapi.New(store, log),
+		Handler:           httpapi.New(store, accounts, options, log),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       30 * time.Second,
 		WriteTimeout:      30 * time.Second,

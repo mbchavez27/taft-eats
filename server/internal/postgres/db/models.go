@@ -18,6 +18,8 @@ type Account struct {
 	EmailConfirmedAt *time.Time
 	Bio              *string
 	CreatedAt        time.Time
+	PasswordHash     *string
+	GoogleSubject    *string
 }
 
 type Landmark struct {
@@ -85,4 +87,11 @@ type Review struct {
 	Stars        int16
 	Text         string
 	CreatedAt    time.Time
+}
+
+type Session struct {
+	TokenHash []byte
+	AccountID uuid.UUID
+	CreatedAt time.Time
+	ExpiresAt time.Time
 }

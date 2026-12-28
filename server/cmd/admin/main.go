@@ -52,7 +52,7 @@ func run(args []string) error {
 	err = store.AddSamples(ctx, samples)
 	// Running it again is fine.
 	if errors.Is(err, postgres.ErrNotEmpty) {
-		fmt.Println("The database already has places or people, so nothing changed.")
+		fmt.Println("The database already has places, so nothing changed.")
 		return nil
 	}
 	if err != nil {
