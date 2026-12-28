@@ -20,7 +20,14 @@ export type Student = Readonly<{
   reviews: readonly Review[];
   /** What they added to menus, newest first. */
   dishes: readonly AddedDish[];
+  /** The ids of the places they added, newest first. */
+  restaurants: readonly string[];
 }>;
+
+/** The places with these ids, in the same order. One that was hidden a moment ago is left out. */
+export function placesOf<T extends Pick<SavedRestaurant, "id">>(ids: readonly string[], restaurants: readonly T[]): readonly T[] {
+  return ids.flatMap((id) => restaurants.find((restaurant) => restaurant.id === id) ?? []);
+}
 
 /** The kind of food they reviewed most. */
 export function favoriteFood(reviews: readonly Review[], restaurants: readonly Pick<SavedRestaurant, "id" | "cuisine">[]): string | undefined {

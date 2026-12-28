@@ -84,8 +84,8 @@ func (q *Queries) AddOpeningHours(ctx context.Context, arg AddOpeningHoursParams
 
 const addRestaurant = `-- name: AddRestaurant :exec
 INSERT INTO restaurants (id, name, cuisine, price_min, price_max, walk_minutes, latitude, longitude,
-                         address, where_to_look, landmark_id, is_claimed, tags, created_at)
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
+                         address, where_to_look, landmark_id, is_claimed, tags, created_at, added_by)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)
 `
 
 type AddRestaurantParams struct {
@@ -103,6 +103,7 @@ type AddRestaurantParams struct {
 	IsClaimed   bool
 	Tags        []string
 	CreatedAt   time.Time
+	AddedBy     *uuid.UUID
 }
 
 func (q *Queries) AddRestaurant(ctx context.Context, arg AddRestaurantParams) error {
@@ -121,19 +122,21 @@ func (q *Queries) AddRestaurant(ctx context.Context, arg AddRestaurantParams) er
 		arg.IsClaimed,
 		arg.Tags,
 		arg.CreatedAt,
+		arg.AddedBy,
 	)
 	return err
 }
 
 const addRestaurantPhoto = `-- name: AddRestaurantPhoto :exec
-INSERT INTO restaurant_photos (restaurant_id, kind, position, photo) VALUES ($1, $2, $3, $4)
+INSERT INTO restaurant_photos (restaurant_id, kind, position, photo, photo_id) VALUES ($1, $2, $3, $4, $5)
 `
 
 type AddRestaurantPhotoParams struct {
 	RestaurantID string
 	Kind         string
 	Position     int32
-	Photo        string
+	Photo        *string
+	PhotoID      *uuid.UUID
 }
 
 func (q *Queries) AddRestaurantPhoto(ctx context.Context, arg AddRestaurantPhotoParams) error {
@@ -142,6 +145,7 @@ func (q *Queries) AddRestaurantPhoto(ctx context.Context, arg AddRestaurantPhoto
 		arg.Kind,
 		arg.Position,
 		arg.Photo,
+		arg.PhotoID,
 	)
 	return err
 }

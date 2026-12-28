@@ -1,12 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { dayNames } from "~/features/restaurants/domain/hours.domain";
 import type { HoursFields } from "~/features/restaurants/domain/new-hours.domain";
-import { readNewRestaurant, type NewRestaurantFields } from "~/features/restaurants/domain/new-restaurant.domain";
-import type { SavedRestaurant } from "~/features/restaurants/domain/restaurant.domain";
+import { partsOf, readNewRestaurant, type NewRestaurantFields } from "~/features/restaurants/domain/new-restaurant.domain";
 import type { Landmark } from "~/features/restaurants/domain/landmark.domain";
 
 const picked = { key: "a", url: "blob:a", id: "one" };
-const photo = { small: "/photos/one/small", medium: "/photos/one/medium", large: "/photos/one/large" };
 const agno = { latitude: 14.5677, longitude: 120.9911 };
 const dlsu = { latitude: 14.5648, longitude: 120.9932 };
 const landmarks: readonly Landmark[] = [
@@ -32,14 +30,8 @@ const typed: NewRestaurantFields = {
   hours: everyDay("08:00", "21:00"),
 };
 
-function read(changes: Partial<NewRestaurantFields> = {}, restaurants: readonly SavedRestaurant[] = []) {
+function read(changes: Partial<NewRestaurantFields> = {}, restaurants: Parameters<typeof readNewRestaurant>[1]["restaurants"] = []) {
   return readNewRestaurant({ ...typed, ...changes }, { restaurants, landmarks });
-}
-
-function added(...options: Parameters<typeof read>): SavedRestaurant {
-  const result = read(...options);
-  if (!result.ok) throw new Error(JSON.stringify(result.mistakes));
-  return result.restaurant;
 }
 
 function mistakes(...options: Parameters<typeof read>) {
@@ -47,22 +39,10 @@ function mistakes(...options: Parameters<typeof read>) {
   return result.ok ? {} : result.mistakes;
 }
 
+// The Go tests in `new_test.go` have the same cases, and what the server makes of them.
 describe("readNewRestaurant", () => {
-  it("makes an unclaimed place inside a building", () => {
-    expect(added({ whereToLook: " Stall  3 " })).toMatchObject({
-      id: "kuyas-grill",
-      name: "Kuya's Grill",
-      cuisine: "filipino",
-      price: { min: 80, max: 1200 },
-      landmarkId: "agno",
-      location: agno,
-      photos: [photo],
-      menuPhotos: [photo],
-      menu: [{ name: "Noodles and pasta", items: [{ name: "Lomi", price: 85 }] }],
-      whereToLook: "Stall 3",
-      isClaimed: false,
-      hours: dayNames.map(() => ({ opens: "08:00", closes: "21:00" })),
-    });
+  it("gives what was typed, with the ids of the photos", () => {
+    expect(read()).toEqual({ ok: true, restaurant: { ...typed, photos: ["one"], menuPhotos: ["one"] } });
   });
 
   it("waits for every photo", () => {
@@ -71,26 +51,15 @@ describe("readNewRestaurant", () => {
     expect(Object.keys(mistakes({ menuPhotos: [picked, { ...sending, problem: "No connection." }] }))).toEqual(["menuPhotos"]);
   });
 
-  it("can be outside a building, and measures the walk from campus to the pin", () => {
-    const place = added({ buildingId: "none", pin: dlsu });
-    expect(place.landmarkId).toBeUndefined();
-    expect(place.walkMinutes).toBe(1);
-    expect(added().walkMinutes).toBeGreaterThan(1);
-  });
-
-  it("uses the spelling of a kind we have", () => {
-    expect(added({ name: "Other" }, [{ ...added(), cuisine: "Filipino" }]).cuisine).toBe("Filipino");
-  });
-
   it("asks for everything but where to look", () => {
     const empty = { name: " ", cuisine: "", photos: [], menuPhotos: [], dishes: [{ name: "", type: "", price: " " }], buildingId: "", whereToLook: "", cheapest: "", priciest: "", hours: everyDay("", ""), pin: undefined };
     expect(Object.keys(mistakes(empty))).toEqual(["name", "cuisine", "photos", "menuPhotos", "dishes", "cheapest", "priciest", "hours", "pin", "buildingId"]);
-    expect(added({ whereToLook: " " }).whereToLook).toBeUndefined();
+    expect(mistakes({ whereToLook: " " })).toEqual({});
   });
 
   it("wants the priciest meal to cost as much as the cheapest, or more", () => {
     expect(mistakes({ cheapest: "100", priciest: "99" })).toEqual({ priciest: "Enter ₱100 or more." });
-    expect(added({ cheapest: "100", priciest: "100" }).price).toEqual({ min: 100, max: 100 });
+    expect(mistakes({ cheapest: "100", priciest: "100" })).toEqual({});
   });
 
   it("wants at least one whole dish, and skips empty rows", () => {
@@ -98,7 +67,7 @@ describe("readNewRestaurant", () => {
     expect(mistakes({ dishes: [{ name: "Lomi", type: "", price: "85" }] })).toEqual({ dishes: [{ groupName: "Choose a food type, or name a new one." }] });
     expect(mistakes({ dishes: [{ name: "Lomi", type: "Snacks", price: "85" }, { name: "Tapa", type: "Snacks", price: "" }] }).dishes).toEqual([undefined, { price: "Whole pesos, 5 to 10,000." }]);
     expect(mistakes({ dishes: [{ name: "Lomi", type: "Snacks", price: "85" }, { name: "lomi", type: "Snacks", price: "90" }] }).dishes).toEqual([undefined, { name: "Lomi is already in Snacks." }]);
-    expect(added({ dishes: [{ name: "", type: "Snacks", price: "" }, { name: "Tapa", type: "Snacks", price: "95" }] }).menu?.[0]?.items).toEqual([{ name: "Tapa", price: 95 }]);
+    expect(mistakes({ dishes: [{ name: "", type: "Snacks", price: "" }, { name: "Tapa", type: "Snacks", price: "95" }] })).toEqual({});
   });
 
   it("refuses made-up answers, and schools as buildings", () => {
@@ -112,14 +81,21 @@ describe("readNewRestaurant", () => {
   });
 
   it("refuses the same name at the same spot, but not somewhere else", () => {
-    const place = added();
+    const place = { name: "Kuya's Grill", landmarkId: "agno", location: agno };
     expect(mistakes({ name: "KUYA'S GRILL" }, [place])).toEqual({ name: "Kuya's Grill is already here." });
-    expect(mistakes({ name: "Kuya's Grill", buildingId: "none" }, [place])).toHaveProperty("name");
-    expect(added({ buildingId: "none", pin: dlsu }, [place]).id).toBe("kuyas-grill-2");
+    expect(mistakes({ buildingId: "none" }, [place])).toHaveProperty("name");
+    expect(mistakes({ buildingId: "none", pin: dlsu }, [place])).toEqual({});
   });
+});
 
-  it.each([
-    ["Niño Café", "nino-cafe"],
-    ["李記", "place"],
-  ])("turns %j into the address %j", (name, id) => expect(added({ name }).id).toBe(id));
+describe("partsOf", () => {
+  it("puts what the server says at the right box", () => {
+    const answer = { name: "Taken.", "dishes.1.price": "Too much.", "hours.days": "Choose one.", "hours.byDay.2.opens": "When?", "hours.byDay.2.closes": "Until when?" };
+    const parts = partsOf(answer);
+    expect(parts).toMatchObject({ name: "Taken.", hours: { days: "Choose one." } });
+    expect(parts.dishes?.[1]).toEqual({ price: "Too much." });
+    expect(parts.dishes?.[0]).toBeUndefined();
+    expect(parts.hours?.byDay?.[2]).toEqual({ opens: "When?", closes: "Until when?" });
+    expect(partsOf({})).toEqual({});
+  });
 });

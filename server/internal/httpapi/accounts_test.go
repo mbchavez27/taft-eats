@@ -79,6 +79,7 @@ func TestAccountAnswers(t *testing.T) {
 		"update me":       {"PATCH", "/me", `{"name":"Kai","bio":"Sisig"}`, nil, "update|mine|Kai|Sisig", 200, "", kaiBody},
 		"change password": {"PUT", "/me/password", `{"current":"old one","next":"new one"}`, nil, "change|9.9.9.9|mine|old one|new one", 204, "", ""},
 		"mistakes":        {"POST", "/accounts", `{}`, mistakes, "sign up|9.9.9.9|||", 422, "", `{"mistakes":{"email":"Enter your email."}}`},
+		"blocked":         {"POST", "/sessions", `{}`, app.ErrBlocked, "sign in|9.9.9.9||", 403, "", `{"error":"This account is blocked, so it can't be used anymore."}`},
 		"too many":        {"POST", "/sessions", `{}`, app.ErrTooMany, "sign in|9.9.9.9||", 429, "", `{"error":"Too many tries. Wait a while, then try again."}`},
 		"nobody":          {"GET", "/me", "", app.ErrNotSignedIn, "whose|mine", 401, "", `{"error":"Sign in first."}`},
 		"not JSON":        {"POST", "/sessions", `email=a@b.co`, nil, "", 400, "", `{"error":"This couldn't be read."}`},

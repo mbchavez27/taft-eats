@@ -1,5 +1,5 @@
 import { data } from "react-router";
-import type { FormAnswer, FormMistakes } from "./form-answer";
+import type { AddedRestaurant, FormAnswer, FormMistakes } from "./form-answer";
 
 /** Where our Go server is. Only this server talks to it, never a browser. */
 const apiUrl = process.env.API_URL ?? "http://127.0.0.1:8080";
@@ -53,11 +53,13 @@ export async function readOwnFromApi<T>(request: Request, path: Path): Promise<T
 }
 
 /** Sends a change for whoever asked, and gives their browser the new session, if any. */
-export async function sendToApi(request: Request, method: "POST" | "PUT" | "PATCH" | "DELETE", path: Path, body?: Readonly<Record<string, string | number>>) {
-  const response = await ask(path, { method, headers: headersOf(request), ...(body && { body: JSON.stringify(body) }) });
+export async function sendToApi(request: Request, method: "POST" | "PUT" | "PATCH" | "DELETE", path: Path, body?: unknown) {
+  const response = await ask(path, { method, headers: headersOf(request), ...(body !== undefined && { body: JSON.stringify(body) }) });
   if (response?.ok) {
     const session = response.headers.get("Set-Cookie");
-    return data<FormAnswer>({ isDone: true }, session === null ? {} : { headers: { "Set-Cookie": session } });
+    // Only a new place has something to tell.
+    const added = response.status === 201 ? ((await response.json()) as AddedRestaurant) : undefined;
+    return data<FormAnswer>({ isDone: true, ...(added && { added }) }, session === null ? {} : { headers: { "Set-Cookie": session } });
   }
   return data(await explain(response), { status: response?.status ?? 503 });
 }
@@ -69,8 +71,8 @@ async function explain(response: Response | undefined): Promise<FormAnswer> {
     return { mistakes };
   }
   if (response?.status === 401) return { isSignedOut: true };
-  // Both come with words for people: too many today, and a menu that isn't theirs to change.
-  if (response?.status === 429 || response?.status === 409) {
+  // These come with words for people: too many today, a menu that isn't theirs to change, and a blocked account.
+  if (response && [403, 409, 429].includes(response.status) && response.headers.get("Content-Type")?.includes("json")) {
     const { error } = (await response.json()) as { error: string };
     return { problem: error };
   }

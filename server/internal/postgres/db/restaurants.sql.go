@@ -7,13 +7,17 @@ package db
 
 import (
 	"context"
+
+	"github.com/google/uuid"
 )
 
 const listDishes = `-- name: ListDishes :many
 SELECT g.restaurant_id, g.id AS group_id, g.name AS group_name, i.name, i.price, i.description
 FROM menu_groups g
 JOIN menu_items i ON i.group_id = g.id
-WHERE $1::text IS NULL OR g.restaurant_id = $1
+LEFT JOIN accounts a ON a.id = i.added_by
+WHERE ($1::text IS NULL OR g.restaurant_id = $1)
+  AND g.restaurant_id IN (SELECT s.id FROM shown_restaurants s) AND a.blocked_at IS NULL
 ORDER BY g.restaurant_id, g.position, g.id, i.position, i.id
 `
 
@@ -56,7 +60,8 @@ func (q *Queries) ListDishes(ctx context.Context, restaurantID *string) ([]ListD
 const listOpeningHours = `-- name: ListOpeningHours :many
 SELECT restaurant_id, weekday, to_char(opens, 'HH24:MI')::text AS opens, to_char(closes, 'HH24:MI')::text AS closes
 FROM opening_hours
-WHERE $1::text IS NULL OR restaurant_id = $1
+WHERE ($1::text IS NULL OR restaurant_id = $1)
+  AND restaurant_id IN (SELECT s.id FROM shown_restaurants s)
 `
 
 type ListOpeningHoursRow struct {
@@ -92,16 +97,18 @@ func (q *Queries) ListOpeningHours(ctx context.Context, restaurantID *string) ([
 }
 
 const listPhotos = `-- name: ListPhotos :many
-SELECT restaurant_id, kind, photo
+SELECT restaurant_id, kind, photo, photo_id
 FROM restaurant_photos
-WHERE $1::text IS NULL OR restaurant_id = $1
+WHERE ($1::text IS NULL OR restaurant_id = $1)
+  AND restaurant_id IN (SELECT s.id FROM shown_restaurants s)
 ORDER BY restaurant_id, kind, position
 `
 
 type ListPhotosRow struct {
 	RestaurantID string
 	Kind         string
-	Photo        string
+	Photo        *string
+	PhotoID      *uuid.UUID
 }
 
 func (q *Queries) ListPhotos(ctx context.Context, restaurantID *string) ([]ListPhotosRow, error) {
@@ -113,7 +120,12 @@ func (q *Queries) ListPhotos(ctx context.Context, restaurantID *string) ([]ListP
 	var items []ListPhotosRow
 	for rows.Next() {
 		var i ListPhotosRow
-		if err := rows.Scan(&i.RestaurantID, &i.Kind, &i.Photo); err != nil {
+		if err := rows.Scan(
+			&i.RestaurantID,
+			&i.Kind,
+			&i.Photo,
+			&i.PhotoID,
+		); err != nil {
 			return nil, err
 		}
 		items = append(items, i)
@@ -125,10 +137,12 @@ func (q *Queries) ListPhotos(ctx context.Context, restaurantID *string) ([]ListP
 }
 
 const listRatings = `-- name: ListRatings :many
-SELECT restaurant_id, stars, count(*) AS reviews
-FROM reviews
-WHERE $1::text IS NULL OR restaurant_id = $1
-GROUP BY restaurant_id, stars
+SELECT r.restaurant_id, r.stars, count(*) AS reviews
+FROM reviews r
+JOIN accounts a ON a.id = r.author_id
+WHERE ($1::text IS NULL OR r.restaurant_id = $1)
+  AND r.restaurant_id IN (SELECT s.id FROM shown_restaurants s) AND a.blocked_at IS NULL
+GROUP BY r.restaurant_id, r.stars
 `
 
 type ListRatingsRow struct {
@@ -161,7 +175,7 @@ const listRestaurants = `-- name: ListRestaurants :many
 SELECT id, name, cuisine, price_min, price_max, walk_minutes, latitude, longitude,
        address, where_to_look, landmark_id, is_claimed, tags
 FROM restaurants
-WHERE $1::text IS NULL OR id = $1
+WHERE ($1::text IS NULL OR id = $1) AND id IN (SELECT s.id FROM shown_restaurants s)
 ORDER BY created_at, id
 `
 
@@ -181,7 +195,7 @@ type ListRestaurantsRow struct {
 	Tags        []string
 }
 
-// Like the ones below, for one place, or for every place without an id.
+// Like the ones below, for one place, or for every place without an id. Never a hidden one.
 func (q *Queries) ListRestaurants(ctx context.Context, id *string) ([]ListRestaurantsRow, error) {
 	rows, err := q.db.Query(ctx, listRestaurants, id)
 	if err != nil {

@@ -5,8 +5,12 @@ RETURNING id;
 -- name: FindPassword :one
 SELECT id, password_hash FROM accounts WHERE lower(email) = lower(sqlc.arg('email')::text);
 
--- name: AddSession :exec
-INSERT INTO sessions (token_hash, account_id, expires_at) VALUES ($1, $2, $3);
+-- name: AddSession :execrows
+-- Nothing for someone who is blocked.
+INSERT INTO sessions (token_hash, account_id, expires_at)
+SELECT sqlc.arg('token_hash')::bytea, a.id, sqlc.arg('expires_at')::timestamptz
+FROM accounts a
+WHERE a.id = sqlc.arg('account_id') AND a.blocked_at IS NULL;
 
 -- name: DeleteExpiredSessions :exec
 DELETE FROM sessions WHERE expires_at <= $1;
@@ -18,7 +22,7 @@ DELETE FROM sessions WHERE token_hash = $1;
 SELECT a.id, a.name, a.email, a.email_confirmed_at, a.google_subject, a.bio
 FROM sessions s
 JOIN accounts a ON a.id = s.account_id
-WHERE s.token_hash = $1 AND s.expires_at > sqlc.arg('now');
+WHERE s.token_hash = $1 AND s.expires_at > sqlc.arg('now') AND a.blocked_at IS NULL;
 
 -- name: UpdateProfile :exec
 UPDATE accounts SET name = $2, bio = $3 WHERE id = $1;

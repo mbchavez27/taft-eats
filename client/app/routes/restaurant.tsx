@@ -2,7 +2,7 @@ import { LuArrowRight } from "react-icons/lu";
 import { isRouteErrorResponse, Link } from "react-router";
 import { arrowIconStyle, solidButtonStyle, tallSandButtonStyle } from "~/components/shared/button-style";
 import TryAgainButton from "~/components/shared/TryAgainButton";
-import { findAddedRestaurant, RestaurantPage, useRestaurant, useRestaurants, type Review, type SavedRestaurant } from "~/features/restaurants";
+import { RestaurantPage, useRestaurant, useRestaurants, type Review, type SavedRestaurant } from "~/features/restaurants";
 import { readFromApi } from "~/lib/api.server";
 import { keepTrying } from "~/lib/connection";
 import type { Route } from "./+types/restaurant";
@@ -28,10 +28,8 @@ export async function loader({ params }: Route.LoaderArgs) {
   return { restaurant, reviews };
 }
 
-/** Places added since the page was loaded are only in this browser tab. Remove once the backend saves them. */
-export async function clientLoader({ params, request, serverLoader }: Route.ClientLoaderArgs) {
-  const added = findAddedRestaurant(params.restaurantId);
-  return added ? { restaurant: added, reviews: [] } : keepTrying(() => serverLoader(), request.signal);
+export function clientLoader({ request, serverLoader }: Route.ClientLoaderArgs) {
+  return keepTrying(() => serverLoader(), request.signal);
 }
 
 export default function Restaurant({ loaderData, matches }: Route.ComponentProps) {

@@ -38,9 +38,9 @@ export function photoOf(id: string): Photo {
   return { small: `/photos/${id}/small`, medium: `/photos/${id}/medium`, large: `/photos/${id}/large` };
 }
 
-/** Every photo has to be on our server before the place can be. */
-export function readPickedPhotos(picked: readonly PickedPhoto[], missing: string): Readonly<{ photos: readonly Photo[]; mistake?: string }> {
-  const photos = picked.flatMap(({ id, problem }) => (id !== undefined && problem === undefined ? [photoOf(id)] : []));
+/** The ids of the photos. Every one has to be on our server before the place can be. */
+export function readPickedPhotos(picked: readonly PickedPhoto[], missing: string): Readonly<{ photos: readonly string[]; mistake?: string }> {
+  const photos = picked.flatMap(({ id, problem }) => (id !== undefined && problem === undefined ? [id] : []));
   if (picked.length === 0) return { photos, mistake: missing };
   if (picked.some(({ problem }) => problem !== undefined)) return { photos, mistake: "One photo wasn't saved. Try it again, or remove it." };
   if (photos.length < picked.length) return { photos, mistake: "Your photos are still being saved. Wait a moment, then try again." };

@@ -10,5 +10,5 @@ export type { Landmark } from "./domain/landmark.domain";
 export type { AddedDish } from "./domain/menu-item.domain";
 export type { SavedRestaurant } from "./domain/restaurant.domain";
 export { averageStars, type Review } from "./domain/review.domain";
-export { favoriteFood, firstNameOf, reviewingSince, type Student } from "./domain/student.domain";
-export { findAddedRestaurant, useOpenNow, useRestaurant, useRestaurants, useYourRestaurants } from "./hooks/use-restaurants";
+export { favoriteFood, firstNameOf, placesOf, reviewingSince, type Student } from "./domain/student.domain";
+export { useRestaurant, useRestaurants } from "./hooks/use-restaurants";

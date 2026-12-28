@@ -134,6 +134,6 @@ export function placesNear({ id, location }: Pick<Restaurant, "id" | "location">
 }
 
 /** An estimate, because streets are longer than a straight line. */
-export function minutesBetween(a: Location, b: Location): number {
+function minutesBetween(a: Location, b: Location): number {
   return walkingMinutes(metersBetween(a, b) * 1.3);
 }

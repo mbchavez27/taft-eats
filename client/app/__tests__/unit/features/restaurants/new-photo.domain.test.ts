@@ -28,7 +28,7 @@ describe("readPickedPhotos", () => {
   const failed = { ...sending, problem: "No connection." };
 
   it("gives the addresses of saved photos", () => {
-    expect(readPickedPhotos([saved], "Add one.")).toEqual({ photos: [photoOf("one")] });
+    expect(readPickedPhotos([saved], "Add one.")).toEqual({ photos: ["one"] });
     expect(photoOf("one").small).toBe("/photos/one/small");
   });
 

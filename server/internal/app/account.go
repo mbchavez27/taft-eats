@@ -38,6 +38,8 @@ var (
 	ErrNotSignedIn = errors.New("not signed in")
 	// ErrTooMany means that someone has to wait.
 	ErrTooMany = errors.New("too many tries")
+	// ErrBlocked means that this person may not come in anymore.
+	ErrBlocked = errors.New("blocked")
 	// ErrEmailTaken means that another account has this email.
 	ErrEmailTaken = errors.New("email taken")
 )

@@ -58,6 +58,18 @@ They go in a Docker volume, which needs no setup. To keep them at Cloudflare R2,
 
 The server saves every photo again as JPEG in three sizes, without hidden details such as where it was taken. Photos that never become part of a place are deleted after two days.
 
+### Remove a bad place or person
+
+New places show for everyone right away, so look at the newest ones now and then:
+
+```bash
+docker compose exec server /admin list-recent
+docker compose exec server /admin hide kuyas-grill    # unhide brings it back
+docker compose exec server /admin block <account>     # unblock brings everything back
+```
+
+Blocking keeps someone out and hides every place, review and dish they posted. The account is the last part of the address of their page, and `list-recent` shows it too. Nothing is ever deleted. The photos of a hidden place still open for someone who kept their exact address.
+
 ## Check it
 
 In `client`:

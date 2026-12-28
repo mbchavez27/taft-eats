@@ -84,7 +84,7 @@ func restaurantFrom(row db.ListRestaurantsRow) app.Restaurant {
 	}
 }
 
-// addDetails fills in what other tables know. They only have rows of places that exist, so every id is in the map.
+// addDetails fills in what other tables know. Every query only gives places that people may see, at the same moment, so every id is in the map.
 func addDetails(ctx context.Context, queries *db.Queries, id *string, byID map[string]*app.Restaurant) error {
 	hours, err := queries.ListOpeningHours(ctx, id)
 	if err != nil {
@@ -117,9 +117,9 @@ func addDetails(ctx context.Context, queries *db.Queries, id *string, byID map[s
 	for _, photo := range photos {
 		restaurant := byID[photo.RestaurantID]
 		if photo.Kind == menuPhoto {
-			restaurant.MenuPhotos = append(restaurant.MenuPhotos, photo.Photo)
+			restaurant.MenuPhotos = append(restaurant.MenuPhotos, photoFrom(photo))
 		} else {
-			restaurant.Photos = append(restaurant.Photos, photo.Photo)
+			restaurant.Photos = append(restaurant.Photos, photoFrom(photo))
 		}
 	}
 
@@ -138,6 +138,13 @@ const (
 	placePhoto = "place"
 	menuPhoto  = "menu"
 )
+
+func photoFrom(row db.ListPhotosRow) app.Photo {
+	if row.PhotoID == nil {
+		return app.Photo{Sample: textOf(row.Photo)}
+	}
+	return app.Photo{ID: row.PhotoID.String()}
+}
 
 // textOf turns nothing into an empty text.
 func textOf(text *string) string {

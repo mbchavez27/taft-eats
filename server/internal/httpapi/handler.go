@@ -49,6 +49,7 @@ func New(store Store, accounts Accounts, posting Posting, photos Photos, options
 	mux.HandleFunc("GET /healthz", a.health)
 	mux.HandleFunc("GET /landmarks", a.landmarks)
 	mux.HandleFunc("GET /restaurants", a.restaurants)
+	mux.HandleFunc("POST /restaurants", a.addRestaurant)
 	mux.HandleFunc("GET /restaurants/{id}", a.restaurant)
 	mux.HandleFunc("GET /restaurants/{id}/reviews", a.reviews)
 	mux.HandleFunc("GET /students/{id}", a.student)
@@ -139,6 +140,9 @@ func (a api) fail(w http.ResponseWriter, r *http.Request, err error) {
 		return
 	case errors.Is(err, app.ErrClaimed):
 		a.send(w, r, http.StatusConflict, errorBody{Error: "The owner looks after this menu now, so only they can add to it."})
+		return
+	case errors.Is(err, app.ErrBlocked):
+		a.send(w, r, http.StatusForbidden, errorBody{Error: "This account is blocked, so it can't be used anymore."})
 		return
 	case errors.Is(err, app.ErrNotFound):
 		a.send(w, r, http.StatusNotFound, errorBody{Error: "Not found."})

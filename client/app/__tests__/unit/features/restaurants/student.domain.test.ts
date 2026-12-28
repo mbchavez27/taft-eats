@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Review } from "~/features/restaurants/domain/review.domain";
-import { addressOfStudent, favoriteFood, firstNameOf, reviewingSince } from "~/features/restaurants/domain/student.domain";
+import { addressOfStudent, favoriteFood, firstNameOf, placesOf, reviewingSince } from "~/features/restaurants/domain/student.domain";
 
 function review(id: string, restaurantId: string, date: string, authorId = "ana-r", author = "Ana R."): Review {
   return { id, restaurantId, authorId, author, stars: 5, text: "Good.", date };
@@ -11,6 +11,9 @@ const reviews = [review("a", "x", "2026-10-01"), review("b", "y", "2026-12-01"),
 it("puts other letters safely in an address", () => expect(addressOfStudent("李")).toBe("/students/%E6%9D%8E"));
 
 it("finds the first name", () => expect(firstNameOf("Ana R.")).toBe("Ana"));
+
+it("finds places by id, in the same order, and skips one that is gone", () =>
+  expect(placesOf(["b", "hidden", "a"], [{ id: "a" }, { id: "b" }, { id: "c" }])).toEqual([{ id: "b" }, { id: "a" }]));
 
 describe("favoriteFood", () => {
   const places = [

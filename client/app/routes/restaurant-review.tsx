@@ -1,7 +1,5 @@
-import { findAddedRestaurant } from "~/features/restaurants";
 import { sendToApi } from "~/lib/api.server";
 import { sendForm } from "~/lib/connection";
-import { onlyOnThisScreen } from "~/lib/form-answer";
 import { readBox } from "~/lib/read-box";
 import type { Route } from "./+types/restaurant-review";
 
@@ -14,6 +12,6 @@ export async function action({ request, params }: Route.ActionArgs) {
   });
 }
 
-export function clientAction({ params, serverAction }: Route.ClientActionArgs) {
-  return sendForm(async () => (findAddedRestaurant(params.restaurantId) ? onlyOnThisScreen : serverAction()));
+export function clientAction({ serverAction }: Route.ClientActionArgs) {
+  return sendForm(() => serverAction());
 }

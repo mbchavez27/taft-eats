@@ -1,10 +1,9 @@
 import { redirect } from "react-router";
-import { AccountPage, signInForAccount, useAccount } from "~/features/account";
+import { AccountPage, signInForAccount } from "~/features/account";
 import {
   averageStars,
-  useOpenNow,
+  placesOf,
   useRestaurants,
-  useYourRestaurants,
   YourDishes,
   YourRestaurants,
   YourReviews,
@@ -24,7 +23,7 @@ export function meta() {
 }
 
 /** Newest first. */
-type Posts = Readonly<{ reviews: readonly Review[]; dishes: readonly AddedDish[] }>;
+type Posts = Readonly<{ reviews: readonly Review[]; dishes: readonly AddedDish[]; /** By id. */ restaurants: readonly string[] }>;
 
 /** What they added. Only for people who are signed in. */
 export async function loader({ request }: Route.LoaderArgs) {
@@ -48,9 +47,9 @@ export function clientAction({ serverAction }: Route.ClientActionArgs) {
 
 export default function Account({ loaderData, matches }: Route.ComponentProps) {
   const { restaurants: saved } = matches[0].loaderData;
-  const { reviews, dishes } = loaderData;
+  const { reviews, dishes, restaurants: addedIds } = loaderData;
   const restaurants = useRestaurants(saved);
-  const added = useOpenNow(useYourRestaurants(useAccount()?.id));
+  const added = placesOf(addedIds, restaurants);
 
   return (
     <main>

@@ -15,6 +15,8 @@ import (
 const addDish = `-- name: AddDish :exec
 INSERT INTO menu_items (group_id, name, price, description, position, added_by, added_at)
 VALUES ($1, $2, $3, $4, (SELECT coalesce(max(i.position) + 1, 0) FROM menu_items i WHERE i.group_id = $1), $6::uuid, $5)
+ON CONFLICT (group_id, lower(name)) DO UPDATE
+SET name = excluded.name, price = excluded.price, description = excluded.description, added_by = excluded.added_by, added_at = excluded.added_at
 `
 
 type AddDishParams struct {
@@ -26,6 +28,7 @@ type AddDishParams struct {
 	AddedBy     uuid.UUID
 }
 
+// A dish with the same name can only be there when nobody sees it, because whoever added it is blocked. Then this one takes its spot.
 func (q *Queries) AddDish(ctx context.Context, arg AddDishParams) error {
 	_, err := q.db.Exec(ctx, addDish,
 		arg.GroupID,
@@ -139,7 +142,7 @@ func (q *Queries) EditReview(ctx context.Context, arg EditReviewParams) (int64, 
 }
 
 const findMenuGroup = `-- name: FindMenuGroup :one
-SELECT id FROM menu_groups WHERE restaurant_id = $1 AND name = $2
+SELECT id FROM menu_groups WHERE restaurant_id = $1 AND lower(name) = lower($2::text)
 `
 
 type FindMenuGroupParams struct {
@@ -147,6 +150,7 @@ type FindMenuGroupParams struct {
 	Name         string
 }
 
+// However it is spelled, because a group with only hidden dishes is still there.
 func (q *Queries) FindMenuGroup(ctx context.Context, arg FindMenuGroupParams) (int64, error) {
 	row := q.db.QueryRow(ctx, findMenuGroup, arg.RestaurantID, arg.Name)
 	var id int64
@@ -158,7 +162,7 @@ const listDishesOfStudent = `-- name: ListDishesOfStudent :many
 SELECT g.restaurant_id, g.name AS group_name, i.name, i.price, i.description
 FROM menu_items i
 JOIN menu_groups g ON g.id = i.group_id
-WHERE i.added_by = $1::uuid
+WHERE i.added_by = $1::uuid AND g.restaurant_id IN (SELECT s.id FROM shown_restaurants s)
 ORDER BY i.added_at DESC, i.id DESC
 `
 
@@ -207,7 +211,7 @@ func (q *Queries) LockAccount(ctx context.Context, id uuid.UUID) error {
 }
 
 const lockRestaurant = `-- name: LockRestaurant :one
-SELECT is_claimed FROM restaurants WHERE id = $1 FOR NO KEY UPDATE
+SELECT r.is_claimed FROM restaurants r WHERE r.id = $1 AND r.id IN (SELECT s.id FROM shown_restaurants s) FOR NO KEY UPDATE
 `
 
 // Nobody can claim it or change its menu until this is done.

@@ -56,7 +56,7 @@ func (s *Store) AddSamples(ctx context.Context, samples Samples) error {
 		for i, restaurant := range samples.Restaurants {
 			// Places show in the order they were added.
 			addedAt := now.Add(time.Duration(i-len(samples.Restaurants)) * time.Second)
-			if err := addRestaurant(ctx, queries, restaurant, addedAt); err != nil {
+			if err := addRestaurant(ctx, queries, restaurant, nil, addedAt); err != nil {
 				return fmt.Errorf("add %s: %w", restaurant.ID, err)
 			}
 		}
@@ -64,7 +64,8 @@ func (s *Store) AddSamples(ctx context.Context, samples Samples) error {
 	})
 }
 
-func addRestaurant(ctx context.Context, queries *db.Queries, r app.Restaurant, addedAt time.Time) error {
+// addRestaurant saves a place with everything in it. Nobody added a sample.
+func addRestaurant(ctx context.Context, queries *db.Queries, r app.Restaurant, addedBy *uuid.UUID, addedAt time.Time) error {
 	err := queries.AddRestaurant(ctx, db.AddRestaurantParams{
 		ID:          r.ID,
 		Name:        r.Name,
@@ -80,6 +81,7 @@ func addRestaurant(ctx context.Context, queries *db.Queries, r app.Restaurant, a
 		IsClaimed:   r.IsClaimed,
 		Tags:        append([]string{}, r.Tags...),
 		CreatedAt:   addedAt,
+		AddedBy:     addedBy,
 	})
 	if err != nil {
 		return err
@@ -96,10 +98,17 @@ func addRestaurant(ctx context.Context, queries *db.Queries, r app.Restaurant, a
 	if err := addMenu(ctx, queries, r); err != nil {
 		return err
 	}
-	for kind, photos := range map[string][]string{placePhoto: r.Photos, menuPhoto: r.MenuPhotos} {
+	for kind, photos := range map[string][]app.Photo{placePhoto: r.Photos, menuPhoto: r.MenuPhotos} {
 		for i, photo := range photos {
-			err := queries.AddRestaurantPhoto(ctx, db.AddRestaurantPhotoParams{RestaurantID: r.ID, Kind: kind, Position: int32(i), Photo: photo})
-			if err != nil {
+			row := db.AddRestaurantPhotoParams{RestaurantID: r.ID, Kind: kind, Position: int32(i), Photo: nullable(photo.Sample)}
+			if photo.ID != "" {
+				id, err := uuid.Parse(photo.ID)
+				if err != nil {
+					return fmt.Errorf("read a photo: %w", err)
+				}
+				row.PhotoID = &id
+			}
+			if err := queries.AddRestaurantPhoto(ctx, row); err != nil {
 				return err
 			}
 		}

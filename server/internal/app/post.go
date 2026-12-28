@@ -13,8 +13,9 @@ import (
 // How much one account may post a day, so nobody can fill the site with spam.
 const (
 	// Changing a review doesn't count.
-	reviewsPerDay = 25
-	dishesPerDay  = 50
+	reviewsPerDay     = 25
+	dishesPerDay      = 50
+	restaurantsPerDay = 15
 )
 
 // Every day starts in Manila, which never changes its clock.
@@ -31,6 +32,8 @@ type AddedDish struct {
 type Posts struct {
 	Reviews []Review
 	Dishes  []AddedDish
+	// By id.
+	Restaurants []string
 }
 
 // ErrClaimed means that only the owner may change this menu.
@@ -70,6 +73,8 @@ type PostStore interface {
 	SaveReview(ctx context.Context, review NewReview, now, since time.Time, mayAdd func(postedToday int) error) error
 	// AddDish saves what is decided, or gives back why not. It gives ErrNotFound without such a place.
 	AddDish(ctx context.Context, accountID, restaurantID string, now, since time.Time, decide func(MenuMoment) (restaurant.Dish, error)) error
+	// AddRestaurant saves what is decided, while nobody else can add one, or gives back why not.
+	AddRestaurant(ctx context.Context, accountID string, now, since time.Time, decide func(NewRestaurantMoment) (Restaurant, error)) error
 	ListPosts(ctx context.Context, accountID string) (Posts, error)
 }
 

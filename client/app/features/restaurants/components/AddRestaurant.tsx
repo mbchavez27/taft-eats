@@ -2,8 +2,9 @@ import { lazy, Suspense, useRef, useState, type ComponentType } from "react";
 import { LuPlus } from "react-icons/lu";
 import { lineButtonStyle } from "~/components/shared/button-style";
 import { finishErrand, SignInDialog, useAccount, useErrand } from "~/features/account";
+import type { AddedRestaurant } from "~/lib/form-answer";
 import type { Landmark } from "../domain/landmark.domain";
-import type { Restaurant, SavedRestaurant } from "../domain/restaurant.domain";
+import type { Restaurant } from "../domain/restaurant.domain";
 import type { AddRestaurantDialogProps } from "./AddRestaurantDialog";
 import AddRestaurantMissing from "./AddRestaurantMissing";
 
@@ -16,11 +17,12 @@ type Props = {
   /** Every place, also the ones a filter hides. */
   restaurants: readonly Restaurant[];
   landmarks: readonly Landmark[];
-  onAdd: (addedBy: string, restaurant: SavedRestaurant) => void;
+  /** Once everyone can see it. */
+  onAdded: (restaurant: AddedRestaurant) => void;
 };
 
 /** The button for a place that is missing, and its form. Asks people to sign in first. */
-export default function AddRestaurant({ restaurants, landmarks, onAdd }: Props) {
+export default function AddRestaurant({ restaurants, landmarks, onAdded }: Props) {
   const buttonRef = useRef<HTMLButtonElement>(null);
   const account = useAccount();
   const errand = useErrand("restaurant");
@@ -55,7 +57,7 @@ export default function AddRestaurant({ restaurants, landmarks, onAdd }: Props) 
             personId={account.id}
             restaurants={restaurants}
             landmarks={landmarks}
-            onAdd={(restaurant) => onAdd(account.id, restaurant)}
+            onAdded={onAdded}
             onClose={handleClose}
           />
         </Suspense>

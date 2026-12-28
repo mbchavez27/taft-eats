@@ -17,6 +17,12 @@ type mistakesBody struct {
 	Mistakes map[string]string `json:"mistakes"`
 }
 
+// The start of a place that was just added, for a link to it.
+type addedRestaurantBody struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+}
+
 type accountBody struct {
 	ID     string `json:"id"`
 	Name   string `json:"name"`
@@ -136,9 +142,14 @@ func menuGroupFrom(group app.MenuGroup) menuGroupBody {
 	}
 }
 
-// photoFrom gives the addresses of one photo, 640, 1280 and 2560 pixels wide. For now all are sample files of the client.
-func photoFrom(photo string) photoBody {
-	return photoBody{Small: "/" + photo + "-640.webp", Medium: "/" + photo + "-1280.webp", Large: "/" + photo + "-2560.webp"}
+// photoFrom gives the addresses of one photo, 640, 1280 and 2560 pixels wide.
+func photoFrom(photo app.Photo) photoBody {
+	if photo.ID != "" {
+		start := "/photos/" + photo.ID
+		return photoBody{Small: start + "/small", Medium: start + "/medium", Large: start + "/large"}
+	}
+	start := "/" + photo.Sample
+	return photoBody{Small: start + "-640.webp", Medium: start + "-1280.webp", Large: start + "-2560.webp"}
 }
 
 type reviewBody struct {
@@ -164,12 +175,13 @@ func addedDishFrom(dish app.AddedDish) addedDishBody {
 }
 
 type postsBody struct {
-	Reviews []reviewBody    `json:"reviews"`
-	Dishes  []addedDishBody `json:"dishes"`
+	Reviews     []reviewBody    `json:"reviews"`
+	Dishes      []addedDishBody `json:"dishes"`
+	Restaurants []string        `json:"restaurants"`
 }
 
 func postsFrom(posts app.Posts) postsBody {
-	return postsBody{Reviews: bodies(posts.Reviews, reviewFrom), Dishes: bodies(posts.Dishes, addedDishFrom)}
+	return postsBody{Reviews: bodies(posts.Reviews, reviewFrom), Dishes: bodies(posts.Dishes, addedDishFrom), Restaurants: append([]string{}, posts.Restaurants...)}
 }
 
 type studentBody struct {

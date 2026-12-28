@@ -7,10 +7,9 @@ import {
   averageStars,
   favoriteFood,
   firstNameOf,
+  placesOf,
   reviewingSince,
-  useOpenNow,
   useRestaurants,
-  useYourRestaurants,
   YourDishes,
   YourRestaurants,
   YourReviews,
@@ -40,7 +39,7 @@ export default function Student({ loaderData, matches }: Route.ComponentProps) {
   const { student } = loaderData;
   const { restaurants: saved } = matches[0].loaderData;
   const restaurants = useRestaurants(saved);
-  const added = useOpenNow(useYourRestaurants(student.id));
+  const added = placesOf(student.restaurants, restaurants);
   const { reviews, dishes } = student;
   const firstName = firstNameOf(student.name);
 

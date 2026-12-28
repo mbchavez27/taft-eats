@@ -75,7 +75,7 @@ func TestReading(t *testing.T) {
 			{Name: "Rice meals", Items: []app.MenuItem{{Name: "Tapsilog", Price: 85}, {Name: "Laing", Price: 65, Description: "Taro leaves"}}},
 			{Name: "Drinks", Items: []app.MenuItem{{Name: "Iced tea", Price: 25}}},
 		},
-		Photos: []string{"front", "inside"}, MenuPhotos: []string{"board", "board"},
+		Photos: []app.Photo{{Sample: "front"}, {Sample: "inside"}}, MenuPhotos: []app.Photo{{Sample: "board"}, {Sample: "board"}},
 	}
 	empty := app.Restaurant{ID: "a-new-place", Name: "A new place", Cuisine: "Thai", PriceMin: 5, PriceMax: 5, Tags: []string{}}
 	samples := Samples{

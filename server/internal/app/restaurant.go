@@ -24,9 +24,17 @@ type Restaurant struct {
 	Tags []string
 	Menu []MenuGroup
 	// The first one is the cover.
-	Photos     []string
-	MenuPhotos []string
+	Photos     []Photo
+	MenuPhotos []Photo
 	Stars      StarCounts
+}
+
+// Photo has one of these.
+type Photo struct {
+	// Of a photo that someone added.
+	ID string
+	// The start of the address of a file of the client. Only for the samples.
+	Sample string
 }
 
 // DayHours has 24-hour times, such as "08:00". Closing at or before opening means the next day.

@@ -53,7 +53,7 @@ func (f fakeStore) FindStudent(_ context.Context, id string) (app.Student, error
 	return f.student, f.err
 }
 
-const fullPlace = `{"id":"kanto","name":"Kanto","cuisine":"Filipino","price":{"min":60,"max":120},"walkMinutes":3,"location":{"latitude":14.5,"longitude":120.9},"address":"Agno St","whereToLook":"Stall 12","landmarkId":"agno","hours":[{"opens":"07:00","closes":"21:00"},null,null,null,null,null,null],"isClaimed":true,"tags":["Aircon"],"rating":{"average":4.5,"reviewCount":2,"starCounts":[1,1,0,0,0]},"menu":[{"name":"Rice meals","items":[{"name":"Tapsilog","price":85},{"name":"Laing","price":65,"description":"Taro leaves"}]}],"menuPhotos":[{"small":"/board-640.webp","medium":"/board-1280.webp","large":"/board-2560.webp"}],"photos":[{"small":"/front-640.webp","medium":"/front-1280.webp","large":"/front-2560.webp"}]}`
+const fullPlace = `{"id":"kanto","name":"Kanto","cuisine":"Filipino","price":{"min":60,"max":120},"walkMinutes":3,"location":{"latitude":14.5,"longitude":120.9},"address":"Agno St","whereToLook":"Stall 12","landmarkId":"agno","hours":[{"opens":"07:00","closes":"21:00"},null,null,null,null,null,null],"isClaimed":true,"tags":["Aircon"],"rating":{"average":4.5,"reviewCount":2,"starCounts":[1,1,0,0,0]},"menu":[{"name":"Rice meals","items":[{"name":"Tapsilog","price":85},{"name":"Laing","price":65,"description":"Taro leaves"}]}],"menuPhotos":[{"small":"/photos/one/small","medium":"/photos/one/medium","large":"/photos/one/large"}],"photos":[{"small":"/front-640.webp","medium":"/front-1280.webp","large":"/front-2560.webp"}]}`
 
 // Whatever nobody added yet is left out, the way the client expects.
 const emptyPlace = `{"id":"new","name":"New","cuisine":"Thai","price":{"min":0,"max":0},"walkMinutes":0,"location":{"latitude":0,"longitude":0},"hours":[null,null,null,null,null,null,null],"isClaimed":false,"tags":[],"menuPhotos":[]}`
@@ -70,7 +70,7 @@ func TestAnswers(t *testing.T) {
 			Address: "Agno St", WhereToLook: "Stall 12", LandmarkID: "agno", Hours: [7]*app.DayHours{{Opens: "07:00", Closes: "21:00"}},
 			IsClaimed: true, Tags: []string{"Aircon"}, Stars: app.StarCounts{1, 1, 0, 0, 0},
 			Menu:   []app.MenuGroup{{Name: "Rice meals", Items: []app.MenuItem{{Name: "Tapsilog", Price: 85}, {Name: "Laing", Price: 65, Description: "Taro leaves"}}}},
-			Photos: []string{"front"}, MenuPhotos: []string{"board"},
+			Photos: []app.Photo{{Sample: "front"}}, MenuPhotos: []app.Photo{{ID: "one"}},
 		},
 		{ID: "new", Name: "New", Cuisine: "Thai"},
 	}}
@@ -91,7 +91,7 @@ func TestAnswers(t *testing.T) {
 		"one place":                {feed, "GET", "/restaurants/kanto", 200, fullPlace},
 		"unknown place":            {feed, "GET", "/restaurants/nope", 404, `{"error":"Not found."}`},
 		"reviews":                  {fakeStore{reviews: []app.Review{review}}, "GET", "/restaurants/kanto/reviews", 200, `[{"id":"r1","restaurantId":"kanto","authorId":"a1","author":"Ana R.","stars":5,"text":"Sulit \u003c3","date":"2026-12-08"}]`},
-		"student":                  {fakeStore{student: app.Student{ID: "a1", Name: "Ana R.", School: "DLSU"}}, "GET", "/students/a1", 200, `{"id":"a1","name":"Ana R.","school":"DLSU","reviews":[],"dishes":[]}`},
+		"student":                  {fakeStore{student: app.Student{ID: "a1", Name: "Ana R.", School: "DLSU"}}, "GET", "/students/a1", 200, `{"id":"a1","name":"Ana R.","school":"DLSU","reviews":[],"dishes":[],"restaurants":[]}`},
 		"reviews of unknown place": {fakeStore{}, "GET", "/restaurants/nope/reviews", 404, `{"error":"Not found."}`},
 		"unknown student":          {fakeStore{}, "GET", "/students/nobody", 404, `{"error":"Not found."}`},
 		"unknown address":          {fakeStore{}, "GET", "/nothing", 404, "404 page not found"},

@@ -25,7 +25,7 @@ func TestPhotos(t *testing.T) {
 	}
 	defer store.Close()
 	ana, ben := SampleAccount{ID: uuid.New(), Name: "Ana R.", Email: "ana@example.com"}, SampleAccount{ID: uuid.New(), Name: "Ben C.", Email: "ben@example.com"}
-	place := app.Restaurant{ID: "place", Name: "Place", Cuisine: "Thai", PriceMin: 5, PriceMax: 5, Tags: []string{}, Photos: []string{"front"}}
+	place := app.Restaurant{ID: "place", Name: "Place", Cuisine: "Thai", PriceMin: 5, PriceMax: 5, Tags: []string{}, Photos: []app.Photo{{Sample: "front"}}}
 	if err := store.AddSamples(ctx, Samples{Accounts: []SampleAccount{ana, ben}, Restaurants: []app.Restaurant{place}}); err != nil {
 		t.Fatal(err)
 	}
@@ -76,7 +76,7 @@ func TestPhotos(t *testing.T) {
 		longAgo := now.Add(-100 * time.Hour)
 		before := now.Add(-48 * time.Hour)
 		used, second, first := add(t, ben, longAgo.Add(-time.Hour)), add(t, ben, longAgo.Add(time.Minute)), add(t, ben, longAgo)
-		if _, err := store.pool.Exec(ctx, "UPDATE restaurant_photos SET photo_id = $1", used); err != nil {
+		if _, err := store.pool.Exec(ctx, "UPDATE restaurant_photos SET photo = NULL, photo_id = $1", used); err != nil {
 			t.Fatal(err)
 		}
 		if wasThere, err := store.ForgetPhoto(ctx, before, func(string) error { return errFull }); wasThere || !errors.Is(err, errFull) {

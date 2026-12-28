@@ -28,6 +28,8 @@ type fakePosts struct {
 	review      NewReview
 	dish        restaurant.Dish
 	dishBy      string
+	newMoment   NewRestaurantMoment
+	place       Restaurant
 }
 
 func (f *fakePosts) SaveReview(_ context.Context, review NewReview, _, since time.Time, mayAdd func(int) error) error {
@@ -44,6 +46,15 @@ func (f *fakePosts) AddDish(_ context.Context, accountID, _ string, _, since tim
 		return err
 	}
 	f.dish, f.dishBy, f.since = dish, accountID, since
+	return nil
+}
+
+func (f *fakePosts) AddRestaurant(_ context.Context, accountID string, _, since time.Time, decide func(NewRestaurantMoment) (Restaurant, error)) error {
+	place, err := decide(f.newMoment)
+	if err != nil {
+		return err
+	}
+	f.place, f.dishBy, f.since = place, accountID, since
 	return nil
 }
 

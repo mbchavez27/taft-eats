@@ -5,6 +5,10 @@ const port = 4173;
 const apiUrl = "http://127.0.0.1:8081";
 const isCI = Boolean(process.env.CI);
 
+const phone = devices["iPhone 15"];
+const laptop = { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 760 } };
+const addsPlaces = "new-place.spec.ts";
+
 /** Tests the real build, the way visitors get it, with the real server and a database full of samples. */
 export default defineConfig({
   testDir: "e2e",
@@ -19,8 +23,11 @@ export default defineConfig({
   },
   projects: [
     // WebKit is the engine behind Safari, the only one iPhones have.
-    { name: "phone", use: devices["iPhone 15"] },
-    { name: "laptop", use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 760 } } },
+    { name: "phone", use: phone, testIgnore: addsPlaces },
+    { name: "laptop", use: laptop, testIgnore: addsPlaces },
+    // After the others, because a new place changes what those count.
+    { name: "phone, adding", use: phone, testMatch: addsPlaces, dependencies: ["phone", "laptop"] },
+    { name: "laptop, adding", use: laptop, testMatch: addsPlaces, dependencies: ["phone", "laptop"] },
   ],
   webServer: [
     {

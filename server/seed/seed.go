@@ -85,8 +85,16 @@ func (r sampleRestaurant) restaurant() app.Restaurant {
 		ID: r.ID, Name: r.Name, Cuisine: r.Cuisine, PriceMin: r.Price.Min, PriceMax: r.Price.Max,
 		WalkMinutes: r.WalkMinutes, Latitude: r.Location.Latitude, Longitude: r.Location.Longitude,
 		Address: r.Address, WhereToLook: r.WhereToLook, LandmarkID: r.LandmarkID,
-		Hours: r.Hours, IsClaimed: r.IsClaimed, Tags: r.Tags, Menu: r.Menu, Photos: r.Photos, MenuPhotos: r.MenuPhotos,
+		Hours: r.Hours, IsClaimed: r.IsClaimed, Tags: r.Tags, Menu: r.Menu, Photos: samplePhotos(r.Photos), MenuPhotos: samplePhotos(r.MenuPhotos),
 	}
+}
+
+func samplePhotos(files []string) []app.Photo {
+	photos := make([]app.Photo, len(files))
+	for i, file := range files {
+		photos[i] = app.Photo{Sample: file}
+	}
+	return photos
 }
 
 type signedReview struct {

@@ -64,6 +64,16 @@ describe("readOwnFromApi", () => {
 });
 
 describe("sendToApi", () => {
+  it("tells which place was added", async () => {
+    fetchFake.mockResolvedValue(Response.json({ id: "kuyas-grill", name: "Kuya's Grill" }, { status: 201 }));
+    expect(await sendToApi(signedIn, "POST", "/restaurants", {})).toMatchObject({ data: { isDone: true, added: { id: "kuyas-grill", name: "Kuya's Grill" } } });
+  });
+
+  it("survives a refusal without words, which other sites get", async () => {
+    fetchFake.mockResolvedValue(new Response("cross-origin request", { status: 403 }));
+    expect(await sendToApi(signedIn, "POST", "/restaurants", {})).toMatchObject({ data: { problem: "This didn't work. Try again in a minute." }, init: { status: 403 } });
+  });
+
   it("sends the change and hands the new session to the browser", async () => {
     fetchFake.mockResolvedValue(new Response(null, { status: 204, headers: { "Set-Cookie": "session=new; HttpOnly" } }));
 
@@ -79,6 +89,7 @@ describe("sendToApi", () => {
     [422, { mistakes: { email: "Enter your email." } }, { mistakes: { email: "Enter your email." } }],
     [429, { error: "Too many tries." }, { problem: "Too many tries." }],
     [409, { error: "The owner looks after this menu now." }, { problem: "The owner looks after this menu now." }],
+    [403, { error: "This account is blocked." }, { problem: "This account is blocked." }],
     [401, { error: "Sign in first." }, { isSignedOut: true }],
     [500, { error: "secret details" }, { problem: "This didn't work. Try again in a minute." }],
   ])("turns a %i into words for the form", async (status, body, answer) => {

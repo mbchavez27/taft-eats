@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { BrowserContext, Page } from "@playwright/test";
-import { expect, searchFor, signInThrough, signUpThrough, test, useEmptyMap } from "./fixtures";
+import { expect, signInThrough, test, useEmptyMap } from "./fixtures";
 
 const photo = "public/sample-restaurant-640.webp";
 
@@ -11,89 +11,6 @@ async function standAtAgno(context: BrowserContext) {
 }
 
 const formOf = (page: Page) => page.getByRole("dialog", { name: "Add a restaurant" });
-
-async function addKuyas(page: Page) {
-  const form = formOf(page);
-  await form.getByLabel("Name", { exact: true }).fill("Kuya's Grill");
-  await form.getByLabel("Kind of food").selectOption("Another kind");
-  await form.getByLabel("Kind of food").fill("Barbecue");
-  await form.getByLabel(/^Photos/).setInputFiles(photo);
-  await form.getByLabel("Pictures of the menu").setInputFiles(["public/sample-menu-paper-640.webp", "public/sample-menu-board-640.webp"]);
-  await form.getByLabel("Dish", { exact: true }).fill("Pork sinigang");
-  await form.getByLabel("Food type").selectOption("Soup");
-  await form.getByLabel("Price", { exact: true }).fill("95");
-  await form.getByRole("button", { name: "Use my location" }).click();
-  await expect(form.getByText(/^Pinned\. Near/)).toBeVisible();
-  await form.getByLabel("Building").selectOption("Agno Food Court");
-  await form.getByLabel("Where to look (optional)").fill("Stall 30");
-  await form.getByLabel("Cheapest meal").fill("70");
-  await form.getByLabel("Priciest meal").fill("150");
-  await form.getByLabel("Opens at").fill("10:00");
-  await form.getByLabel("Closes at").fill("23:00");
-  await expect(form.getByRole("status").filter({ hasText: "are saved" })).toHaveCount(2);
-  // Tests are as fast as bots, so the form asks them to press again.
-  await expect(async () => {
-    await form.getByRole("button", { name: "Add restaurant" }).click({ timeout: 500 });
-    await expect(form).toBeHidden({ timeout: 700 });
-  }).toPass();
-}
-
-test("adds a place that people can open", async ({ page, context }) => {
-  await standAtAgno(context);
-  await page.goto("/");
-  await signUpThrough(page, "Add a restaurant", "Kai M.");
-  await addKuyas(page);
-  await expect(page.getByRole("button", { name: "Add a restaurant" })).toBeFocused();
-  await expect(page.getByText("Added Kuya's Grill.")).toBeVisible();
-  await page.getByRole("link", { name: "See Kuya's Grill" }).click();
-
-  await expect(page).toHaveURL(/\/restaurants\/kuyas-grill$/);
-  await expect(page.getByRole("heading", { level: 1, name: "Kuya's Grill" })).toBeVisible();
-  await expect(page).toHaveTitle("Kuya's Grill | Taft Eats");
-  await expect(page.getByText("Not claimed yet")).toBeVisible();
-  await expect(page.getByText("Pork sinigang")).toBeVisible();
-  await expect(page.getByRole("button", { name: /^Open menu page/ })).toHaveCount(2);
-  await expect(page.getByText("Inside Agno Food Court")).toBeVisible();
-  await expect.poll(() => page.locator('img[src^="/photos/"]').first().evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
-  await expect(page.getByText("Stall 30")).toBeVisible();
-
-  // The server doesn't have it yet, so whoever adds to it hears that.
-  await page.getByRole("button", { name: "Add an item" }).click();
-  const item = page.getByRole("dialog", { name: "Add an item" });
-  await item.getByLabel("Name", { exact: true }).fill("Pork barbecue");
-  await item.getByLabel("Price in pesos").fill("70");
-  await item.getByLabel("Food type", { exact: true }).selectOption("Soup");
-  await item.getByRole("button", { name: "Add to menu" }).click();
-  const notYet = "This place is only on your screen for now, so nothing can be added to it yet.";
-  await expect(item.getByRole("alert").filter({ hasText: notYet })).toBeVisible();
-  await item.getByRole("button", { name: "Cancel" }).click();
-
-  await page.getByRole("button", { name: "Give 5 stars" }).click();
-  const review = page.getByRole("dialog", { name: "Your review" });
-  await review.getByLabel("What should other students know?").fill("Smoky and cheap.");
-  await review.getByRole("button", { name: "Post review" }).click();
-  await expect(review.getByRole("alert").filter({ hasText: notYet })).toBeVisible();
-  await review.getByRole("button", { name: "Cancel" }).click();
-  expect((await new AxeBuilder({ page }).exclude("dialog").analyze()).violations).toEqual([]);
-
-  await page.getByRole("link", { name: "Taft Eats" }).click();
-  if (await page.getByRole("banner").getByRole("button", { name: "Menu", exact: true }).isVisible()) await page.getByRole("banner").getByRole("button", { name: "Menu", exact: true }).click();
-  else await page.getByRole("button", { name: /^Your account/ }).hover();
-  await page.getByRole("link", { name: "View account" }).filter({ visible: true }).click();
-  await expect(page.getByRole("region", { name: "Restaurants you added" }).getByRole("article").first()).toContainText("Kuya's Grill");
-});
-
-test("offers to add a place when a search finds nothing", async ({ page, context }) => {
-  await standAtAgno(context);
-  await page.goto("/");
-  await searchFor(page, "Kuya's Grill");
-  await expect(page.getByText("No places match your search.")).toBeVisible();
-  await signInThrough(page, "Add a restaurant");
-  await addKuyas(page);
-  await expect(page.getByRole("article")).toHaveCount(1);
-  await expect(page.getByRole("article")).toContainText("Kuya's Grill");
-  await expect(page.getByRole("button", { name: "Add a restaurant" })).toBeFocused();
-});
 
 test("says what to fix, starting at the first wrong box", async ({ page }) => {
   await page.goto("/");

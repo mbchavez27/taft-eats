@@ -43,7 +43,7 @@ func (s *Store) FindPassword(ctx context.Context, email string) (id, passwordHas
 	return row.ID.String(), textOf(row.PasswordHash), nil
 }
 
-// AddSession also drops the ones that are over, so they don't pile up.
+// AddSession also drops the ones that are over, so they don't pile up. It gives app.ErrBlocked for someone who is blocked.
 func (s *Store) AddSession(ctx context.Context, tokenHash []byte, accountID string, now, expiresAt time.Time) error {
 	id, err := uuid.Parse(accountID)
 	if err != nil {
@@ -52,8 +52,12 @@ func (s *Store) AddSession(ctx context.Context, tokenHash []byte, accountID stri
 	if err := s.queries.DeleteExpiredSessions(ctx, now); err != nil {
 		return fmt.Errorf("drop old sessions: %w", err)
 	}
-	if err := s.queries.AddSession(ctx, db.AddSessionParams{TokenHash: tokenHash, AccountID: id, ExpiresAt: expiresAt}); err != nil {
+	added, err := s.queries.AddSession(ctx, db.AddSessionParams{TokenHash: tokenHash, AccountID: id, ExpiresAt: expiresAt})
+	if err != nil {
 		return fmt.Errorf("add session: %w", err)
+	}
+	if added == 0 {
+		return app.ErrBlocked
 	}
 	return nil
 }

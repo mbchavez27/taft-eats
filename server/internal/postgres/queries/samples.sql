@@ -3,8 +3,8 @@ SELECT EXISTS (SELECT FROM restaurants);
 
 -- name: AddRestaurant :exec
 INSERT INTO restaurants (id, name, cuisine, price_min, price_max, walk_minutes, latitude, longitude,
-                         address, where_to_look, landmark_id, is_claimed, tags, created_at)
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14);
+                         address, where_to_look, landmark_id, is_claimed, tags, created_at, added_by)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15);
 
 -- name: AddOpeningHours :exec
 INSERT INTO opening_hours (restaurant_id, weekday, opens, closes)
@@ -17,7 +17,7 @@ INSERT INTO menu_groups (restaurant_id, name, position) VALUES ($1, $2, $3) RETU
 INSERT INTO menu_items (group_id, name, price, description, position) VALUES ($1, $2, $3, $4, $5);
 
 -- name: AddRestaurantPhoto :exec
-INSERT INTO restaurant_photos (restaurant_id, kind, position, photo) VALUES ($1, $2, $3, $4);
+INSERT INTO restaurant_photos (restaurant_id, kind, position, photo, photo_id) VALUES ($1, $2, $3, $4, $5);
 
 -- name: AddAccounts :copyfrom
 INSERT INTO accounts (id, name, email, email_confirmed_at, bio) VALUES ($1, $2, $3, $4, $5);

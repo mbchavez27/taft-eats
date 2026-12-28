@@ -82,7 +82,11 @@ func (s *Store) ListPosts(ctx context.Context, accountID string) (app.Posts, err
 	if err != nil {
 		return app.Posts{}, fmt.Errorf("list dishes of a student: %w", err)
 	}
-	posts := app.Posts{Reviews: make([]app.Review, len(reviews)), Dishes: make([]app.AddedDish, len(dishes))}
+	restaurants, err := s.queries.ListRestaurantsOfStudent(ctx, id)
+	if err != nil {
+		return app.Posts{}, fmt.Errorf("list restaurants of a student: %w", err)
+	}
+	posts := app.Posts{Restaurants: restaurants, Reviews: make([]app.Review, len(reviews)), Dishes: make([]app.AddedDish, len(dishes))}
 	for i, review := range reviews {
 		posts.Reviews[i] = reviewFrom(db.ListReviewsOfRestaurantRow(review))
 	}

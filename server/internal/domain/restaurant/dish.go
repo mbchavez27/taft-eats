@@ -44,7 +44,7 @@ func ReadDish(fields DishFields, menu []MenuGroup) (Dish, typed.Mistakes) {
 	mistakes := typed.Mistakes{}
 	mistakes.Add("name", nameMistake(dish.Name))
 	if dish.Price == 0 {
-		mistakes.Add("price", "Whole pesos, 5 to 10,000.")
+		mistakes.Add("price", wrongPrice)
 	}
 	if dish.Description != "" {
 		mistakes.Add("description", wordsMistake(dish.Description, maxDescriptionLength))

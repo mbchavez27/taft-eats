@@ -46,19 +46,26 @@ func (q *Queries) AddSampleStudent(ctx context.Context, arg AddSampleStudentPara
 	return err
 }
 
-const addSession = `-- name: AddSession :exec
-INSERT INTO sessions (token_hash, account_id, expires_at) VALUES ($1, $2, $3)
+const addSession = `-- name: AddSession :execrows
+INSERT INTO sessions (token_hash, account_id, expires_at)
+SELECT $1::bytea, a.id, $2::timestamptz
+FROM accounts a
+WHERE a.id = $3 AND a.blocked_at IS NULL
 `
 
 type AddSessionParams struct {
 	TokenHash []byte
-	AccountID uuid.UUID
 	ExpiresAt time.Time
+	AccountID uuid.UUID
 }
 
-func (q *Queries) AddSession(ctx context.Context, arg AddSessionParams) error {
-	_, err := q.db.Exec(ctx, addSession, arg.TokenHash, arg.AccountID, arg.ExpiresAt)
-	return err
+// Nothing for someone who is blocked.
+func (q *Queries) AddSession(ctx context.Context, arg AddSessionParams) (int64, error) {
+	result, err := q.db.Exec(ctx, addSession, arg.TokenHash, arg.ExpiresAt, arg.AccountID)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
 }
 
 const deleteExpiredSessions = `-- name: DeleteExpiredSessions :exec
@@ -108,7 +115,7 @@ const findAccountOfSession = `-- name: FindAccountOfSession :one
 SELECT a.id, a.name, a.email, a.email_confirmed_at, a.google_subject, a.bio
 FROM sessions s
 JOIN accounts a ON a.id = s.account_id
-WHERE s.token_hash = $1 AND s.expires_at > $2
+WHERE s.token_hash = $1 AND s.expires_at > $2 AND a.blocked_at IS NULL
 `
 
 type FindAccountOfSessionParams struct {

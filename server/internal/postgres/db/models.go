@@ -20,6 +20,7 @@ type Account struct {
 	CreatedAt        time.Time
 	PasswordHash     *string
 	GoogleSubject    *string
+	BlockedAt        *time.Time
 }
 
 type Landmark struct {
@@ -47,7 +48,7 @@ type MenuItem struct {
 	Price       int32
 	Description *string
 	Position    int32
-	AddedBy     pgtype.UUID
+	AddedBy     *uuid.UUID
 	AddedAt     time.Time
 }
 
@@ -60,7 +61,7 @@ type OpeningHour struct {
 
 type Photo struct {
 	ID      uuid.UUID
-	AddedBy pgtype.UUID
+	AddedBy *uuid.UUID
 	AddedAt time.Time
 }
 
@@ -79,14 +80,16 @@ type Restaurant struct {
 	IsClaimed   bool
 	Tags        []string
 	CreatedAt   time.Time
+	AddedBy     *uuid.UUID
+	HiddenAt    *time.Time
 }
 
 type RestaurantPhoto struct {
 	RestaurantID string
 	Kind         string
 	Position     int32
-	Photo        string
-	PhotoID      pgtype.UUID
+	Photo        *string
+	PhotoID      *uuid.UUID
 }
 
 type Review struct {
@@ -104,4 +107,8 @@ type Session struct {
 	AccountID uuid.UUID
 	CreatedAt time.Time
 	ExpiresAt time.Time
+}
+
+type ShownRestaurant struct {
+	ID string
 }
