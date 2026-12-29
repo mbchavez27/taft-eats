@@ -71,7 +71,8 @@ test("a photo without a connection can be tried again", async ({ page, context }
   await page.goto("/");
   await signUpThrough(page, "Add a restaurant", "Mika");
   const form = formOf(page);
-  await expect(form).toBeVisible();
+  // The map gave up on the outside service. Any earlier, and losing the connection stops its worker halfway, a hidden error.
+  await expect(form.getByText("The map couldn't load.")).toBeVisible();
   await context.setOffline(true);
   await form.getByLabel(/^Photos/).setInputFiles(photo);
   await expect(form.getByText("No connection. Check your internet, then try again.")).toBeVisible();

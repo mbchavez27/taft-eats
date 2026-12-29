@@ -92,7 +92,8 @@ jobs:
   browser:
     name: Browser tests
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # The tests take about 8, and installing the browsers up to 4 when the Ubuntu servers are slow.
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
         with:
