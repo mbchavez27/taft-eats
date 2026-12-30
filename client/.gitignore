@@ -9,3 +9,4 @@
 # Browser tests
 /playwright-report/
 /test-results/
+/lighthouse-report/
