@@ -1,4 +1,4 @@
-import { expect, test } from "./fixtures";
+import { expect, seeBlockedMap, test } from "./fixtures";
 
 const atEgi = { latitude: 14.56023, longitude: 120.99481 };
 /** About 3.5 km from campus. */
@@ -27,8 +27,7 @@ test("doesn't ask for the location by itself", async ({ page }) => {
     navigator.geolocation.getCurrentPosition = () => document.documentElement.setAttribute("data-asked", "");
   });
   await page.goto(address);
-  // Shows once the page's scripts are running.
-  await expect(page.getByText("The map couldn't load.")).toBeVisible();
+  await seeBlockedMap(page);
 
   await expect(page.locator("html")).not.toHaveAttribute("data-asked");
   await page.getByRole("button", { name: "Show the way from me" }).click();
@@ -41,7 +40,7 @@ test("says so when it can't get the location", async ({ page }) => {
     navigator.geolocation.getCurrentPosition = (_found, failed) => failed?.({} as GeolocationPositionError);
   });
   await page.goto(address);
-  await expect(page.getByText("The map couldn't load.")).toBeVisible();
+  await seeBlockedMap(page);
   await page.getByRole("button", { name: "Show the way from me" }).press("Enter");
 
   await expect(page.getByText("We couldn't get your location.")).toBeVisible();
@@ -52,7 +51,7 @@ test("points to Google Maps when the visitor is far away", async ({ page, contex
   await context.grantPermissions(["geolocation"]);
   await context.setGeolocation(inQuezonCity);
   await page.goto(address);
-  await expect(page.getByText("The map couldn't load.")).toBeVisible();
+  await seeBlockedMap(page);
   await page.getByRole("button", { name: "Show the way from me" }).click();
 
   await expect(page.getByText("You're too far to walk.")).toBeVisible();
@@ -69,7 +68,7 @@ test("loads more streets only for someone farther away", async ({ page, context 
     if (request.url().includes("streets-")) streets.push(request.url());
   });
   await page.goto(address);
-  await expect(page.getByText("The map couldn't load.")).toBeVisible();
+  await seeBlockedMap(page);
   expect(streets).toEqual([]);
   await page.getByRole("button", { name: "Show the way from me" }).click();
 

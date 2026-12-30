@@ -12,6 +12,7 @@ import RestaurantHero from "../components/RestaurantHero";
 import RouteFromMe from "../components/RouteFromMe";
 import ReviewList from "../components/ReviewList";
 import SectionLinks from "../components/SectionLinks";
+import WhenNear from "../components/WhenNear";
 import WriteReview from "../components/WriteReview";
 import { placesNear, type Landmark } from "../domain/landmark.domain";
 import { addressOfRestaurant } from "../domain/restaurant-page.domain";
@@ -20,7 +21,6 @@ import type { Review } from "../domain/review.domain";
 import { useCurrentSection } from "../hooks/use-current-section";
 import { useHasArrived } from "../hooks/use-has-arrived";
 import { useAccount } from "~/features/account";
-import { useIsBrowser } from "~/hooks/use-is-browser";
 import { useRoute } from "../hooks/use-route";
 
 // The map library is large, so it stays out of the page's own code. Without it, a short message takes its place.
@@ -44,7 +44,6 @@ export default function RestaurantPage({ restaurant, reviews, landmarks, restaur
   const pageRef = useRef<HTMLDivElement>(null);
   const { current, choose } = useCurrentSection(pageRef, sections);
   const account = useAccount();
-  const isBrowser = useIsBrowser();
   const hasArrived = useHasArrived(addressOfRestaurant(restaurant.id));
   const { rating, menu = [] } = restaurant;
   const yours = reviews.find(({ authorId }) => authorId === account?.id);
@@ -84,19 +83,21 @@ export default function RestaurantPage({ restaurant, reviews, landmarks, restaur
             <GettingThere
               restaurant={restaurant}
               landmarks={landmarks}
-              // Drawing a map is heavy enough to make the opening animation stutter, so it comes after.
+              // Drawing a map is heavy enough to make the opening animation stutter and phones slow, so it waits for both.
               map={
-                isBrowser && hasArrived ? (
-                  <Suspense fallback={mapSpace}>
-                    <PlaceMap
-                      restaurant={restaurant}
-                      landmarks={landmarks.filter(({ id }) => id !== restaurant.landmarkId)}
-                      route={route.status === "found" ? route.line : undefined}
-                    />
-                  </Suspense>
-                ) : (
-                  mapSpace
-                )
+                <WhenNear key={restaurant.id} placeholder={mapSpace}>
+                  {hasArrived ? (
+                    <Suspense fallback={mapSpace}>
+                      <PlaceMap
+                        restaurant={restaurant}
+                        landmarks={landmarks.filter(({ id }) => id !== restaurant.landmarkId)}
+                        route={route.status === "found" ? route.line : undefined}
+                      />
+                    </Suspense>
+                  ) : (
+                    mapSpace
+                  )}
+                </WhenNear>
               }
               route={<RouteFromMe route={route} destination={restaurant.location} onFindMe={findMe} />}
               isTooFarToWalk={route.status === "tooFar"}

@@ -60,6 +60,12 @@ export async function useEmptyMap(page: Page) {
   await page.route(/openfreemap\.org\/styles/, (route) => route.fulfill({ json: { version: 8, glyphs, sources: {}, layers: [] } }));
 }
 
+/** Scrolls to the map of a place, which only loads then. It is blocked, so it says so, and only once the page's scripts are running. */
+export async function seeBlockedMap(page: Page) {
+  await page.getByRole("heading", { name: "Getting there" }).scrollIntoViewIfNeeded();
+  await expect(page.getByText("The map couldn't load. The directions still work.")).toBeVisible();
+}
+
 /** Types in the search box. Phones and tablets have to open it first. */
 export async function searchFor(page: Page, words: string) {
   const openButton = page.getByRole("button", { name: /^Search/ });

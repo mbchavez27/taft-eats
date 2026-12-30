@@ -1,4 +1,4 @@
-import { expect, test } from "./fixtures";
+import { expect, seeBlockedMap, test } from "./fixtures";
 
 test("tells where a place is, how to find it and how far it is", async ({ page }) => {
   await page.goto("/restaurants/kanto-kusina");
@@ -13,13 +13,24 @@ test("tells where a place is, how to find it and how far it is", async ({ page }
 test("says so when the map can't load", async ({ page }) => {
   // Every test blocks the outside map service.
   await page.goto("/restaurants/kanto-kusina");
-  await expect(page.getByText("The map couldn't load. The directions still work.")).toBeVisible();
+  await seeBlockedMap(page);
+});
+
+test("loads the map only when someone scrolls near it", async ({ page }) => {
+  const asked: string[] = [];
+  page.on("request", (request) => {
+    if (/maplibre-gl.*\.js|openfreemap/.test(request.url())) asked.push(request.url());
+  });
+  await page.goto("/restaurants/kanto-kusina", { waitUntil: "networkidle" });
+  expect(asked).toEqual([]);
+
+  await seeBlockedMap(page);
+  expect(asked).not.toEqual([]);
 });
 
 test("leads to a place close by, and back", async ({ page }) => {
   await page.goto("/restaurants/kanto-kusina");
-  // Shows once the page's scripts are running. The blocked map keeps the network from ever going quiet.
-  await expect(page.getByText("The map couldn't load.")).toBeVisible();
+  await seeBlockedMap(page);
   const other = page.getByRole("link", { name: /min from here/ }).first();
   const name = await other.locator("span").nth(1).textContent();
   await other.click();

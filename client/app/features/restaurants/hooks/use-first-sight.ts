@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 
-/** Whether something has been on the screen, for a greeting that should only play once someone can see it. */
-export function useFirstSight<Element extends HTMLElement>() {
+/** All of it has to be on the screen. */
+const fullyVisible: IntersectionObserverInit = { threshold: 1 };
+
+/** Whether something has been on the screen, for what should only start once someone can see it. Only the first options count. */
+export function useFirstSight<Element extends HTMLElement>(options = fullyVisible) {
+  const [firstOptions] = useState(options);
   const ref = useRef<Element>(null);
   const [isSeen, setIsSeen] = useState(false);
 
@@ -13,11 +17,11 @@ export function useFirstSight<Element extends HTMLElement>() {
         setIsSeen(true);
         observer.disconnect();
       },
-      { threshold: 1 },
+      firstOptions,
     );
     observer.observe(ref.current);
     return () => observer.disconnect();
-  }, []);
+  }, [firstOptions]);
 
   return { ref, isSeen };
 }
