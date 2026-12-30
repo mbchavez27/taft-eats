@@ -115,6 +115,42 @@ jobs:
           path: client/playwright-report
           retention-days: 7
 
+  lighthouse:
+    name: Lighthouse
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      POSTGRES_PASSWORD: only-for-this-test
+      # The samples only go in during development.
+      APP_ENV: development
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps --only-shell chromium
+      - run: docker compose up --build --detach
+      - name: Wait for the server
+        run: curl --fail --silent --show-error --retry 15 --retry-delay 1 --retry-all-errors http://127.0.0.1:8080/healthz
+      - run: docker compose exec -T server /admin seed
+      - name: Open the home page
+        run: curl --fail --silent --show-error --output /dev/null --retry 15 --retry-delay 1 --retry-all-errors http://localhost:3000/
+      # Shows the scores on the page of the run, and fails when one is too low.
+      - run: npm run lighthouse
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: lighthouse-report
+          path: client/lighthouse-report
+          retention-days: 7
+      - run: docker compose logs
+        if: failure()
+
   server-tests:
     name: Server tests
     runs-on: ubuntu-latest
@@ -187,7 +223,7 @@ jobs:
   server-publish:
     name: Publish the server
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [tests, quality, packages, docker, browser, server-tests, server-quality, server-docker]
+    needs: [tests, quality, packages, docker, browser, lighthouse, server-tests, server-quality, server-docker]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

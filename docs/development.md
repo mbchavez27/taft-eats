@@ -50,6 +50,7 @@ npm run lint        # common mistakes in the code
 npm run unused      # leftover files, code and packages
 npm run test:e2e    # the real build, in phone and laptop browsers, needs Docker
 npm run size        # how heavy the site is, after test:e2e or a build
+npm run lighthouse  # speed and accessibility scores, needs the site running with samples
 ```
 
 In `server`, with Docker running for the last one:
@@ -72,4 +73,4 @@ Rules belong in unit tests, not in the slower ones. Only get a database from `in
 
 After changing a `.sql` file, run `go generate ./...`. Never edit a migration that is already on `dev`. Add a new one.
 
-GitHub runs all of these on every push to `dev` and `main`, and every pull request. It also looks for unsafe code and packages, and builds the Docker image.
+GitHub runs all of these on every push to `dev` and `main`, and every pull request. It also scores the site with Lighthouse, on the page of each run, looks for unsafe code and packages, and builds the Docker image.
