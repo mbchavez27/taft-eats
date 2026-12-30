@@ -8,7 +8,7 @@ const formOf = (page: Page) => page.getByRole("dialog", { name: "Add a restauran
 const addButton = (page: Page) => formOf(page).getByRole("button", { name: "Add restaurant" });
 /** Every place gets another number, so this is never the same one. */
 const newName = () => newDish("Kuya's Grill");
-const addressOf = (name: string) => `/restaurants/${name.toLowerCase().replace("'", "").replaceAll(" ", "-")}`;
+const addressOf = (name: string) => `/restaurants/${name.toLowerCase().replaceAll("'", "").replaceAll(" ", "-")}`;
 
 /** Someone standing at Agno. */
 async function standAtAgno(context: BrowserContext) {
