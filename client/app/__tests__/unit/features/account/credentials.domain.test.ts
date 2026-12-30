@@ -1,48 +1,49 @@
 import { describe, expect, it } from "vitest";
-import { nameFromEmail, readSignIn, readSignUp } from "~/features/account/domain/credentials.domain";
+import { findNewPasswordMistakes, findSignInMistakes, findSignUpMistakes } from "~/features/account/domain/credentials.domain";
 
-const typed = { name: "Ana Cruz", email: "ana@example.com", password: "12345678" };
+// fields_test.go checks the same cases on the server.
 
-describe("readSignUp", () => {
-  it("tidies the name and email, and never passes the password on", () => {
-    expect(readSignUp({ ...typed, name: "  Ana   Cruz ", email: " ana@example.com " })).toEqual({
-      ok: true,
-      name: "Ana Cruz",
-      email: "ana@example.com",
-    });
+const typed = { name: "Ana Cruz", email: "ana@example.com", password: "sisig-rice" };
+
+describe("findSignUpMistakes", () => {
+  it("finds nothing when everything is right, also with spaces around the email", () => {
+    expect(findSignUpMistakes({ ...typed, email: " ana@example.com " })).toEqual({});
   });
 
   it("names every mistake at once", () => {
-    const result = readSignUp({ name: " ", email: "", password: "" });
-    expect(result).toEqual({
-      ok: false,
-      mistakes: { name: "Enter your name.", email: "Enter your email.", password: "Use at least 8 characters." },
+    expect(findSignUpMistakes({ name: " ", email: "", password: "" })).toEqual({
+      name: "Enter your name.",
+      email: "Enter your email.",
+      password: "Use at least 10 characters.",
     });
   });
 
   it.each(["ana", "ana@", "@example.com", "ana@example", "ana cruz@example.com", "ana@@example.com"])("doesn't take %j as an email", (email) =>
-    expect(readSignUp({ ...typed, email })).toEqual({ ok: false, mistakes: { email: "Enter a full email, such as ana@gmail.com." } }),
+    expect(findSignUpMistakes({ ...typed, email })).toEqual({ email: "Enter a full email, such as ana@gmail.com." }),
   );
 
-  it("needs 8 characters in a password, and counts spaces", () => {
-    expect(readSignUp({ ...typed, password: "1234567" })).toEqual({ ok: false, mistakes: { password: "Use at least 8 characters." } });
-    expect(readSignUp({ ...typed, password: "a b c d " }).ok).toBe(true);
+  it("needs 10 characters in a password, and counts spaces", () => {
+    expect(findSignUpMistakes({ ...typed, password: "sisigrice" })).toEqual({ password: "Use at least 10 characters." });
+    expect(findSignUpMistakes({ ...typed, password: "m a n g o " })).toEqual({});
   });
 });
 
-describe("readSignIn", () => {
+describe("findSignInMistakes", () => {
   it("takes any password, because an old one may follow other rules", () => {
-    expect(readSignIn({ email: "ana@example.com", password: "short" })).toEqual({ ok: true, email: "ana@example.com" });
+    expect(findSignInMistakes({ email: "ana@example.com", password: "short" })).toEqual({});
   });
 
   it("names every mistake at once", () => {
-    expect(readSignIn({ email: "", password: "" })).toEqual({
-      ok: false,
-      mistakes: { email: "Enter your email.", password: "Enter your password." },
-    });
+    expect(findSignInMistakes({ email: "", password: "" })).toEqual({ email: "Enter your email.", password: "Enter your password." });
   });
 });
 
-describe("nameFromEmail", () => {
-  it("is the part before the @", () => expect(nameFromEmail("ana.cruz@example.com")).toBe("ana.cruz"));
+describe("findNewPasswordMistakes", () => {
+  it("needs the current one and a new one that is long enough", () => {
+    expect(findNewPasswordMistakes({ current: "", next: "short" })).toEqual({
+      current: "Enter your current password.",
+      next: "Use at least 10 characters.",
+    });
+    expect(findNewPasswordMistakes({ current: "short", next: "mangoes and rice" })).toEqual({});
+  });
 });

@@ -1,7 +1,5 @@
 import type { Page } from "@playwright/test";
-import { expect, test } from "./fixtures";
-
-const password = "sisig-rice-forever";
+import { expect, newEmail, password, signUp, test } from "./fixtures";
 
 /** The name of who is signed in. Phones and tablets have it in the sidebar. */
 async function openAccount(page: Page) {
@@ -10,21 +8,20 @@ async function openAccount(page: Page) {
   else await page.getByRole("button", { name: /^Your account/ }).click();
 }
 
-test("signs up with a name, email and password, and never sends the password", async ({ page }) => {
+test("signs up with a name, email and password, and only sends the password to our own form", async ({ page }) => {
   const sent: string[] = [];
-  page.on("request", (request) => sent.push(`${request.url()} ${request.postData() ?? ""}`));
+  page.on("request", (request) => {
+    if (`${decodeURIComponent(request.url())} ${request.postData() ?? ""}`.includes(password)) sent.push(`${request.method()} ${new URL(request.url()).pathname}`);
+  });
   await page.goto("/sign-up");
-  await page.getByLabel("Name").fill("Ana Cruz");
-  await page.getByLabel("Email").fill("ana@example.com");
-  await page.getByLabel("Password", { exact: true }).fill(password);
-  await page.getByLabel("Password", { exact: true }).press("Enter");
+  await signUp(page, "Ana Cruz");
 
   await expect(page.getByRole("heading", { level: 1, name: "Where to eat" })).toBeVisible();
   await openAccount(page);
   // The name alone, without a badge, because this isn't a school email.
   await expect(page.getByText("Ana Cruz", { exact: true }).filter({ visible: true }).last()).toBeVisible();
   await expect(page.getByText(/^Ana Cruz(DLSU|Benilde|Student)$/)).toHaveCount(0);
-  expect(sent.filter((request) => request.includes(password))).toEqual([]);
+  expect(sent).toEqual(["POST /sign-up.data"]);
 });
 
 test("says what to fix when signing up, and goes to the first mistake", async ({ page }) => {
@@ -35,33 +32,90 @@ test("says what to fix when signing up, and goes to the first mistake", async ({
   await page.getByRole("button", { name: "Sign up" }).click();
 
   await expect(page.getByText("Enter a full email, such as ana@gmail.com.")).toBeVisible();
-  await expect(page.getByText("Use at least 8 characters.")).toBeVisible();
+  await expect(page.getByText("Use at least 10 characters.")).toBeVisible();
   await expect(page.getByLabel("Email")).toBeFocused();
   await expect(page).toHaveURL(/\/sign-up$/);
 });
 
-test("signs in with an email and password", async ({ page }) => {
+test("signs in with an email and password, and stays signed in after a reload", async ({ page, context }) => {
+  await page.goto("/sign-up");
+  const email = await signUp(page, "Ana Cruz");
+  await expect(page.getByRole("heading", { level: 1, name: "Where to eat" })).toBeVisible();
+  // As on another device.
+  // Leaving earlier would cut off what the page still loads.
+  await page.waitForLoadState("networkidle");
+  await context.clearCookies();
   await page.goto("/sign-in");
   await page.getByRole("main").getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByText("Enter your email.")).toBeVisible();
   await expect(page.getByText("Enter your password.")).toBeVisible();
 
-  await page.getByLabel("Email").fill("ana@example.com");
-  await page.getByLabel("Password", { exact: true }).fill(password);
+  const box = page.getByLabel("Password", { exact: true });
+  await page.getByLabel("Email").fill(email.toUpperCase());
+  await box.fill("not my password");
+  await page.getByRole("main").getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByText("The email or password is wrong.")).toBeVisible();
+  await expect(box).toBeFocused();
+  await expect(box).toHaveValue("not my password");
+
+  await box.fill(password);
   await page.getByRole("main").getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Where to eat" })).toBeVisible();
+  await page.reload();
+  await openAccount(page);
+  await expect(page.getByText("Ana Cruz", { exact: true }).filter({ visible: true }).last()).toBeVisible();
+
+  // No script can read the session, so a sneaked in one can't steal it.
+  const session = (await context.cookies()).find(({ name }) => name === "session");
+  expect(session).toMatchObject({ httpOnly: true, sameSite: "Lax" });
 });
 
-test("a typed school email gets a badge", async ({ page }) => {
+test("says when an email already has an account", async ({ page, context }) => {
   await page.goto("/sign-up");
-  await page.getByLabel("Name").fill("Ana Cruz");
-  await page.getByLabel("Email").fill("ana@benilde.edu.ph");
-  await page.getByLabel("Password", { exact: true }).fill(password);
-  await page.getByLabel("Password", { exact: true }).press("Enter");
+  const email = await signUp(page, "Ana Cruz");
+  await expect(page.getByRole("heading", { level: 1, name: "Where to eat" })).toBeVisible();
+  // Leaving earlier would cut off what the page still loads.
+  await page.waitForLoadState("networkidle");
+  await context.clearCookies();
+  await page.goto("/sign-up");
+  await signUp(page, "Someone else", email);
+  await expect(page.getByText("This email already has an account. Sign in instead.")).toBeVisible();
+  await expect(page.getByLabel("Email")).toBeFocused();
+});
+
+for (const easy of ["1234567890", "AnaCruz2026"]) {
+  test(`refuses ${easy}, which is easy to guess`, async ({ page }) => {
+    await page.goto("/sign-up");
+    await page.getByLabel("Name").fill("Ana Cruz");
+    await page.getByLabel("Email").fill(newEmail());
+    const box = page.getByLabel("Password", { exact: true });
+    await box.fill(easy);
+    const answer = page.waitForResponse(/sign-up\.data/);
+    await box.press("Enter");
+    expect((await answer).status()).toBe(422);
+    await expect(page.getByText("This is easy to guess. Try a few words that don't belong together.")).toBeVisible();
+    await expect(box).toBeFocused();
+
+    await box.fill(password);
+    await box.press("Enter");
+    await expect(page.getByRole("heading", { level: 1, name: "Where to eat" })).toBeVisible();
+  });
+}
+
+test("another site can't sign anyone in", async ({ request }) => {
+  const form = { email: newEmail(), password };
+  const answer = await request.post("/sign-in", { form, headers: { "Sec-Fetch-Site": "cross-site" } });
+  expect(answer.status()).toBe(403);
+});
+
+test("a typed school email gets no badge before it is confirmed", async ({ page }) => {
+  await page.goto("/sign-up");
+  await signUp(page, "Ana Cruz", newEmail("benilde.edu.ph"));
 
   await expect(page.getByRole("heading", { level: 1, name: "Where to eat" })).toBeVisible();
   await openAccount(page);
-  await expect(page.getByText("Ana CruzBenilde", { exact: true }).filter({ visible: true })).toBeVisible();
+  await expect(page.getByText("Ana Cruz", { exact: true }).filter({ visible: true }).last()).toBeVisible();
+  await expect(page.getByText("Ana CruzBenilde", { exact: true })).toHaveCount(0);
 });
 
 test("Google shows that someone is from DLSU", async ({ page }) => {

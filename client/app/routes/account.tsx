@@ -1,21 +1,19 @@
 import { redirect } from "react-router";
-import { AccountPage, isSignedIn, signInForAccount, useAccount } from "~/features/account";
+import { AccountPage, signInForAccount } from "~/features/account";
 import {
   averageStars,
-  renameYourReviews,
-  sampleRestaurants,
-  sampleYourDishes,
-  sampleYourRestaurants,
-  sampleYourReviews,
-  useOpenNow,
+  placesOf,
   useRestaurants,
-  useYourDishes,
-  useYourRestaurants,
-  useYourReviews,
   YourDishes,
   YourRestaurants,
   YourReviews,
+  type AddedDish,
+  type Review,
 } from "~/features/restaurants";
+import { readOwnFromApi, sendToApi } from "~/lib/api.server";
+import { keepTrying, sendForm } from "~/lib/connection";
+import { readBox } from "~/lib/read-box";
+import type { Route } from "./+types/account";
 
 /** Read by the root layout: the page covers the photo at the sides. */
 export const handle = { isFullWidth: true };
@@ -24,27 +22,34 @@ export function meta() {
   return [{ title: "Your account | Taft Eats" }];
 }
 
-/**
- * Opening the address or reloading. The server can't know anyone yet, so everyone has to sign in.
- * Once there is a backend, check their session here: only the server can really keep people out.
- */
-export function loader() {
-  return redirect(signInForAccount);
+/** Newest first. */
+type Posts = Readonly<{ reviews: readonly Review[]; dishes: readonly AddedDish[]; /** By id. */ restaurants: readonly string[] }>;
+
+/** What they added. Only for people who are signed in. */
+export async function loader({ request }: Route.LoaderArgs) {
+  return (await readOwnFromApi<Posts>(request, "/me/posts")) ?? redirect(signInForAccount);
 }
 
-/** Coming from another page. Only this browser tab knows who is signed in, so it doesn't ask the server. */
-export function clientLoader() {
-  return isSignedIn() ? null : redirect(signInForAccount);
+export function clientLoader({ request, serverLoader }: Route.ClientLoaderArgs) {
+  return keepTrying(() => serverLoader(), request.signal);
 }
 
-export default function Account() {
-  const yourId = useAccount()?.id;
-  const restaurants = useRestaurants(sampleRestaurants);
-  const posted = useYourReviews(yourId);
-  // Their own come first, then the made-up ones. One review per place, like everywhere else.
-  const reviews = [...posted, ...sampleYourReviews.filter((sample) => !posted.some(({ restaurantId }) => restaurantId === sample.restaurantId))];
-  const dishes = [...useYourDishes(yourId), ...sampleYourDishes];
-  const added = useOpenNow([...useYourRestaurants(yourId), ...sampleYourRestaurants]);
+/** Edits the profile. */
+export async function action({ request }: Route.ActionArgs) {
+  const typed = await request.formData();
+  const answer = await sendToApi(request, "PATCH", "/me", { name: readBox(typed, "name"), bio: readBox(typed, "bio") });
+  return answer.init?.status === 401 ? redirect(signInForAccount) : answer;
+}
+
+export function clientAction({ serverAction }: Route.ClientActionArgs) {
+  return sendForm(() => serverAction());
+}
+
+export default function Account({ loaderData, matches }: Route.ComponentProps) {
+  const { restaurants: saved } = matches[0].loaderData;
+  const { reviews, dishes, restaurants: addedIds } = loaderData;
+  const restaurants = useRestaurants(saved);
+  const added = placesOf(addedIds, restaurants);
 
   return (
     <main>
@@ -55,7 +60,6 @@ export default function Account() {
           { title: "Dishes you added", list: <YourDishes dishes={dishes} restaurants={restaurants} /> },
           { title: "Restaurants you added", list: <YourRestaurants restaurants={added} /> },
         ]}
-        onRename={renameYourReviews}
       />
     </main>
   );

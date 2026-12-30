@@ -1,20 +1,27 @@
-import { useEffect, useId, useRef, useState, type ReactNode, type SubmitEvent } from "react";
+import { useEffect, useEffectEvent, useId, useRef, useState, type ReactNode, type SubmitEvent } from "react";
 import { flushSync } from "react-dom";
 import type { IconType } from "react-icons";
-import { LuClock, LuMapPin, LuStore, LuUtensils } from "react-icons/lu";
+import { LuClock, LuMapPin, LuPlus, LuStore, LuUtensils } from "react-icons/lu";
 import { boxStyle } from "~/components/shared/box-style";
+import BusyIcon from "~/components/shared/BusyIcon";
 import { solidButtonStyle, tallSandButtonStyle } from "~/components/shared/button-style";
 import Field from "~/components/shared/Field";
+import FormProblem from "~/components/shared/FormProblem";
 import { windowStyle } from "~/components/shared/window-style";
+import { useFormDraft } from "~/hooks/use-form-draft";
 import { useModal } from "~/hooks/use-modal";
+import type { AddedRestaurant } from "~/lib/form-answer";
 import { readBox } from "~/lib/read-box";
 import type { Landmark } from "../domain/landmark.domain";
 import { looksAutomated } from "../domain/real-answer.domain";
 import { dayNames } from "../domain/hours.domain";
 import type { HoursFields } from "../domain/new-hours.domain";
-import { noBuilding, readNewRestaurant, type NewRestaurantMistakes } from "../domain/new-restaurant.domain";
+import { noBuilding, partsOf, readNewRestaurant, type NewRestaurantFields, type NewRestaurantMistakes } from "../domain/new-restaurant.domain";
 import { listCuisines } from "../domain/restaurant-filters.domain";
-import { maxBannerPhotos, maxMenuPhotos, type Location, type Photo, type Restaurant, type SavedRestaurant } from "../domain/restaurant.domain";
+import { maxBannerPhotos, maxMenuPhotos, type Location, type Restaurant } from "../domain/restaurant.domain";
+import { forgetRestaurantDraft, keepRestaurantDraft, photoListsOf, readRestaurantDraft } from "../hooks/new-restaurant-draft";
+import { useNewRestaurant } from "../hooks/use-new-restaurant";
+import { usePickedPhotos } from "../hooks/use-picked-photos";
 import AddRestaurantHeader from "./AddRestaurantHeader";
 import ChoiceBox from "./ChoiceBox";
 import DishRows, { readDishRows } from "./DishRows";
@@ -25,9 +32,12 @@ import PinPicker from "./PinPicker";
 import SelectBox from "./SelectBox";
 
 export type AddRestaurantDialogProps = {
+  /** Who is adding it. Only they get back what they filled in. */
+  personId: string;
   restaurants: readonly Restaurant[];
   landmarks: readonly Landmark[];
-  onAdd: (restaurant: SavedRestaurant) => void;
+  /** Once everyone can see it. */
+  onAdded: (restaurant: AddedRestaurant) => void;
   onClose: () => void;
 };
 
@@ -42,27 +52,69 @@ const pairStyle = "grid grid-cols-1 gap-x-6 gap-y-6 sm:grid-cols-2 lg:gap-x-8";
 
 /**
  * The form to add one place, with its photos, first dishes and exact spot. The browser's own dialog
- * keeps the keyboard inside and closes on Escape.
+ * keeps the keyboard inside and closes on Escape. What they filled in is there again when they come back.
  */
-export default function AddRestaurantDialog({ restaurants, landmarks, onAdd, onClose }: AddRestaurantDialogProps) {
+export default function AddRestaurantDialog({ personId, restaurants, landmarks, onAdded, onClose }: AddRestaurantDialogProps) {
   const titleId = useId();
   const { dialogRef, close } = useModal();
+  const [words] = useState(() => readRestaurantDraft(personId));
+  const lists = photoListsOf(personId);
+  const photos = usePickedPhotos(lists.photos);
+  const menuPhotos = usePickedPhotos(lists.menuPhotos);
+  const { send, answer, isBusy, added } = useNewRestaurant();
   const [mistakes, setMistakes] = useState<NewRestaurantMistakes>({});
-  const [buildingId, setBuildingId] = useState("");
-  const [photos, setPhotos] = useState<readonly Photo[]>([]);
-  const [menuPhotos, setMenuPhotos] = useState<readonly Photo[]>([]);
-  const [pin, setPin] = useState<Location>();
-  const [hours, setHours] = useState<HoursFields>(everyDay);
-  const isAdded = useRef(false);
+  const [lastAnswer, setLastAnswer] = useState(answer);
+  // Our server has the last word, such as when someone else just added the same place.
+  if (answer !== lastAnswer) {
+    setLastAnswer(answer);
+    setMistakes(partsOf(answer?.mistakes ?? {}));
+  }
+  const [buildingId, setBuildingId] = useState(words?.buildingId ?? "");
+  const [pin, setPin] = useState(words?.pin);
+  const [hours, setHours] = useState<HoursFields>(words?.hours ?? everyDay);
+  const formRef = useRef<HTMLFormElement>(null);
+  const stopDraft = useFormDraft(formRef, (typed) => keepRestaurantDraft(personId, readWords(typed)));
   const openedAt = useRef(0);
   const trapRef = useRef<HTMLInputElement>(null);
   const [isSuspicious, setIsSuspicious] = useState(false);
+  const hasMistakes = Object.values(mistakes).some((mistake) => mistake);
+  const problem = isSuspicious ? "That was very fast. Check your answers, then press the button again." : hasMistakes ? undefined : answer?.problem;
   const buildings = landmarks.filter(({ kind }) => kind === "building");
   const start = landmarks.find(({ isCampus }) => isCampus);
 
   useEffect(() => {
-    openedAt.current = Date.now();
-  }, []);
+    // Someone who filled it in before can be fast.
+    if (!words) openedAt.current = Date.now();
+  }, [words]);
+
+  useEffect(() => {
+    if (answer?.mistakes && formRef.current) focusFirstWrong(formRef.current);
+  }, [answer]);
+
+  const finish = useEffectEvent((restaurant: AddedRestaurant) => {
+    stopDraft();
+    forgetRestaurantDraft(personId);
+    onAdded(restaurant);
+    close();
+  });
+
+  useEffect(() => {
+    if (added) finish(added);
+  }, [added]);
+
+  function readWords(typed: FormData): Omit<NewRestaurantFields, "photos" | "menuPhotos"> {
+    return {
+      name: readBox(typed, "name"),
+      cuisine: readBox(typed, "cuisine"),
+      dishes: readDishRows(typed),
+      cheapest: readBox(typed, "cheapest"),
+      priciest: readBox(typed, "priciest"),
+      hours,
+      buildingId,
+      whereToLook: readBox(typed, "whereToLook"),
+      pin,
+    };
+  }
 
   function handleBuilding(id: string) {
     setBuildingId(id);
@@ -81,23 +133,8 @@ export default function AddRestaurantDialog({ restaurants, landmarks, onAdd, onC
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
-    const typed = new FormData(form);
-    const result = readNewRestaurant(
-      {
-        name: readBox(typed, "name"),
-        cuisine: readBox(typed, "cuisine"),
-        photos,
-        menuPhotos,
-        dishes: readDishRows(typed),
-        cheapest: readBox(typed, "cheapest"),
-        priciest: readBox(typed, "priciest"),
-        hours,
-        buildingId,
-        whereToLook: readBox(typed, "whereToLook"),
-        pin,
-      },
-      { restaurants, landmarks },
-    );
+    const fields = { ...readWords(new FormData(form)), photos: photos.photos, menuPhotos: menuPhotos.photos };
+    const result = readNewRestaurant(fields, { restaurants, landmarks });
 
     if (result.ok) {
       const trap = trapRef.current;
@@ -108,38 +145,31 @@ export default function AddRestaurantDialog({ restaurants, landmarks, onAdd, onC
         setIsSuspicious(true);
         return;
       }
-      isAdded.current = true;
-      onAdd(result.restaurant);
-      close();
+      setMistakes({});
+      setIsSuspicious(false);
+      send(result.restaurant);
       return;
     }
     setIsSuspicious(false);
     flushSync(() => setMistakes(result.mistakes));
-    // The first box to fix, from the top. The pin has no box, so its whole part gets the keyboard.
-    const [firstWrong] = form.querySelectorAll<HTMLElement>('[aria-invalid="true"], [data-wrong="true"]');
-    firstWrong?.focus();
-  }
-
-  function handleClose() {
-    // Nobody will see these anymore, so give their memory back.
-    if (!isAdded.current) for (const { small } of [...photos, ...menuPhotos]) URL.revokeObjectURL(small);
-    onClose();
+    focusFirstWrong(form);
   }
 
   return (
-    <dialog ref={dialogRef} aria-labelledby={titleId} onClose={handleClose} className={`max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-4xl rounded-md bg-surface ${windowStyle}`}>
+    <dialog ref={dialogRef} aria-labelledby={titleId} onClose={onClose} className={`max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-4xl rounded-md bg-surface ${windowStyle}`}>
       <AddRestaurantHeader titleId={titleId} onClose={close} />
-      <form noValidate onSubmit={handleSubmit} className="px-5 pb-6 md:px-8 md:pb-8 lg:px-10 lg:pb-10">
+      <form ref={formRef} noValidate onSubmit={handleSubmit} className="px-5 pb-6 md:px-8 md:pb-8 lg:px-10 lg:pb-10">
         <Part title="About" Icon={LuStore} description="What it's called, what it serves and how it looks.">
           <div className={pairStyle}>
             <Field label="Name" mistake={mistakes.name}>
-              {(box) => <input {...box} name="name" maxLength={80} autoComplete="off" className={lineStyle} />}
+              {(box) => <input {...box} name="name" defaultValue={words?.name} maxLength={80} autoComplete="off" className={lineStyle} />}
             </Field>
             <Field label="Kind of food" mistake={mistakes.cuisine}>
               {(box) => (
                 <ChoiceBox
                   {...box}
                   name="cuisine"
+                  first={words?.cuisine}
                   prompt="Choose a kind"
                   options={listCuisines(restaurants)}
                   otherLabel="Another kind"
@@ -154,9 +184,8 @@ export default function AddRestaurantDialog({ restaurants, landmarks, onAdd, onC
             hint={`Up to ${maxBannerPhotos}. The first one is the cover.`}
             of="photo"
             max={maxBannerPhotos}
-            photos={photos}
+            picked={photos}
             mistake={mistakes.photos}
-            onChange={setPhotos}
           />
         </Part>
         <Part title="Menu" Icon={LuUtensils} description="What people can order, and what a meal costs.">
@@ -165,17 +194,16 @@ export default function AddRestaurantDialog({ restaurants, landmarks, onAdd, onC
             hint={`The printed menu or the board, up to ${maxMenuPhotos}.`}
             of="menu picture"
             max={maxMenuPhotos}
-            photos={menuPhotos}
+            picked={menuPhotos}
             mistake={mistakes.menuPhotos}
-            onChange={setMenuPhotos}
           />
-          <DishRows mistakes={mistakes.dishes} />
+          <DishRows first={words?.dishes} mistakes={mistakes.dishes} />
           <div className="grid grid-cols-1 gap-x-4 gap-y-6 min-[20rem]:grid-cols-2 sm:gap-x-6 lg:gap-x-8">
             <Field label="Cheapest meal" hint="In pesos" mistake={mistakes.cheapest}>
-              {(box) => <input {...box} name="cheapest" inputMode="numeric" maxLength={10} autoComplete="off" className={lineStyle} />}
+              {(box) => <input {...box} name="cheapest" defaultValue={words?.cheapest} inputMode="numeric" maxLength={10} autoComplete="off" className={lineStyle} />}
             </Field>
             <Field label="Priciest meal" hint="In pesos" mistake={mistakes.priciest}>
-              {(box) => <input {...box} name="priciest" inputMode="numeric" maxLength={10} autoComplete="off" className={lineStyle} />}
+              {(box) => <input {...box} name="priciest" defaultValue={words?.priciest} inputMode="numeric" maxLength={10} autoComplete="off" className={lineStyle} />}
             </Field>
           </div>
         </Part>
@@ -197,7 +225,7 @@ export default function AddRestaurantDialog({ restaurants, landmarks, onAdd, onC
               )}
             </Field>
             <Field label="Where to look (optional)" hint="Such as 2nd floor, beside the escalator" mistake={mistakes.whereToLook}>
-              {(box) => <input {...box} name="whereToLook" maxLength={100} autoComplete="off" className={lineStyle} />}
+              {(box) => <input {...box} name="whereToLook" defaultValue={words?.whereToLook} maxLength={100} autoComplete="off" className={lineStyle} />}
             </Field>
           </div>
           <PinPicker pin={pin} start={start?.location ?? defaultStart} landmarks={landmarks} mistake={mistakes.pin} onPin={handlePin} />
@@ -209,20 +237,28 @@ export default function AddRestaurantDialog({ restaurants, landmarks, onAdd, onC
             <input ref={trapRef} name="leaveEmpty" tabIndex={-1} autoComplete="off" />
           </label>
         </div>
-        <p role="alert" className="font-medium not-empty:border-t not-empty:border-line not-empty:pt-6">
-          {isSuspicious && "That was very fast. Check your answers, then press the button again."}
-        </p>
-        <div className={`flex flex-wrap gap-3 ${isSuspicious ? "pt-4" : "border-t border-line pt-6"}`}>
-          <button type="submit" className={`cursor-pointer ${solidButtonStyle}`}>
-            Add restaurant
-          </button>
-          <button type="button" onClick={close} className={`cursor-pointer ${tallSandButtonStyle}`}>
-            Cancel
-          </button>
+        <div className="space-y-4 border-t border-line pt-6">
+          <FormProblem isBusy={isBusy}>{problem}</FormProblem>
+          <div className="flex flex-wrap gap-3">
+            <button type="submit" className={`cursor-pointer ${solidButtonStyle}`}>
+              <BusyIcon isBusy={isBusy}>
+                <LuPlus aria-hidden="true" className="size-4 shrink-0" />
+              </BusyIcon>
+              Add restaurant
+            </button>
+            <button type="button" onClick={close} className={`cursor-pointer ${tallSandButtonStyle}`}>
+              Cancel
+            </button>
+          </div>
         </div>
       </form>
     </dialog>
   );
+}
+
+/** From the top. The pin has no box, so its whole part gets the keyboard. */
+function focusFirstWrong(form: HTMLFormElement) {
+  form.querySelector<HTMLElement>('[aria-invalid="true"], [data-wrong="true"]')?.focus();
 }
 
 type PartProps = { title: string; description: string; Icon: IconType; children: ReactNode };

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { sampleReviews } from "~/features/restaurants/mocks/reviews";
+import samples from "../../../../../server/seed/sample.json";
 import { numberFromName } from "~/lib/number-from-name";
 
 describe("numberFromName", () => {
@@ -10,7 +10,7 @@ describe("numberFromName", () => {
   });
 
   it("spreads the sample names over the 12 foods and both colors", () => {
-    const names = [...new Set(sampleReviews.map(({ author }) => author))];
+    const names = [...new Set([...samples.names, ...samples.reviews.map(({ author }) => author)])];
     const uses = Array.from({ length: 12 }, (_, food) => names.filter((name) => numberFromName(name) % 12 === food).length);
     const greens = names.filter((name) => Math.floor(numberFromName(name) / 12) % 2 === 0).length;
 

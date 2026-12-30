@@ -1,8 +1,9 @@
-import { useRef, useState, type ChangeEvent, type Dispatch, type SetStateAction } from "react";
-import { LuImagePlus, LuX } from "react-icons/lu";
+import { useRef, useState, type ChangeEvent } from "react";
+import { LuImagePlus } from "react-icons/lu";
 import Field from "~/components/shared/Field";
-import { minPhotoSide, photoTypes, pickPhotos } from "../domain/new-photo.domain";
-import type { Photo } from "../domain/restaurant.domain";
+import { minPhotoSide, photoTypes, pickPhotos, type PickedPhoto } from "../domain/new-photo.domain";
+import { keyOf, type PickedPhotos } from "../hooks/use-picked-photos";
+import PhotoTile from "./PhotoTile";
 
 type Props = {
   label: string;
@@ -10,52 +11,44 @@ type Props = {
   /** What one is called, such as "menu picture". */
   of: string;
   max: number;
-  photos: readonly Photo[];
+  picked: PickedPhotos;
   mistake?: string;
-  onChange: Dispatch<SetStateAction<readonly Photo[]>>;
 };
 
-/** A few photos from the phone, with a small look at each. Dropping files on the box works too. */
-export default function PhotoPicker({ label, hint, of, max, photos, mistake, onChange }: Props) {
+/** A few photos from the phone, with a small look at each. Every one is saved right away. Dropping files on the box works too. */
+export default function PhotoPicker({ label, hint, of, max, picked, mistake }: Props) {
+  const { photos, add, retry, remove, reportMissing } = picked;
   const inputRef = useRef<HTMLInputElement>(null);
-  /** Which file each address came from, to notice the same one twice. */
-  const fileOf = useRef(new Map<string, string>());
   const [fileMistake, setFileMistake] = useState<string>();
+  const problem = photos.find((photo) => photo.problem !== undefined)?.problem;
+  const isSaving = photos.some((photo) => photo.id === undefined && photo.problem === undefined);
 
   async function handlePick(event: ChangeEvent<HTMLInputElement>) {
     const input = event.target;
     const files = [...(input.files ?? [])];
     // So the same file can be picked again after removing it.
     input.value = "";
-    const seen = new Set(photos.map(({ small }) => fileOf.current.get(small)));
+    const seen = new Set(photos.map(({ key }) => key));
     const fresh = files.filter((file) => !seen.has(keyOf(file)) && seen.add(keyOf(file)));
-    const { taken, mistake: problem } = pickPhotos(fresh, max - photos.length, max);
+    const { taken, mistake: wrong } = pickPhotos(fresh, max - photos.length, max);
     const checks = await Promise.all(taken.map(isUsablePhoto));
     const usable = taken.filter((_, index) => checks[index]);
 
     if (usable.length < taken.length) setFileMistake(`Use a real photo, at least ${minPhotoSide} pixels on each side.`);
-    else setFileMistake(problem ?? (fresh.length < files.length ? "You already added that one." : undefined));
-    if (usable.length === 0) return;
-    // Stays in this browser tab. The backend will make the three sizes.
-    const added = usable.map((file) => {
-      const url = URL.createObjectURL(file);
-      fileOf.current.set(url, keyOf(file));
-      return { small: url, medium: url, large: url };
-    });
-    onChange((current) => [...current, ...added].slice(0, max));
+    else setFileMistake(wrong ?? (fresh.length < files.length ? "You already added that one." : undefined));
+    add(usable);
   }
 
-  function handleRemove(photo: Photo) {
-    URL.revokeObjectURL(photo.small);
+  function handleRemove(photo: PickedPhoto) {
     setFileMistake(undefined);
-    onChange(photos.filter((other) => other !== photo));
+    remove(photo);
     // The button is gone, so continue at the box.
     inputRef.current?.focus();
   }
 
   return (
     <div>
-      <Field label={label} hint={hint} mistake={fileMistake ?? (photos.length === 0 ? mistake : undefined)}>
+      <Field label={label} hint={hint} mistake={fileMistake ?? problem ?? (photos.length === 0 || isSaving ? mistake : undefined)}>
         {(box) => (
           <div
             className={`relative flex min-h-24 items-center justify-center gap-2.5 rounded-md border border-dashed px-3 text-center font-medium outline-offset-2 outline-primary transition-colors duration-200 has-focus-visible:outline-2 ${box["aria-invalid"] ? "border-2 border-ink" : "border-ink-soft/70"} ${photos.length < max ? "hover:border-primary hover:bg-primary-soft" : "text-ink-soft"}`}
@@ -79,31 +72,27 @@ export default function PhotoPicker({ label, hint, of, max, photos, mistake, onC
           </div>
         )}
       </Field>
+      {/* Always there, so screen readers notice when it gets words. */}
+      <p role="status" className="sr-only">
+        {isSaving ? `Saving your ${of}s` : photos.length > 0 && !problem ? `Your ${of}s are saved` : ""}
+      </p>
       {photos.length > 0 && (
         <ul aria-label={`Chosen ${of}s`} className="mt-3 grid grid-cols-3 gap-3 sm:grid-cols-5">
           {photos.map((photo, index) => (
-            <li key={photo.small} className="relative aspect-4/3 overflow-hidden rounded-md bg-line transition-opacity duration-300 motion-reduce:transition-none starting:opacity-0">
-              <img src={photo.small} alt={`Chosen ${index + 1}`} className="size-full object-cover" />
-              <button
-                type="button"
-                aria-label={`Remove ${of} ${index + 1}`}
-                onClick={() => handleRemove(photo)}
-                className="absolute top-0 right-0 flex size-11 cursor-pointer items-center justify-center rounded-md -outline-offset-4 outline-surface active:opacity-70"
-              >
-                <span className="flex size-7 items-center justify-center rounded-md bg-black/70 text-surface">
-                  <LuX aria-hidden="true" className="size-4" />
-                </span>
-              </button>
-            </li>
+            <PhotoTile
+              key={photo.url}
+              photo={photo}
+              name={`${of} ${index + 1}`}
+              alt={`Chosen ${index + 1}`}
+              onRetry={retry(photo)}
+              onRemove={() => handleRemove(photo)}
+              onMissing={() => reportMissing(photo)}
+            />
           ))}
         </ul>
       )}
     </div>
   );
-}
-
-function keyOf({ name, size, lastModified }: File): string {
-  return `${name}/${size}/${lastModified}`;
 }
 
 /** Opens the file, because any file can be called a photo. */

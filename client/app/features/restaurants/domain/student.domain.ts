@@ -1,3 +1,4 @@
+import type { AddedDish } from "./menu-item.domain";
 import type { SavedRestaurant } from "./restaurant.domain";
 import type { Review } from "./review.domain";
 
@@ -12,19 +13,20 @@ export function firstNameOf(name: string): string {
 export type Student = Readonly<{
   id: string;
   name: string;
+  bio?: string;
+  /** What their school badge says. */
+  school?: string;
   /** Newest first, one per place. */
   reviews: readonly Review[];
+  /** What they added to menus, newest first. */
+  dishes: readonly AddedDish[];
+  /** The ids of the places they added, newest first. */
+  restaurants: readonly string[];
 }>;
 
-/** Someone who wrote at least one review. */
-export function findStudent(id: string, reviews: readonly Review[]): Student | undefined {
-  const newestFirst = reviews.filter(({ authorId }) => authorId === id).sort((a, b) => b.date.localeCompare(a.date));
-  const name = newestFirst[0]?.author;
-  if (name === undefined) return undefined;
-
-  const places = new Set<string>();
-  const onePerPlace = newestFirst.filter(({ restaurantId }) => !places.has(restaurantId) && places.add(restaurantId));
-  return { id, name, reviews: onePerPlace };
+/** The places with these ids, in the same order. One that was hidden a moment ago is left out. */
+export function placesOf<T extends Pick<SavedRestaurant, "id">>(ids: readonly string[], restaurants: readonly T[]): readonly T[] {
+  return ids.flatMap((id) => restaurants.find((restaurant) => restaurant.id === id) ?? []);
 }
 
 /** The kind of food they reviewed most. */

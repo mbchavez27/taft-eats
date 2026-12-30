@@ -1,0 +1,3268 @@
+{
+  "restaurants": [
+    {
+      "id": "kanto-kusina",
+      "name": "Kanto Kusina",
+      "cuisine": "Filipino",
+      "price": {
+        "min": 60,
+        "max": 120
+      },
+      "walkMinutes": 3,
+      "location": {
+        "latitude": 14.5667,
+        "longitude": 120.9924
+      },
+      "landmarkId": "agno",
+      "hours": [
+        {
+          "opens": "07:00",
+          "closes": "21:00"
+        },
+        {
+          "opens": "07:00",
+          "closes": "21:00"
+        },
+        {
+          "opens": "07:00",
+          "closes": "21:00"
+        },
+        {
+          "opens": "07:00",
+          "closes": "21:00"
+        },
+        {
+          "opens": "07:00",
+          "closes": "21:00"
+        },
+        {
+          "opens": "07:00",
+          "closes": "21:00"
+        },
+        null
+      ],
+      "tags": [
+        "Student meals",
+        "Quick service"
+      ],
+      "address": "Agno St, Malate, Manila",
+      "whereToLook": "Stall 12, beside the main entrance",
+      "isClaimed": true,
+      "menu": [
+        {
+          "name": "Rice meals",
+          "items": [
+            {
+              "name": "Tapsilog",
+              "price": 85
+            },
+            {
+              "name": "Longsilog",
+              "price": 80
+            },
+            {
+              "name": "Tocilog",
+              "price": 80
+            },
+            {
+              "name": "Pork adobo with rice",
+              "price": 95
+            },
+            {
+              "name": "Chicken inasal with rice",
+              "price": 120
+            },
+            {
+              "name": "Sisig rice",
+              "price": 95,
+              "description": "Chopped sizzling pork with calamansi"
+            }
+          ]
+        },
+        {
+          "name": "Ulam only",
+          "items": [
+            {
+              "name": "Bicol express",
+              "price": 75,
+              "description": "Pork in spicy coconut milk"
+            },
+            {
+              "name": "Ginisang munggo",
+              "price": 60,
+              "description": "Mung bean stew"
+            },
+            {
+              "name": "Laing",
+              "price": 65,
+              "description": "Taro leaves in coconut milk"
+            }
+          ]
+        },
+        {
+          "name": "Snacks",
+          "items": [
+            {
+              "name": "Lumpiang shanghai",
+              "price": 60
+            },
+            {
+              "name": "Turon",
+              "price": 25
+            },
+            {
+              "name": "Banana cue",
+              "price": 25
+            }
+          ]
+        },
+        {
+          "name": "Drinks",
+          "items": [
+            {
+              "name": "Sago't gulaman",
+              "price": 25
+            },
+            {
+              "name": "Calamansi juice",
+              "price": 30
+            },
+            {
+              "name": "Bottled water",
+              "price": 20
+            }
+          ]
+        }
+      ],
+      "photos": [
+        "sample-restaurant",
+        "sample-restaurant-dim-sum",
+        "sample-restaurant-dumplings"
+      ],
+      "menuPhotos": [
+        "sample-menu-board",
+        "sample-menu-paper",
+        "sample-menu-green"
+      ],
+      "starCounts": [
+        100,
+        14,
+        8,
+        3,
+        3
+      ]
+    },
+    {
+      "id": "seoul-bowl",
+      "name": "Seoul Bowl",
+      "cuisine": "Korean",
+      "price": {
+        "min": 149,
+        "max": 280
+      },
+      "walkMinutes": 5,
+      "location": {
+        "latitude": 14.5683,
+        "longitude": 120.9928
+      },
+      "landmarkId": "sm-green",
+      "hours": [
+        {
+          "opens": "10:00",
+          "closes": "22:00"
+        },
+        {
+          "opens": "10:00",
+          "closes": "22:00"
+        },
+        {
+          "opens": "10:00",
+          "closes": "22:00"
+        },
+        {
+          "opens": "10:00",
+          "closes": "22:00"
+        },
+        {
+          "opens": "10:00",
+          "closes": "22:00"
+        },
+        {
+          "opens": "10:00",
+          "closes": "22:00"
+        },
+        {
+          "opens": "10:00",
+          "closes": "22:00"
+        }
+      ],
+      "tags": [
+        "Aircon",
+        "Good for groups"
+      ],
+      "address": "Taft Ave, Malate, Manila",
+      "whereToLook": "2nd floor, across from the escalator",
+      "isClaimed": false,
+      "menu": [
+        {
+          "name": "Rice bowls",
+          "items": [
+            {
+              "name": "Bibimbap",
+              "price": 169,
+              "description": "Rice, vegetables, egg and chili paste"
+            },
+            {
+              "name": "Beef bulgogi bowl",
+              "price": 199
+            },
+            {
+              "name": "Spicy pork bowl",
+              "price": 179
+            },
+            {
+              "name": "Chicken teriyaki bowl",
+              "price": 159
+            },
+            {
+              "name": "Tofu and mushroom bowl",
+              "price": 149
+            }
+          ]
+        },
+        {
+          "name": "To share",
+          "items": [
+            {
+              "name": "Korean fried chicken, 6 pieces",
+              "price": 280
+            },
+            {
+              "name": "Cheese tteokbokki",
+              "price": 189,
+              "description": "Chewy rice cakes in sweet chili sauce"
+            },
+            {
+              "name": "Japchae",
+              "price": 210,
+              "description": "Stir-fried glass noodles"
+            }
+          ]
+        },
+        {
+          "name": "Sides",
+          "items": [
+            {
+              "name": "Kimchi",
+              "price": 45
+            },
+            {
+              "name": "Fish cake skewers",
+              "price": 60
+            },
+            {
+              "name": "Extra rice",
+              "price": 25
+            }
+          ]
+        },
+        {
+          "name": "Drinks",
+          "items": [
+            {
+              "name": "Iced barley tea",
+              "price": 35
+            },
+            {
+              "name": "Banana milk",
+              "price": 75
+            }
+          ]
+        }
+      ],
+      "photos": [
+        "sample-restaurant"
+      ],
+      "menuPhotos": [
+        "sample-menu-board"
+      ],
+      "starCounts": [
+        50,
+        21,
+        8,
+        5,
+        2
+      ]
+    },
+    {
+      "id": "aling-berta",
+      "name": "Aling Berta's Original Home-Style Silogan and Pares House",
+      "cuisine": "Filipino",
+      "price": {
+        "min": 75,
+        "max": 150
+      },
+      "walkMinutes": 7,
+      "location": {
+        "latitude": 14.569,
+        "longitude": 120.9898
+      },
+      "landmarkId": "agno",
+      "hours": [
+        {
+          "opens": "07:00",
+          "closes": "20:30"
+        },
+        {
+          "opens": "07:00",
+          "closes": "20:30"
+        },
+        {
+          "opens": "07:00",
+          "closes": "20:30"
+        },
+        {
+          "opens": "07:00",
+          "closes": "20:30"
+        },
+        {
+          "opens": "07:00",
+          "closes": "20:30"
+        },
+        {
+          "opens": "07:00",
+          "closes": "20:30"
+        },
+        null
+      ],
+      "tags": [
+        "Big servings",
+        "Student meals"
+      ],
+      "address": "Agno St, Malate, Manila",
+      "whereToLook": "At the very back, past the drinks stalls and the long shared tables",
+      "isClaimed": false,
+      "menu": [
+        {
+          "name": "Silog",
+          "items": [
+            {
+              "name": "Tapsilog",
+              "price": 95
+            },
+            {
+              "name": "Longsilog",
+              "price": 85
+            },
+            {
+              "name": "Hotsilog",
+              "price": 75
+            },
+            {
+              "name": "Bangsilog",
+              "price": 110,
+              "description": "Fried milkfish, garlic rice and egg"
+            },
+            {
+              "name": "Porksilog",
+              "price": 105
+            },
+            {
+              "name": "Everything silog with tapa, longganisa, hotdog and two eggs",
+              "price": 150
+            }
+          ]
+        },
+        {
+          "name": "Pares and soup",
+          "items": [
+            {
+              "name": "Beef pares with garlic rice",
+              "price": 110,
+              "description": "Sweet braised beef with hot broth"
+            },
+            {
+              "name": "Pares mami",
+              "price": 95
+            },
+            {
+              "name": "Bone marrow pares",
+              "price": 150
+            },
+            {
+              "name": "Lugaw with egg",
+              "price": 75
+            }
+          ]
+        },
+        {
+          "name": "Extras",
+          "items": [
+            {
+              "name": "Garlic rice",
+              "price": 20
+            },
+            {
+              "name": "Fried egg",
+              "price": 18
+            },
+            {
+              "name": "Chicharon bulaklak",
+              "price": 85,
+              "description": "Crispy pork ruffle fat"
+            }
+          ]
+        },
+        {
+          "name": "Drinks",
+          "items": [
+            {
+              "name": "Iced tea",
+              "price": 25
+            },
+            {
+              "name": "Barako coffee",
+              "price": 35
+            },
+            {
+              "name": "Softdrinks",
+              "price": 30
+            }
+          ]
+        }
+      ],
+      "photos": [
+        "sample-restaurant",
+        "sample-restaurant-dim-sum",
+        "sample-restaurant-dumplings"
+      ],
+      "menuPhotos": [
+        "sample-menu-board",
+        "sample-menu-paper",
+        "sample-menu-green"
+      ],
+      "starCounts": [
+        180,
+        28,
+        4,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "umi-corner",
+      "name": "Umi Corner",
+      "cuisine": "Japanese",
+      "price": {
+        "min": 180,
+        "max": 350
+      },
+      "walkMinutes": 4,
+      "location": {
+        "latitude": 14.5625,
+        "longitude": 120.995
+      },
+      "landmarkId": "one-archers",
+      "hours": [
+        null,
+        {
+          "opens": "11:00",
+          "closes": "21:00"
+        },
+        {
+          "opens": "11:00",
+          "closes": "21:00"
+        },
+        {
+          "opens": "11:00",
+          "closes": "21:00"
+        },
+        {
+          "opens": "11:00",
+          "closes": "21:00"
+        },
+        {
+          "opens": "11:00",
+          "closes": "21:00"
+        },
+        {
+          "opens": "11:00",
+          "closes": "21:00"
+        }
+      ],
+      "tags": [
+        "Aircon",
+        "Quiet"
+      ],
+      "address": "Taft Ave, Malate, Manila",
+      "whereToLook": "Ground floor, facing the street",
+      "isClaimed": true,
+      "menu": [
+        {
+          "name": "Sushi and maki",
+          "items": [
+            {
+              "name": "California maki, 8 pieces",
+              "price": 180
+            },
+            {
+              "name": "Spicy tuna maki, 8 pieces",
+              "price": 220
+            },
+            {
+              "name": "Salmon nigiri, 4 pieces",
+              "price": 240
+            },
+            {
+              "name": "Umi roll, 8 pieces",
+              "price": 320,
+              "description": "Salmon, mango, cream cheese and crispy bits"
+            }
+          ]
+        },
+        {
+          "name": "Rice bowls",
+          "items": [
+            {
+              "name": "Chicken katsudon",
+              "price": 210,
+              "description": "Breaded chicken and egg over rice"
+            },
+            {
+              "name": "Gyudon",
+              "price": 230
+            },
+            {
+              "name": "Salmon don",
+              "price": 350
+            },
+            {
+              "name": "Tofu don",
+              "price": 180
+            }
+          ]
+        },
+        {
+          "name": "Sides",
+          "items": [
+            {
+              "name": "Gyoza, 5 pieces",
+              "price": 120
+            },
+            {
+              "name": "Miso soup",
+              "price": 50
+            },
+            {
+              "name": "Edamame",
+              "price": 90
+            }
+          ]
+        },
+        {
+          "name": "Drinks",
+          "items": [
+            {
+              "name": "Iced green tea",
+              "price": 60
+            },
+            {
+              "name": "Ramune",
+              "price": 95
+            }
+          ]
+        }
+      ],
+      "photos": [
+        "sample-restaurant",
+        "sample-restaurant-dim-sum",
+        "sample-restaurant-dumplings"
+      ],
+      "menuPhotos": [
+        "sample-menu-board",
+        "sample-menu-paper",
+        "sample-menu-green"
+      ],
+      "starCounts": [
+        25,
+        14,
+        7,
+        5,
+        1
+      ]
+    },
+    {
+      "id": "dimsum-dash",
+      "name": "Dimsum Dash",
+      "cuisine": "Chinese",
+      "price": {
+        "min": 99,
+        "max": 99
+      },
+      "walkMinutes": 2,
+      "location": {
+        "latitude": 14.5655,
+        "longitude": 120.9942
+      },
+      "landmarkId": "university-mall",
+      "hours": [
+        {
+          "opens": "10:00",
+          "closes": "19:00"
+        },
+        {
+          "opens": "10:00",
+          "closes": "19:00"
+        },
+        {
+          "opens": "10:00",
+          "closes": "19:00"
+        },
+        {
+          "opens": "10:00",
+          "closes": "19:00"
+        },
+        {
+          "opens": "10:00",
+          "closes": "19:00"
+        },
+        {
+          "opens": "10:00",
+          "closes": "19:00"
+        },
+        {
+          "opens": "10:00",
+          "closes": "19:00"
+        }
+      ],
+      "tags": [
+        "Quick service"
+      ],
+      "address": "Taft Ave, Malate, Manila",
+      "whereToLook": "Food court, 3rd floor",
+      "isClaimed": false,
+      "menu": [
+        {
+          "name": "Steamed",
+          "items": [
+            {
+              "name": "Pork siomai, 6 pieces",
+              "price": 99
+            },
+            {
+              "name": "Shrimp siomai, 4 pieces",
+              "price": 99
+            },
+            {
+              "name": "Hakaw, 4 pieces",
+              "price": 99,
+              "description": "Clear shrimp dumplings"
+            },
+            {
+              "name": "Chicken feet",
+              "price": 99
+            },
+            {
+              "name": "Beancurd roll, 3 pieces",
+              "price": 99
+            }
+          ]
+        },
+        {
+          "name": "Fried",
+          "items": [
+            {
+              "name": "Pork wonton, 6 pieces",
+              "price": 99
+            },
+            {
+              "name": "Radish cake, 3 pieces",
+              "price": 99
+            },
+            {
+              "name": "Spring rolls, 3 pieces",
+              "price": 99
+            }
+          ]
+        },
+        {
+          "name": "Rice and congee",
+          "items": [
+            {
+              "name": "Yang chow fried rice",
+              "price": 99
+            },
+            {
+              "name": "Pork and century egg congee",
+              "price": 99
+            }
+          ]
+        },
+        {
+          "name": "Drinks",
+          "items": [
+            {
+              "name": "Iced milk tea",
+              "price": 45
+            },
+            {
+              "name": "Hot tea",
+              "price": 20
+            }
+          ]
+        }
+      ],
+      "photos": [
+        "sample-restaurant",
+        "sample-restaurant-dim-sum",
+        "sample-restaurant-dumplings"
+      ],
+      "menuPhotos": [
+        "sample-menu-board",
+        "sample-menu-paper",
+        "sample-menu-green"
+      ],
+      "starCounts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "burger-block",
+      "name": "Burger Block",
+      "cuisine": "Burgers",
+      "price": {
+        "min": 120,
+        "max": 220
+      },
+      "walkMinutes": 6,
+      "location": {
+        "latitude": 14.5612,
+        "longitude": 120.9938
+      },
+      "landmarkId": "university-mall",
+      "hours": [
+        {
+          "opens": "10:00",
+          "closes": "23:00"
+        },
+        {
+          "opens": "10:00",
+          "closes": "23:00"
+        },
+        {
+          "opens": "10:00",
+          "closes": "23:00"
+        },
+        {
+          "opens": "10:00",
+          "closes": "23:00"
+        },
+        {
+          "opens": "10:00",
+          "closes": "23:00"
+        },
+        {
+          "opens": "10:00",
+          "closes": "23:00"
+        },
+        {
+          "opens": "10:00",
+          "closes": "23:00"
+        }
+      ],
+      "tags": [
+        "Good for groups",
+        "Has Wi-Fi"
+      ],
+      "address": "Taft Ave, Malate, Manila",
+      "whereToLook": "Ground floor, next to the parking entrance",
+      "isClaimed": false,
+      "menu": [
+        {
+          "name": "Burgers",
+          "items": [
+            {
+              "name": "Classic cheeseburger",
+              "price": 120
+            },
+            {
+              "name": "Double smash burger",
+              "price": 180
+            },
+            {
+              "name": "Mushroom Swiss burger",
+              "price": 170
+            },
+            {
+              "name": "Crispy chicken burger",
+              "price": 150
+            },
+            {
+              "name": "Bacon and egg burger",
+              "price": 190
+            },
+            {
+              "name": "Block Tower",
+              "price": 220,
+              "description": "Three patties, bacon and onion rings"
+            }
+          ]
+        },
+        {
+          "name": "Meals",
+          "items": [
+            {
+              "name": "Burger steak with rice",
+              "price": 130
+            },
+            {
+              "name": "Chicken fingers with fries",
+              "price": 160
+            }
+          ]
+        },
+        {
+          "name": "Sides",
+          "items": [
+            {
+              "name": "Fries",
+              "price": 60
+            },
+            {
+              "name": "Cheese fries",
+              "price": 85
+            },
+            {
+              "name": "Onion rings",
+              "price": 80
+            }
+          ]
+        },
+        {
+          "name": "Drinks",
+          "items": [
+            {
+              "name": "Iced tea",
+              "price": 40
+            },
+            {
+              "name": "Chocolate shake",
+              "price": 95
+            },
+            {
+              "name": "Softdrinks",
+              "price": 45
+            }
+          ]
+        }
+      ],
+      "photos": [
+        "sample-restaurant",
+        "sample-restaurant-dim-sum",
+        "sample-restaurant-dumplings"
+      ],
+      "menuPhotos": [
+        "sample-menu-board",
+        "sample-menu-paper",
+        "sample-menu-green"
+      ],
+      "starCounts": [
+        15,
+        14,
+        6,
+        5,
+        1
+      ]
+    },
+    {
+      "id": "siopao-stop",
+      "name": "Siopao Stop",
+      "cuisine": "Chinese",
+      "price": {
+        "min": 50,
+        "max": 95
+      },
+      "walkMinutes": 1,
+      "location": {
+        "latitude": 14.5643,
+        "longitude": 120.9939
+      },
+      "landmarkId": "university-mall",
+      "hours": [
+        {
+          "opens": "06:00",
+          "closes": "20:00"
+        },
+        {
+          "opens": "06:00",
+          "closes": "20:00"
+        },
+        {
+          "opens": "06:00",
+          "closes": "20:00"
+        },
+        {
+          "opens": "06:00",
+          "closes": "20:00"
+        },
+        {
+          "opens": "06:00",
+          "closes": "20:00"
+        },
+        {
+          "opens": "06:00",
+          "closes": "20:00"
+        },
+        {
+          "opens": "06:00",
+          "closes": "20:00"
+        }
+      ],
+      "tags": [
+        "Quick service",
+        "Takeout"
+      ],
+      "address": "Taft Ave, Malate, Manila",
+      "isClaimed": true,
+      "menu": [
+        {
+          "name": "Siopao",
+          "items": [
+            {
+              "name": "Asado siopao",
+              "price": 50
+            },
+            {
+              "name": "Bola-bola siopao",
+              "price": 55
+            },
+            {
+              "name": "Chicken siopao",
+              "price": 50
+            },
+            {
+              "name": "Jumbo siopao with salted egg",
+              "price": 85
+            },
+            {
+              "name": "Custard bun",
+              "price": 50
+            }
+          ]
+        },
+        {
+          "name": "Meals",
+          "items": [
+            {
+              "name": "Pork siomai with rice",
+              "price": 75
+            },
+            {
+              "name": "Beef mami",
+              "price": 80
+            },
+            {
+              "name": "Siopao and mami combo",
+              "price": 95
+            }
+          ]
+        },
+        {
+          "name": "Siomai",
+          "items": [
+            {
+              "name": "Pork siomai, 4 pieces",
+              "price": 50
+            },
+            {
+              "name": "Fried siomai, 4 pieces",
+              "price": 55
+            }
+          ]
+        },
+        {
+          "name": "Drinks",
+          "items": [
+            {
+              "name": "Iced tea",
+              "price": 25
+            },
+            {
+              "name": "Soy milk",
+              "price": 30
+            }
+          ]
+        }
+      ],
+      "photos": [
+        "sample-restaurant",
+        "sample-restaurant-dim-sum"
+      ],
+      "menuPhotos": [
+        "sample-menu-board",
+        "sample-menu-paper",
+        "sample-menu-green",
+        "sample-menu-board",
+        "sample-menu-paper",
+        "sample-menu-green",
+        "sample-menu-board",
+        "sample-menu-paper",
+        "sample-menu-green",
+        "sample-menu-board"
+      ],
+      "starCounts": [
+        32,
+        18,
+        8,
+        4,
+        1
+      ]
+    },
+    {
+      "id": "tita-nena",
+      "name": "Tita Nena's Sizzlers",
+      "cuisine": "Filipino",
+      "price": {
+        "min": 85,
+        "max": 160
+      },
+      "walkMinutes": 5,
+      "location": {
+        "latitude": 14.5672,
+        "longitude": 120.9945
+      },
+      "landmarkId": "sm-green",
+      "hours": [
+        {
+          "opens": "09:00",
+          "closes": "21:30"
+        },
+        {
+          "opens": "09:00",
+          "closes": "21:30"
+        },
+        {
+          "opens": "09:00",
+          "closes": "21:30"
+        },
+        {
+          "opens": "09:00",
+          "closes": "21:30"
+        },
+        {
+          "opens": "09:00",
+          "closes": "21:30"
+        },
+        {
+          "opens": "09:00",
+          "closes": "21:30"
+        },
+        {
+          "opens": "09:00",
+          "closes": "21:30"
+        }
+      ],
+      "tags": [
+        "Big servings",
+        "Aircon"
+      ],
+      "address": "Taft Ave, Malate, Manila",
+      "whereToLook": "Basement food court",
+      "isClaimed": false,
+      "menu": [
+        {
+          "name": "Sizzling plates",
+          "items": [
+            {
+              "name": "Sizzling pork sisig",
+              "price": 120
+            },
+            {
+              "name": "Sizzling bangus sisig",
+              "price": 135
+            },
+            {
+              "name": "Sizzling tofu",
+              "price": 95
+            },
+            {
+              "name": "Sizzling burger steak",
+              "price": 99
+            },
+            {
+              "name": "Sizzling porkchop",
+              "price": 130
+            },
+            {
+              "name": "Sizzling T-bone",
+              "price": 160
+            }
+          ]
+        },
+        {
+          "name": "Rice meals",
+          "items": [
+            {
+              "name": "Fried chicken with gravy",
+              "price": 95
+            },
+            {
+              "name": "Pork tapa with egg",
+              "price": 105
+            },
+            {
+              "name": "Hungarian sausage with rice",
+              "price": 85
+            }
+          ]
+        },
+        {
+          "name": "Extras",
+          "items": [
+            {
+              "name": "Extra rice",
+              "price": 15
+            },
+            {
+              "name": "Extra gravy",
+              "price": 10
+            },
+            {
+              "name": "Fried egg",
+              "price": 18
+            }
+          ]
+        },
+        {
+          "name": "Drinks",
+          "items": [
+            {
+              "name": "Iced tea",
+              "price": 25
+            },
+            {
+              "name": "Buko juice",
+              "price": 40
+            }
+          ]
+        }
+      ],
+      "photos": [
+        "sample-restaurant",
+        "sample-restaurant-dim-sum",
+        "sample-restaurant-dumplings"
+      ],
+      "menuPhotos": [
+        "sample-menu-board",
+        "sample-menu-paper",
+        "sample-menu-green"
+      ],
+      "starCounts": [
+        65,
+        21,
+        7,
+        2,
+        2
+      ]
+    },
+    {
+      "id": "slurp-society",
+      "name": "Slurp Society",
+      "cuisine": "Japanese",
+      "price": {
+        "min": 199,
+        "max": 320
+      },
+      "walkMinutes": 8,
+      "location": {
+        "latitude": 14.5698,
+        "longitude": 120.9921
+      },
+      "hours": [
+        {
+          "opens": "11:00",
+          "closes": "22:00"
+        },
+        {
+          "opens": "11:00",
+          "closes": "22:00"
+        },
+        {
+          "opens": "11:00",
+          "closes": "22:00"
+        },
+        {
+          "opens": "11:00",
+          "closes": "22:00"
+        },
+        {
+          "opens": "11:00",
+          "closes": "22:00"
+        },
+        {
+          "opens": "11:00",
+          "closes": "22:00"
+        },
+        {
+          "opens": "11:00",
+          "closes": "22:00"
+        }
+      ],
+      "tags": [
+        "Aircon",
+        "Good for groups"
+      ],
+      "address": "Estrada St, Malate, Manila",
+      "isClaimed": false,
+      "menu": [
+        {
+          "name": "Ramen",
+          "items": [
+            {
+              "name": "Shoyu ramen",
+              "price": 199
+            },
+            {
+              "name": "Tonkotsu ramen",
+              "price": 249,
+              "description": "Rich pork bone broth"
+            },
+            {
+              "name": "Spicy miso ramen",
+              "price": 269
+            },
+            {
+              "name": "Black garlic ramen",
+              "price": 279
+            },
+            {
+              "name": "Tantanmen",
+              "price": 259,
+              "description": "Sesame and chili broth with ground pork"
+            },
+            {
+              "name": "Vegetable ramen",
+              "price": 219
+            },
+            {
+              "name": "Society special with extra chashu",
+              "price": 320
+            }
+          ]
+        },
+        {
+          "name": "Toppings",
+          "items": [
+            {
+              "name": "Extra chashu, 2 slices",
+              "price": 80
+            },
+            {
+              "name": "Ajitama egg",
+              "price": 40,
+              "description": "Soft egg in soy sauce"
+            },
+            {
+              "name": "Extra noodles",
+              "price": 50
+            }
+          ]
+        },
+        {
+          "name": "Sides",
+          "items": [
+            {
+              "name": "Gyoza, 5 pieces",
+              "price": 110
+            },
+            {
+              "name": "Karaage",
+              "price": 140
+            },
+            {
+              "name": "Onigiri",
+              "price": 60
+            }
+          ]
+        },
+        {
+          "name": "Drinks",
+          "items": [
+            {
+              "name": "Iced green tea",
+              "price": 50
+            },
+            {
+              "name": "Calpico",
+              "price": 85
+            }
+          ]
+        }
+      ],
+      "photos": [
+        "sample-restaurant",
+        "sample-restaurant-dim-sum",
+        "sample-restaurant-dumplings"
+      ],
+      "menuPhotos": [
+        "sample-menu-board",
+        "sample-menu-paper",
+        "sample-menu-green"
+      ],
+      "starCounts": [
+        120,
+        22,
+        6,
+        2,
+        1
+      ]
+    },
+    {
+      "id": "wing-theory",
+      "name": "Wing Theory",
+      "cuisine": "Chicken",
+      "price": {
+        "min": 130,
+        "max": 260
+      },
+      "walkMinutes": 6,
+      "location": {
+        "latitude": 14.5608,
+        "longitude": 120.9952
+      },
+      "landmarkId": "egi-taft",
+      "hours": [
+        {
+          "opens": "11:00",
+          "closes": "00:00"
+        },
+        {
+          "opens": "11:00",
+          "closes": "00:00"
+        },
+        {
+          "opens": "11:00",
+          "closes": "00:00"
+        },
+        {
+          "opens": "11:00",
+          "closes": "00:00"
+        },
+        {
+          "opens": "11:00",
+          "closes": "00:00"
+        },
+        {
+          "opens": "11:00",
+          "closes": "00:00"
+        },
+        {
+          "opens": "11:00",
+          "closes": "00:00"
+        }
+      ],
+      "tags": [
+        "Open late",
+        "Good for groups"
+      ],
+      "address": "Taft Ave, Malate, Manila",
+      "whereToLook": "2nd floor, above the pharmacy",
+      "isClaimed": false,
+      "menu": [
+        {
+          "name": "Wings with rice",
+          "items": [
+            {
+              "name": "3 wings with rice",
+              "price": 130,
+              "description": "Garlic parmesan, buffalo, honey soy, salted egg or yangnyeom"
+            },
+            {
+              "name": "4 wings with rice",
+              "price": 160
+            },
+            {
+              "name": "Boneless wings with rice",
+              "price": 145
+            },
+            {
+              "name": "6 wings, two flavors",
+              "price": 220
+            },
+            {
+              "name": "Theory box, 8 wings",
+              "price": 260
+            }
+          ]
+        },
+        {
+          "name": "Sides",
+          "items": [
+            {
+              "name": "Fries",
+              "price": 60
+            },
+            {
+              "name": "Mac and cheese",
+              "price": 85
+            },
+            {
+              "name": "Coleslaw",
+              "price": 40
+            },
+            {
+              "name": "Extra rice",
+              "price": 20
+            }
+          ]
+        },
+        {
+          "name": "Drinks",
+          "items": [
+            {
+              "name": "Bottomless iced tea",
+              "price": 55
+            },
+            {
+              "name": "Softdrinks",
+              "price": 45
+            }
+          ]
+        }
+      ],
+      "photos": [
+        "sample-restaurant",
+        "sample-restaurant-dim-sum",
+        "sample-restaurant-dumplings"
+      ],
+      "menuPhotos": [
+        "sample-menu-board",
+        "sample-menu-paper",
+        "sample-menu-green"
+      ],
+      "starCounts": [
+        73,
+        28,
+        10,
+        5,
+        2
+      ]
+    },
+    {
+      "id": "study-cup",
+      "name": "Study Cup",
+      "cuisine": "Café",
+      "price": {
+        "min": 90,
+        "max": 180
+      },
+      "walkMinutes": 4,
+      "location": {
+        "latitude": 14.5634,
+        "longitude": 120.9927
+      },
+      "landmarkId": "one-archers",
+      "hours": [
+        {
+          "opens": "07:00",
+          "closes": "23:00"
+        },
+        {
+          "opens": "07:00",
+          "closes": "23:00"
+        },
+        {
+          "opens": "07:00",
+          "closes": "23:00"
+        },
+        {
+          "opens": "07:00",
+          "closes": "23:00"
+        },
+        {
+          "opens": "07:00",
+          "closes": "23:00"
+        },
+        {
+          "opens": "07:00",
+          "closes": "23:00"
+        },
+        {
+          "opens": "07:00",
+          "closes": "23:00"
+        }
+      ],
+      "tags": [
+        "Has Wi-Fi",
+        "Quiet"
+      ],
+      "address": "Taft Ave, Malate, Manila",
+      "whereToLook": "Ground floor, beside the lobby",
+      "isClaimed": true,
+      "menu": [
+        {
+          "name": "Coffee",
+          "items": [
+            {
+              "name": "Americano",
+              "price": 90
+            },
+            {
+              "name": "Café latte",
+              "price": 120
+            },
+            {
+              "name": "Spanish latte",
+              "price": 135
+            },
+            {
+              "name": "Cold brew",
+              "price": 130
+            },
+            {
+              "name": "Caramel macchiato",
+              "price": 150
+            },
+            {
+              "name": "Dirty matcha",
+              "price": 165,
+              "description": "Matcha latte with a shot of espresso"
+            }
+          ]
+        },
+        {
+          "name": "Not coffee",
+          "items": [
+            {
+              "name": "Hot chocolate",
+              "price": 120
+            },
+            {
+              "name": "Matcha latte",
+              "price": 145
+            },
+            {
+              "name": "Strawberry milk",
+              "price": 130
+            }
+          ]
+        },
+        {
+          "name": "Food",
+          "items": [
+            {
+              "name": "Tuna pesto pasta",
+              "price": 180
+            },
+            {
+              "name": "Chicken sandwich",
+              "price": 160
+            },
+            {
+              "name": "Grilled cheese",
+              "price": 120
+            }
+          ]
+        },
+        {
+          "name": "Pastries",
+          "items": [
+            {
+              "name": "Butter croissant",
+              "price": 95
+            },
+            {
+              "name": "Banana bread",
+              "price": 90
+            },
+            {
+              "name": "Chocolate chip cookie",
+              "price": 70
+            }
+          ]
+        }
+      ],
+      "photos": [
+        "sample-restaurant",
+        "sample-restaurant-dim-sum",
+        "sample-restaurant-dumplings"
+      ],
+      "menuPhotos": [
+        "sample-menu-board",
+        "sample-menu-paper",
+        "sample-menu-green"
+      ],
+      "starCounts": [
+        30,
+        22,
+        11,
+        8,
+        1
+      ]
+    },
+    {
+      "id": "noodle-nook",
+      "name": "Noodle Nook",
+      "cuisine": "Japanese",
+      "price": {
+        "min": 140,
+        "max": 210
+      },
+      "walkMinutes": 9,
+      "location": {
+        "latitude": 14.5594,
+        "longitude": 120.9944
+      },
+      "landmarkId": "egi-taft",
+      "hours": [
+        {
+          "opens": "17:00",
+          "closes": "01:00"
+        },
+        {
+          "opens": "17:00",
+          "closes": "01:00"
+        },
+        {
+          "opens": "17:00",
+          "closes": "01:00"
+        },
+        {
+          "opens": "17:00",
+          "closes": "01:00"
+        },
+        {
+          "opens": "17:00",
+          "closes": "01:00"
+        },
+        {
+          "opens": "17:00",
+          "closes": "01:00"
+        },
+        {
+          "opens": "17:00",
+          "closes": "01:00"
+        }
+      ],
+      "tags": [
+        "Student meals"
+      ],
+      "address": "Taft Ave, Malate, Manila",
+      "whereToLook": "Ground floor, at the side street",
+      "isClaimed": false,
+      "menu": [
+        {
+          "name": "Udon",
+          "items": [
+            {
+              "name": "Kake udon",
+              "price": 140
+            },
+            {
+              "name": "Beef udon",
+              "price": 210
+            },
+            {
+              "name": "Tempura udon",
+              "price": 199
+            },
+            {
+              "name": "Curry udon",
+              "price": 185
+            }
+          ]
+        },
+        {
+          "name": "Soba",
+          "items": [
+            {
+              "name": "Zaru soba",
+              "price": 150,
+              "description": "Cold buckwheat noodles with dipping sauce"
+            },
+            {
+              "name": "Hot kitsune soba",
+              "price": 160,
+              "description": "With sweet fried tofu"
+            }
+          ]
+        },
+        {
+          "name": "Sides",
+          "items": [
+            {
+              "name": "Vegetable tempura",
+              "price": 95
+            },
+            {
+              "name": "Shrimp tempura, 3 pieces",
+              "price": 130
+            },
+            {
+              "name": "Onigiri",
+              "price": 55
+            }
+          ]
+        },
+        {
+          "name": "Drinks",
+          "items": [
+            {
+              "name": "Iced green tea",
+              "price": 45
+            },
+            {
+              "name": "Hot genmaicha",
+              "price": 40,
+              "description": "Green tea with toasted rice"
+            }
+          ]
+        }
+      ],
+      "photos": [
+        "sample-restaurant",
+        "sample-restaurant-dim-sum",
+        "sample-restaurant-dumplings"
+      ],
+      "menuPhotos": [
+        "sample-menu-board",
+        "sample-menu-paper",
+        "sample-menu-green"
+      ],
+      "starCounts": [
+        3,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "basil-republic",
+      "name": "Basil Republic",
+      "cuisine": "Thai",
+      "price": {
+        "min": 110,
+        "max": 190
+      },
+      "walkMinutes": 3,
+      "location": {
+        "latitude": 14.565,
+        "longitude": 120.9952
+      },
+      "landmarkId": "university-mall",
+      "hours": [
+        {
+          "opens": "10:00",
+          "closes": "21:00"
+        },
+        {
+          "opens": "10:00",
+          "closes": "21:00"
+        },
+        {
+          "opens": "10:00",
+          "closes": "21:00"
+        },
+        {
+          "opens": "10:00",
+          "closes": "21:00"
+        },
+        {
+          "opens": "10:00",
+          "closes": "21:00"
+        },
+        {
+          "opens": "10:00",
+          "closes": "21:00"
+        },
+        {
+          "opens": "10:00",
+          "closes": "21:00"
+        }
+      ],
+      "tags": [
+        "Aircon",
+        "Takeout"
+      ],
+      "address": "Taft Ave, Malate, Manila",
+      "whereToLook": "4th floor, near the cinema",
+      "isClaimed": true,
+      "menu": [
+        {
+          "name": "Rice meals",
+          "items": [
+            {
+              "name": "Pad krapow with egg",
+              "price": 130,
+              "description": "Stir-fried minced pork with basil"
+            },
+            {
+              "name": "Thai basil chicken",
+              "price": 125
+            },
+            {
+              "name": "Green curry with rice",
+              "price": 160
+            },
+            {
+              "name": "Pork garlic pepper rice",
+              "price": 110
+            },
+            {
+              "name": "Pineapple fried rice",
+              "price": 140
+            }
+          ]
+        },
+        {
+          "name": "Noodles",
+          "items": [
+            {
+              "name": "Pad Thai",
+              "price": 150
+            },
+            {
+              "name": "Shrimp pad Thai",
+              "price": 190
+            },
+            {
+              "name": "Tom yum noodles",
+              "price": 165
+            }
+          ]
+        },
+        {
+          "name": "Snacks",
+          "items": [
+            {
+              "name": "Fresh spring rolls",
+              "price": 85
+            },
+            {
+              "name": "Som tam",
+              "price": 95,
+              "description": "Spicy green papaya salad"
+            }
+          ]
+        },
+        {
+          "name": "Desserts and drinks",
+          "items": [
+            {
+              "name": "Mango sticky rice",
+              "price": 110
+            },
+            {
+              "name": "Thai milk tea",
+              "price": 60
+            },
+            {
+              "name": "Lemongrass iced tea",
+              "price": 45
+            }
+          ]
+        }
+      ],
+      "photos": [
+        "sample-restaurant",
+        "sample-restaurant-dim-sum",
+        "sample-restaurant-dumplings"
+      ],
+      "menuPhotos": [
+        "sample-menu-board",
+        "sample-menu-paper",
+        "sample-menu-green"
+      ],
+      "starCounts": [
+        35,
+        15,
+        5,
+        2,
+        1
+      ]
+    },
+    {
+      "id": "crust-theory",
+      "name": "Crust Theory",
+      "cuisine": "Pizza",
+      "price": {
+        "min": 150,
+        "max": 320
+      },
+      "walkMinutes": 5,
+      "location": {
+        "latitude": 14.5688,
+        "longitude": 120.9942
+      },
+      "landmarkId": "sm-green",
+      "hours": [
+        {
+          "opens": "10:00",
+          "closes": "22:00"
+        },
+        {
+          "opens": "10:00",
+          "closes": "22:00"
+        },
+        {
+          "opens": "10:00",
+          "closes": "22:00"
+        },
+        {
+          "opens": "10:00",
+          "closes": "22:00"
+        },
+        {
+          "opens": "10:00",
+          "closes": "22:00"
+        },
+        {
+          "opens": "10:00",
+          "closes": "22:00"
+        },
+        {
+          "opens": "10:00",
+          "closes": "22:00"
+        }
+      ],
+      "tags": [
+        "Good for groups",
+        "Aircon"
+      ],
+      "address": "Taft Ave, Malate, Manila",
+      "whereToLook": "Ground floor, by the jeepney stop",
+      "isClaimed": false,
+      "menu": [
+        {
+          "name": "Pizza, 10 inches",
+          "items": [
+            {
+              "name": "Margherita",
+              "price": 199
+            },
+            {
+              "name": "Pepperoni",
+              "price": 239
+            },
+            {
+              "name": "Four cheese",
+              "price": 279
+            },
+            {
+              "name": "Hawaiian",
+              "price": 229
+            },
+            {
+              "name": "Garlic shrimp",
+              "price": 320
+            },
+            {
+              "name": "Truffle mushroom",
+              "price": 299
+            }
+          ]
+        },
+        {
+          "name": "By the slice",
+          "items": [
+            {
+              "name": "Two cheese slices",
+              "price": 150
+            },
+            {
+              "name": "Two pepperoni slices",
+              "price": 170
+            }
+          ]
+        },
+        {
+          "name": "Pasta",
+          "items": [
+            {
+              "name": "Carbonara",
+              "price": 169
+            },
+            {
+              "name": "Baked macaroni",
+              "price": 159
+            },
+            {
+              "name": "Spaghetti Bolognese",
+              "price": 155
+            }
+          ]
+        },
+        {
+          "name": "Sides and drinks",
+          "items": [
+            {
+              "name": "Garlic bread",
+              "price": 65
+            },
+            {
+              "name": "Potato wedges",
+              "price": 85
+            },
+            {
+              "name": "House lemonade",
+              "price": 60
+            },
+            {
+              "name": "Softdrinks",
+              "price": 45
+            }
+          ]
+        }
+      ],
+      "photos": [
+        "sample-restaurant",
+        "sample-restaurant-dim-sum",
+        "sample-restaurant-dumplings"
+      ],
+      "menuPhotos": [
+        "sample-menu-board",
+        "sample-menu-paper",
+        "sample-menu-green"
+      ],
+      "starCounts": [
+        41,
+        19,
+        10,
+        5,
+        2
+      ]
+    },
+    {
+      "id": "boba-bureau",
+      "name": "Boba Bureau",
+      "cuisine": "Drinks",
+      "price": {
+        "min": 70,
+        "max": 150
+      },
+      "walkMinutes": 4,
+      "location": {
+        "latitude": 14.5665,
+        "longitude": 120.9937
+      },
+      "landmarkId": "sm-green",
+      "hours": [
+        {
+          "opens": "10:00",
+          "closes": "22:30"
+        },
+        {
+          "opens": "10:00",
+          "closes": "22:30"
+        },
+        {
+          "opens": "10:00",
+          "closes": "22:30"
+        },
+        {
+          "opens": "10:00",
+          "closes": "22:30"
+        },
+        {
+          "opens": "10:00",
+          "closes": "22:30"
+        },
+        {
+          "opens": "10:00",
+          "closes": "22:30"
+        },
+        {
+          "opens": "10:00",
+          "closes": "22:30"
+        }
+      ],
+      "tags": [
+        "Quick service",
+        "Takeout"
+      ],
+      "address": "Taft Ave, Malate, Manila",
+      "whereToLook": "Kiosk by the entrance",
+      "isClaimed": false,
+      "menu": [
+        {
+          "name": "Milk tea",
+          "items": [
+            {
+              "name": "Classic milk tea",
+              "price": 70
+            },
+            {
+              "name": "Wintermelon milk tea",
+              "price": 80
+            },
+            {
+              "name": "Okinawa milk tea",
+              "price": 90
+            },
+            {
+              "name": "Taro milk tea",
+              "price": 90
+            },
+            {
+              "name": "Brown sugar boba milk",
+              "price": 115
+            }
+          ]
+        },
+        {
+          "name": "Fruit tea",
+          "items": [
+            {
+              "name": "Passion fruit green tea",
+              "price": 85
+            },
+            {
+              "name": "Lychee oolong",
+              "price": 90
+            },
+            {
+              "name": "Mango yakult",
+              "price": 95
+            }
+          ]
+        },
+        {
+          "name": "Special",
+          "items": [
+            {
+              "name": "Oreo cheesecake shake",
+              "price": 140
+            },
+            {
+              "name": "Strawberry matcha",
+              "price": 145
+            },
+            {
+              "name": "Bureau Deluxe with three toppings",
+              "price": 150
+            }
+          ]
+        },
+        {
+          "name": "Add-ons",
+          "items": [
+            {
+              "name": "Tapioca pearls",
+              "price": 15
+            },
+            {
+              "name": "Nata de coco",
+              "price": 15
+            },
+            {
+              "name": "Egg pudding",
+              "price": 20
+            },
+            {
+              "name": "Cream cheese foam",
+              "price": 30
+            }
+          ]
+        }
+      ],
+      "photos": [
+        "sample-restaurant",
+        "sample-restaurant-dim-sum",
+        "sample-restaurant-dumplings"
+      ],
+      "menuPhotos": [
+        "sample-menu-board",
+        "sample-menu-paper",
+        "sample-menu-green"
+      ],
+      "starCounts": [
+        90,
+        27,
+        9,
+        3,
+        3
+      ]
+    },
+    {
+      "id": "wrap-star",
+      "name": "Wrap Star",
+      "cuisine": "Shawarma",
+      "price": {
+        "min": 65,
+        "max": 130
+      },
+      "walkMinutes": 6,
+      "location": {
+        "latitude": 14.5679,
+        "longitude": 120.9908
+      },
+      "landmarkId": "agno",
+      "hours": [
+        {
+          "opens": "10:00",
+          "closes": "00:00"
+        },
+        {
+          "opens": "10:00",
+          "closes": "00:00"
+        },
+        {
+          "opens": "10:00",
+          "closes": "00:00"
+        },
+        {
+          "opens": "10:00",
+          "closes": "00:00"
+        },
+        {
+          "opens": "10:00",
+          "closes": "00:00"
+        },
+        {
+          "opens": "10:00",
+          "closes": "00:00"
+        },
+        {
+          "opens": "10:00",
+          "closes": "00:00"
+        }
+      ],
+      "tags": [
+        "Open late",
+        "Takeout"
+      ],
+      "address": "Agno St, Malate, Manila",
+      "whereToLook": "Stall 4, near the gate",
+      "isClaimed": false,
+      "menu": [
+        {
+          "name": "Wraps",
+          "items": [
+            {
+              "name": "Beef shawarma",
+              "price": 65
+            },
+            {
+              "name": "Chicken shawarma",
+              "price": 65
+            },
+            {
+              "name": "Jumbo beef shawarma",
+              "price": 95
+            },
+            {
+              "name": "Jumbo all-meat shawarma",
+              "price": 110
+            },
+            {
+              "name": "Falafel wrap",
+              "price": 85,
+              "description": "Fried chickpea balls"
+            }
+          ]
+        },
+        {
+          "name": "Rice",
+          "items": [
+            {
+              "name": "Beef shawarma rice",
+              "price": 89
+            },
+            {
+              "name": "Chicken shawarma rice",
+              "price": 89
+            },
+            {
+              "name": "Double meat shawarma rice",
+              "price": 130
+            },
+            {
+              "name": "Kebab rice",
+              "price": 120
+            }
+          ]
+        },
+        {
+          "name": "Extras",
+          "items": [
+            {
+              "name": "Extra garlic sauce",
+              "price": 10
+            },
+            {
+              "name": "Extra cheese",
+              "price": 15
+            },
+            {
+              "name": "Fries",
+              "price": 45
+            }
+          ]
+        },
+        {
+          "name": "Drinks",
+          "items": [
+            {
+              "name": "Iced tea",
+              "price": 25
+            },
+            {
+              "name": "Softdrinks",
+              "price": 30
+            }
+          ]
+        }
+      ],
+      "photos": [
+        "sample-restaurant",
+        "sample-restaurant-dim-sum",
+        "sample-restaurant-dumplings"
+      ],
+      "menuPhotos": [
+        "sample-menu-board",
+        "sample-menu-paper",
+        "sample-menu-green"
+      ],
+      "starCounts": [
+        62,
+        28,
+        11,
+        6,
+        2
+      ]
+    },
+    {
+      "id": "casa-burrito",
+      "name": "Casa Burrito",
+      "cuisine": "Mexican",
+      "price": {
+        "min": 140,
+        "max": 240
+      },
+      "walkMinutes": 7,
+      "location": {
+        "latitude": 14.5602,
+        "longitude": 120.994
+      },
+      "landmarkId": "egi-taft",
+      "hours": [
+        {
+          "opens": "10:00",
+          "closes": "21:30"
+        },
+        {
+          "opens": "10:00",
+          "closes": "21:30"
+        },
+        {
+          "opens": "10:00",
+          "closes": "21:30"
+        },
+        {
+          "opens": "10:00",
+          "closes": "21:30"
+        },
+        {
+          "opens": "10:00",
+          "closes": "21:30"
+        },
+        {
+          "opens": "10:00",
+          "closes": "21:30"
+        },
+        {
+          "opens": "10:00",
+          "closes": "21:30"
+        }
+      ],
+      "tags": [
+        "Big servings",
+        "Aircon"
+      ],
+      "address": "Taft Ave, Malate, Manila",
+      "whereToLook": "Ground floor, next to the bank",
+      "isClaimed": false,
+      "menu": [
+        {
+          "name": "Burritos",
+          "items": [
+            {
+              "name": "Chicken burrito",
+              "price": 170
+            },
+            {
+              "name": "Beef burrito",
+              "price": 190
+            },
+            {
+              "name": "Bean and cheese burrito",
+              "price": 150
+            },
+            {
+              "name": "Casa Grande burrito",
+              "price": 240
+            }
+          ]
+        },
+        {
+          "name": "Bowls and tacos",
+          "items": [
+            {
+              "name": "Chicken burrito bowl",
+              "price": 180
+            },
+            {
+              "name": "Carnitas bowl",
+              "price": 190,
+              "description": "Slow-cooked pork"
+            },
+            {
+              "name": "Beef tacos, 3 pieces",
+              "price": 160
+            },
+            {
+              "name": "Fish tacos, 3 pieces",
+              "price": 175
+            },
+            {
+              "name": "Cheese quesadilla",
+              "price": 140
+            }
+          ]
+        },
+        {
+          "name": "Sides",
+          "items": [
+            {
+              "name": "Nachos with salsa",
+              "price": 95
+            },
+            {
+              "name": "Guacamole",
+              "price": 80
+            },
+            {
+              "name": "Churros",
+              "price": 85
+            }
+          ]
+        },
+        {
+          "name": "Drinks",
+          "items": [
+            {
+              "name": "Horchata",
+              "price": 70,
+              "description": "Sweet rice milk with cinnamon"
+            },
+            {
+              "name": "House iced tea",
+              "price": 45
+            }
+          ]
+        }
+      ],
+      "photos": [
+        "sample-restaurant",
+        "sample-restaurant-dim-sum",
+        "sample-restaurant-dumplings"
+      ],
+      "menuPhotos": [
+        "sample-menu-board",
+        "sample-menu-paper",
+        "sample-menu-green"
+      ],
+      "starCounts": [
+        17,
+        11,
+        4,
+        3,
+        1
+      ]
+    },
+    {
+      "id": "waffle-ward",
+      "name": "Waffle Ward",
+      "cuisine": "Desserts",
+      "price": {
+        "min": 80,
+        "max": 170
+      },
+      "walkMinutes": 3,
+      "location": {
+        "latitude": 14.563,
+        "longitude": 120.9939
+      },
+      "landmarkId": "one-archers",
+      "hours": [
+        {
+          "opens": "08:00",
+          "closes": "22:00"
+        },
+        {
+          "opens": "08:00",
+          "closes": "22:00"
+        },
+        {
+          "opens": "08:00",
+          "closes": "22:00"
+        },
+        {
+          "opens": "08:00",
+          "closes": "22:00"
+        },
+        {
+          "opens": "08:00",
+          "closes": "22:00"
+        },
+        {
+          "opens": "08:00",
+          "closes": "22:00"
+        },
+        {
+          "opens": "08:00",
+          "closes": "22:00"
+        }
+      ],
+      "tags": [
+        "Has Wi-Fi",
+        "Aircon"
+      ],
+      "address": "Taft Ave, Malate, Manila",
+      "whereToLook": "Kiosk in front of the lobby",
+      "isClaimed": false,
+      "menu": [
+        {
+          "name": "Sweet waffles",
+          "items": [
+            {
+              "name": "Butter and maple waffle",
+              "price": 80
+            },
+            {
+              "name": "Nutella banana waffle",
+              "price": 130
+            },
+            {
+              "name": "Strawberries and cream waffle",
+              "price": 150
+            },
+            {
+              "name": "Cookies and cream waffle",
+              "price": 140
+            },
+            {
+              "name": "Ube cheese waffle",
+              "price": 145
+            },
+            {
+              "name": "Ward Tower with two scoops of ice cream",
+              "price": 170
+            }
+          ]
+        },
+        {
+          "name": "Savory waffles",
+          "items": [
+            {
+              "name": "Ham and cheese waffle",
+              "price": 120
+            },
+            {
+              "name": "Fried chicken and waffle",
+              "price": 165
+            }
+          ]
+        },
+        {
+          "name": "Ice cream",
+          "items": [
+            {
+              "name": "One scoop",
+              "price": 60
+            },
+            {
+              "name": "Two scoops",
+              "price": 100
+            }
+          ]
+        },
+        {
+          "name": "Drinks",
+          "items": [
+            {
+              "name": "Iced chocolate",
+              "price": 90
+            },
+            {
+              "name": "Brewed coffee",
+              "price": 60
+            },
+            {
+              "name": "Fresh milk",
+              "price": 50
+            }
+          ]
+        }
+      ],
+      "photos": [
+        "sample-restaurant",
+        "sample-restaurant-dim-sum",
+        "sample-restaurant-dumplings"
+      ],
+      "menuPhotos": [
+        "sample-menu-board",
+        "sample-menu-paper",
+        "sample-menu-green"
+      ],
+      "starCounts": [
+        65,
+        10,
+        5,
+        2,
+        2
+      ]
+    },
+    {
+      "id": "curry-club",
+      "name": "Curry Club",
+      "cuisine": "Indian",
+      "price": {
+        "min": 130,
+        "max": 250
+      },
+      "walkMinutes": 4,
+      "location": {
+        "latitude": 14.5621,
+        "longitude": 120.993
+      },
+      "landmarkId": "one-archers",
+      "hours": [
+        {
+          "opens": "11:00",
+          "closes": "21:00"
+        },
+        {
+          "opens": "11:00",
+          "closes": "21:00"
+        },
+        {
+          "opens": "11:00",
+          "closes": "21:00"
+        },
+        {
+          "opens": "11:00",
+          "closes": "21:00"
+        },
+        {
+          "opens": "11:00",
+          "closes": "21:00"
+        },
+        {
+          "opens": "11:00",
+          "closes": "21:00"
+        },
+        null
+      ],
+      "tags": [
+        "Big servings",
+        "Quiet"
+      ],
+      "address": "Taft Ave, Malate, Manila",
+      "whereToLook": "2nd floor, end of the hallway",
+      "isClaimed": true,
+      "menu": [
+        {
+          "name": "Curries with rice",
+          "items": [
+            {
+              "name": "Butter chicken",
+              "price": 195
+            },
+            {
+              "name": "Chicken tikka masala",
+              "price": 199
+            },
+            {
+              "name": "Beef vindaloo",
+              "price": 230,
+              "description": "Hot and tangy"
+            },
+            {
+              "name": "Lamb rogan josh",
+              "price": 250
+            },
+            {
+              "name": "Chana masala",
+              "price": 140,
+              "description": "Chickpeas in tomato curry"
+            },
+            {
+              "name": "Palak paneer",
+              "price": 170,
+              "description": "Soft cheese in spinach"
+            }
+          ]
+        },
+        {
+          "name": "Biryani",
+          "items": [
+            {
+              "name": "Vegetable biryani",
+              "price": 130
+            },
+            {
+              "name": "Chicken biryani",
+              "price": 180
+            }
+          ]
+        },
+        {
+          "name": "Breads and snacks",
+          "items": [
+            {
+              "name": "Plain naan",
+              "price": 45
+            },
+            {
+              "name": "Garlic naan",
+              "price": 55
+            },
+            {
+              "name": "Vegetable samosa, 2 pieces",
+              "price": 70
+            }
+          ]
+        },
+        {
+          "name": "Drinks",
+          "items": [
+            {
+              "name": "Mango lassi",
+              "price": 85
+            },
+            {
+              "name": "Masala chai",
+              "price": 50
+            }
+          ]
+        }
+      ],
+      "photos": [
+        "sample-restaurant",
+        "sample-restaurant-dim-sum",
+        "sample-restaurant-dumplings"
+      ],
+      "menuPhotos": [
+        "sample-menu-board",
+        "sample-menu-paper",
+        "sample-menu-green"
+      ],
+      "starCounts": [
+        28,
+        10,
+        5,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "leaf-logic",
+      "name": "Leaf Logic",
+      "cuisine": "Salads",
+      "price": {
+        "min": 160,
+        "max": 280
+      },
+      "walkMinutes": 8,
+      "location": {
+        "latitude": 14.5583,
+        "longitude": 120.9955
+      },
+      "hours": [
+        {
+          "opens": "08:00",
+          "closes": "20:00"
+        },
+        {
+          "opens": "08:00",
+          "closes": "20:00"
+        },
+        {
+          "opens": "08:00",
+          "closes": "20:00"
+        },
+        {
+          "opens": "08:00",
+          "closes": "20:00"
+        },
+        {
+          "opens": "08:00",
+          "closes": "20:00"
+        },
+        null,
+        null
+      ],
+      "tags": [
+        "Takeout",
+        "Quiet"
+      ],
+      "isClaimed": false,
+      "menu": [
+        {
+          "name": "Salads",
+          "items": [
+            {
+              "name": "Classic Caesar",
+              "price": 160
+            },
+            {
+              "name": "Chicken Caesar",
+              "price": 210
+            },
+            {
+              "name": "Mango and kani salad",
+              "price": 190,
+              "description": "With crab sticks"
+            },
+            {
+              "name": "Roasted squash salad",
+              "price": 180
+            },
+            {
+              "name": "Salmon and greens",
+              "price": 280
+            }
+          ]
+        },
+        {
+          "name": "Grain bowls",
+          "items": [
+            {
+              "name": "Chicken and brown rice bowl",
+              "price": 220
+            },
+            {
+              "name": "Tofu and quinoa bowl",
+              "price": 210
+            },
+            {
+              "name": "Tuna poke bowl",
+              "price": 260
+            }
+          ]
+        },
+        {
+          "name": "Wraps and soup",
+          "items": [
+            {
+              "name": "Chicken pesto wrap",
+              "price": 175
+            },
+            {
+              "name": "Mushroom soup",
+              "price": 95
+            }
+          ]
+        },
+        {
+          "name": "Drinks",
+          "items": [
+            {
+              "name": "Cucumber lemonade",
+              "price": 75
+            },
+            {
+              "name": "Green smoothie",
+              "price": 120
+            },
+            {
+              "name": "Fresh orange juice",
+              "price": 95
+            }
+          ]
+        }
+      ],
+      "photos": [
+        "sample-restaurant",
+        "sample-restaurant-dim-sum",
+        "sample-restaurant-dumplings"
+      ],
+      "menuPhotos": [
+        "sample-menu-board",
+        "sample-menu-paper",
+        "sample-menu-green"
+      ],
+      "starCounts": [
+        8,
+        8,
+        4,
+        2,
+        0
+      ]
+    }
+  ],
+  "reviews": [
+    {
+      "restaurantId": "kanto-kusina",
+      "author": "Ana R.",
+      "stars": 5,
+      "text": "Sulit for ₱85, but the line is long at noon. Go before 11:30.",
+      "date": "2026-12-08"
+    },
+    {
+      "restaurantId": "kanto-kusina",
+      "author": "Miguel T.",
+      "stars": 4,
+      "text": "The adobo tastes like home. Not many seats, so I usually take it out.",
+      "date": "2026-11-21"
+    },
+    {
+      "restaurantId": "kanto-kusina",
+      "author": "Jess L.",
+      "stars": 5,
+      "text": "Cheapest full meal I've found near campus. They're generous with the rice too.",
+      "date": "2026-11-03"
+    },
+    {
+      "restaurantId": "seoul-bowl",
+      "author": "Carlo D.",
+      "stars": 5,
+      "text": "The bulgogi bowl is filling and the aircon is strong. Good place to wait out the rain.",
+      "date": "2026-12-02"
+    },
+    {
+      "restaurantId": "seoul-bowl",
+      "author": "Bea S.",
+      "stars": 3,
+      "text": "Food is good but it took 25 minutes during lunch. Don't come here with a short break.",
+      "date": "2026-11-15"
+    },
+    {
+      "restaurantId": "aling-berta",
+      "author": "Paolo M.",
+      "stars": 5,
+      "text": "Best pares around Taft. Ask for extra broth, it's free.",
+      "date": "2026-12-10"
+    },
+    {
+      "restaurantId": "aling-berta",
+      "author": "Kim V.",
+      "stars": 5,
+      "text": "One order of Everything silog fed me until dinner.",
+      "date": "2026-11-28"
+    },
+    {
+      "restaurantId": "aling-berta",
+      "author": "Rina C.",
+      "stars": 4,
+      "text": "Great food, just a bit hot inside in the afternoon.",
+      "date": "2026-10-30"
+    },
+    {
+      "restaurantId": "umi-corner",
+      "author": "Drew A.",
+      "stars": 4,
+      "text": "Fresh salmon for the price. Quiet enough to talk or read.",
+      "date": "2026-11-19"
+    },
+    {
+      "restaurantId": "umi-corner",
+      "author": "Nico P.",
+      "stars": 4,
+      "text": "A treat, not an everyday lunch. The katsudon is the best value.",
+      "date": "2026-10-22"
+    },
+    {
+      "restaurantId": "burger-block",
+      "author": "Sam G.",
+      "stars": 4,
+      "text": "The smash burger is really juicy. Skip the fries, they were cold.",
+      "date": "2026-11-30"
+    },
+    {
+      "restaurantId": "burger-block",
+      "author": "Tina O.",
+      "stars": 3,
+      "text": "Okay lang. The burger was good but smaller than in the picture.",
+      "date": "2026-11-08"
+    },
+    {
+      "restaurantId": "siopao-stop",
+      "author": "Leo F.",
+      "stars": 5,
+      "text": "One minute from the gate and perfect between classes.",
+      "date": "2026-12-05"
+    },
+    {
+      "restaurantId": "siopao-stop",
+      "author": "Mika B.",
+      "stars": 4,
+      "text": "Get the jumbo with salted egg. The regular one is a bit small.",
+      "date": "2026-11-12"
+    },
+    {
+      "restaurantId": "tita-nena",
+      "author": "Josh E.",
+      "stars": 5,
+      "text": "The sisig arrives still sizzling, and Tita gives extra gravy if you ask nicely.",
+      "date": "2026-12-01"
+    },
+    {
+      "restaurantId": "tita-nena",
+      "author": "Aly N.",
+      "stars": 4,
+      "text": "Good portions. Your clothes will smell like sisig after.",
+      "date": "2026-11-17"
+    },
+    {
+      "restaurantId": "slurp-society",
+      "author": "Ella Q.",
+      "stars": 5,
+      "text": "The broth is rich without being too salty. Worth the 8 minute walk.",
+      "date": "2026-12-09"
+    },
+    {
+      "restaurantId": "slurp-society",
+      "author": "Marco I.",
+      "stars": 5,
+      "text": "Black garlic ramen, every time. Come after 2 PM to avoid the line.",
+      "date": "2026-11-25"
+    },
+    {
+      "restaurantId": "slurp-society",
+      "author": "Gab H.",
+      "stars": 4,
+      "text": "Pricey for a student, but you leave full.",
+      "date": "2026-10-28"
+    },
+    {
+      "restaurantId": "wing-theory",
+      "author": "Rafa J.",
+      "stars": 5,
+      "text": "Salted egg wings are the best flavor. The iced tea is really bottomless.",
+      "date": "2026-12-04"
+    },
+    {
+      "restaurantId": "wing-theory",
+      "author": "Pat W.",
+      "stars": 4,
+      "text": "Great for groups. It gets loud on Friday nights.",
+      "date": "2026-11-10"
+    },
+    {
+      "restaurantId": "study-cup",
+      "author": "Isa K.",
+      "stars": 4,
+      "text": "Plenty of outlets and the Wi-Fi works. Nobody rushes you.",
+      "date": "2026-12-07"
+    },
+    {
+      "restaurantId": "study-cup",
+      "author": "Theo Y.",
+      "stars": 3,
+      "text": "Coffee is fine, but it's hard to get a seat during finals week.",
+      "date": "2026-11-14"
+    },
+    {
+      "restaurantId": "noodle-nook",
+      "author": "Cass D.",
+      "stars": 5,
+      "text": "A hidden gem. The curry udon is thick and warm.",
+      "date": "2026-11-27"
+    },
+    {
+      "restaurantId": "noodle-nook",
+      "author": "Vince R.",
+      "stars": 5,
+      "text": "Very chewy noodles, and the owner is so kind.",
+      "date": "2026-11-06"
+    },
+    {
+      "restaurantId": "noodle-nook",
+      "author": "Lia M.",
+      "stars": 5,
+      "text": "A far walk but never crowded.",
+      "date": "2026-10-19"
+    },
+    {
+      "restaurantId": "basil-republic",
+      "author": "Enzo B.",
+      "stars": 5,
+      "text": "The krapow is properly spicy. Tell them if you want it mild.",
+      "date": "2026-12-03"
+    },
+    {
+      "restaurantId": "basil-republic",
+      "author": "Yanna C.",
+      "stars": 4,
+      "text": "Good Thai food at a fair price. I always add a milk tea.",
+      "date": "2026-11-11"
+    },
+    {
+      "restaurantId": "crust-theory",
+      "author": "Owen S.",
+      "stars": 4,
+      "text": "We split one pizza among three people and it came out to ₱80 each.",
+      "date": "2026-11-29"
+    },
+    {
+      "restaurantId": "crust-theory",
+      "author": "Mara L.",
+      "stars": 4,
+      "text": "Thin and crispy crust. The pasta is just okay.",
+      "date": "2026-11-02"
+    },
+    {
+      "restaurantId": "boba-bureau",
+      "author": "Trish A.",
+      "stars": 5,
+      "text": "Brown sugar boba with 50% sugar is just right.",
+      "date": "2026-12-11"
+    },
+    {
+      "restaurantId": "boba-bureau",
+      "author": "Jico N.",
+      "stars": 4,
+      "text": "The pearls are always fresh. The line moves fast.",
+      "date": "2026-11-20"
+    },
+    {
+      "restaurantId": "wrap-star",
+      "author": "Dani G.",
+      "stars": 5,
+      "text": "The jumbo shawarma is a full meal for under ₱100.",
+      "date": "2026-12-06"
+    },
+    {
+      "restaurantId": "wrap-star",
+      "author": "Ben T.",
+      "stars": 4,
+      "text": "Lots of garlic sauce, just how I like it. Mostly standing room.",
+      "date": "2026-11-16"
+    },
+    {
+      "restaurantId": "casa-burrito",
+      "author": "Kyla P.",
+      "stars": 4,
+      "text": "A huge burrito. I had half for lunch and half for dinner.",
+      "date": "2026-11-23"
+    },
+    {
+      "restaurantId": "casa-burrito",
+      "author": "Aldrin F.",
+      "stars": 4,
+      "text": "Tasty carnitas. The nachos need more cheese.",
+      "date": "2026-10-31"
+    },
+    {
+      "restaurantId": "waffle-ward",
+      "author": "Sofia E.",
+      "stars": 5,
+      "text": "The ube cheese waffle is a must. Share it, because it's big.",
+      "date": "2026-12-08"
+    },
+    {
+      "restaurantId": "waffle-ward",
+      "author": "Ken V.",
+      "stars": 4,
+      "text": "Crispy outside and soft inside. A bit sweet for me.",
+      "date": "2026-11-18"
+    },
+    {
+      "restaurantId": "curry-club",
+      "author": "Nadia H.",
+      "stars": 5,
+      "text": "The butter chicken with garlic naan is my reward after exams.",
+      "date": "2026-11-26"
+    },
+    {
+      "restaurantId": "curry-club",
+      "author": "Luis O.",
+      "stars": 4,
+      "text": "Good vegetarian choices. Vindaloo is very hot, you've been warned.",
+      "date": "2026-11-09"
+    },
+    {
+      "restaurantId": "leaf-logic",
+      "author": "Camille J.",
+      "stars": 4,
+      "text": "Finally something with vegetables. The mango salad is fresh.",
+      "date": "2026-11-22"
+    },
+    {
+      "restaurantId": "leaf-logic",
+      "author": "Ivan Q.",
+      "stars": 4,
+      "text": "Healthy and filling, but a bit expensive for every day.",
+      "date": "2026-10-25"
+    }
+  ],
+  "sentences": [
+    [
+      "My go-to between classes. I've never had a bad meal here.",
+      "Fast, filling and worth every peso.",
+      "The staff remember my order now. That says how often I come here.",
+      "Took my block here after finals and everyone wants to go back.",
+      "Servings are bigger than they look in the photos.",
+      "Tastes just as good for takeout. Still warm when I got to my dorm.",
+      "I didn't expect much, and now I'm here twice a week.",
+      "Clean tables, quick service and really good food.",
+      "Good for the price, even at the end of the month.",
+      "Easy to find a seat before 11 and after 2. The food is great any time.",
+      "My parents tried it when they visited and asked for the address."
+    ],
+    [
+      "Really good, but it gets crowded at lunch.",
+      "Solid food. I just wish they opened earlier.",
+      "Tasty and filling. The wait was around 15 minutes.",
+      "Good value. A bit noisy if you want to study.",
+      "Would come back. Bring cash in case the payment app is down.",
+      "I liked what I ordered, though the drinks are a little sweet for me.",
+      "Friendly staff and good food. There are only a few tables."
+    ],
+    [
+      "Okay when you're in a hurry, but nothing special.",
+      "The food is good, the wait is not.",
+      "Good on some days, a bit salty on others.",
+      "Fair price. The serving was smaller than last time.",
+      "Fine for a quick bite. It gets warm inside at noon."
+    ],
+    [
+      "They forgot part of my order, and it took a while to fix.",
+      "It was cold when it got to my table.",
+      "Too crowded, and the tables weren't cleaned in between."
+    ],
+    [
+      "Waited 40 minutes and had to leave for class without eating.",
+      "They got my order wrong twice."
+    ]
+  ],
+  "names": [
+    "Aira P.",
+    "Benjo C.",
+    "Clarisse Y.",
+    "Dan M.",
+    "Ella F.",
+    "Franco V.",
+    "Gia S.",
+    "Harvey L.",
+    "Isay R.",
+    "Jomar T.",
+    "Kyla B.",
+    "Lance D.",
+    "Mika O.",
+    "Nico A.",
+    "Pau G.",
+    "Rina E.",
+    "Sam Q.",
+    "Tricia N.",
+    "Vince H.",
+    "Yana K."
+  ]
+}

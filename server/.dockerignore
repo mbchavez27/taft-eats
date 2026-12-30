@@ -1,0 +1,9 @@
+.dockerignore
+.env
+.env.*
+.golangci.yml
+Dockerfile
+bin
+tmp
+*.md
+*_test.go

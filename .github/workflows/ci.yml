@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [dev]
+    branches: [dev, main]
   pull_request:
     branches: [dev, main]
 
@@ -19,7 +19,7 @@ defaults:
     working-directory: client
 
 # The protection on `main` looks for these job names. Rename them there too.
-# A deploy job must list every one of them under `needs`, so nothing broken goes live.
+# `server-publish` lists every one of them under `needs`, so nothing broken goes live. Add new ones there too.
 jobs:
   tests:
     name: Types and tests
@@ -76,21 +76,24 @@ jobs:
     name: Docker build
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      POSTGRES_PASSWORD: only-for-this-test
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - run: docker build --tag taft-eats .
-      - run: docker run --detach --name taft-eats --publish 3000:3000 taft-eats
+      # With the server, because every page needs it.
+      - run: docker compose up --build --detach
       - name: Open the home page
         run: curl --fail --silent --show-error --output /dev/null --retry 15 --retry-delay 1 --retry-all-errors http://localhost:3000/
-      - run: docker logs taft-eats
+      - run: docker compose logs
         if: failure()
 
   browser:
     name: Browser tests
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # The tests take about 8, and installing the browsers up to 4 when the Ubuntu servers are slow.
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
         with:
@@ -102,7 +105,7 @@ jobs:
           cache-dependency-path: client/package-lock.json
       - run: npm ci
       - run: npx playwright install --with-deps chromium webkit
-      # Builds the site first, so a broken build fails here.
+      # Builds the site and the server first, so a broken build fails here.
       - run: npm run test:e2e
       - run: npm run size
       - uses: actions/upload-artifact@v7
@@ -111,3 +114,102 @@ jobs:
           name: browser-test-report
           path: client/playwright-report
           retention-days: 7
+
+  server-tests:
+    name: Server tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: server/go.mod
+          cache-dependency-path: server/go.sum
+      - run: go vet -tags=integration ./...
+      # Also starts a real database for the tests that need one.
+      - run: go test -race -tags=integration ./...
+
+  server-quality:
+    name: Server quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: server/go.mod
+          cache-dependency-path: server/go.sum
+      - uses: golangci/golangci-lint-action@v10
+        with:
+          version: v2.16.0
+          working-directory: server
+      - name: Look for unsafe packages
+        if: ${{ !cancelled() }}
+        run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
+      - name: Check that the generated code and go.mod are up to date
+        if: ${{ !cancelled() }}
+        run: |
+          go generate ./...
+          go mod tidy
+          git add --intent-to-add .
+          git diff --exit-code
+
+  server-docker:
+    name: Server Docker build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: .
+    env:
+      POSTGRES_PASSWORD: only-for-this-test
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: docker compose up --build --detach server
+      - name: Ask for the landmarks
+        run: curl --fail --silent --show-error --retry 15 --retry-delay 1 --retry-all-errors http://127.0.0.1:8080/healthz http://127.0.0.1:8080/landmarks
+      - run: docker compose logs
+        if: failure()
+
+  # Only what is on `main` and passed everything above. A host can run this image as it is.
+  server-publish:
+    name: Publish the server
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [tests, quality, packages, docker, browser, server-tests, server-quality, server-docker]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: write
+    defaults:
+      run:
+        working-directory: server
+    env:
+      IMAGE: ghcr.io/${{ github.repository_owner }}/taft-eats-server
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Sign in to the image registry
+        run: echo "$TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+        env:
+          TOKEN: ${{ github.token }}
+      # The tag with the commit never changes, for going back to an older version.
+      - run: >-
+          docker build
+          --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          --label "org.opencontainers.image.revision=$GITHUB_SHA"
+          --tag "$IMAGE:$GITHUB_SHA" --tag "$IMAGE:latest" .
+      - run: docker push --all-tags "$IMAGE"

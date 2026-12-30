@@ -1,8 +1,67 @@
-# Runs all of Taft Eats. The Go server and Postgres join the client here.
+# Runs all of Taft Eats.
 name: taft-eats
 
 services:
   client:
     build: ./client
+    environment:
+      API_URL: http://server:8080
     ports:
       - "${CLIENT_PORT:-3000}:3000"
+    depends_on:
+      - server
+
+  server:
+    build: ./server
+    environment:
+      # Without it, the server thinks it is the real site.
+      APP_ENV: ${APP_ENV:-production}
+      DATABASE_URL: postgres://taft_eats:${POSTGRES_PASSWORD:?Copy .env.example to .env first}@db:5432/taft_eats?sslmode=disable
+      # disk, or s3 with a bucket. See .env.example.
+      PHOTO_STORE: ${PHOTO_STORE:-disk}
+      S3_ENDPOINT: ${S3_ENDPOINT:-}
+      S3_REGION: ${S3_REGION:-}
+      S3_BUCKET: ${S3_BUCKET:-}
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:-}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:-}
+    volumes:
+      - photo_data:/data/photos
+    # Only for this computer. Visitors go through the client.
+    ports:
+      - "127.0.0.1:${SERVER_PORT:-8080}:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: taft_eats
+      POSTGRES_DB: taft_eats
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Copy .env.example to .env first}
+    ports:
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
+    volumes:
+      - db_data:/var/lib/postgresql
+    healthcheck:
+      # Through the network, which only opens once the first setup is done.
+      test: ["CMD", "pg_isready", "--host=127.0.0.1", "--username=taft_eats"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  # A web page for looking at the database. Only starts when asked for by name. Never on the real site.
+  adminer:
+    image: adminer:5
+    profiles: [tools]
+    environment:
+      ADMINER_DEFAULT_SERVER: db
+    ports:
+      - "127.0.0.1:${ADMINER_PORT:-8082}:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db_data:
+  photo_data:

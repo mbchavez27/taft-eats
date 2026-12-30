@@ -3,9 +3,10 @@ import { LuPencil } from "react-icons/lu";
 import { lineButtonStyle } from "~/components/shared/button-style";
 import FoodAvatar from "~/components/shared/FoodAvatar";
 import { finishErrand, SignInDialog, useAccount, useErrand } from "~/features/account";
+import { forgetDraft, keepDraft, readDraft } from "~/lib/draft";
+import type { NewReviewFields } from "../domain/new-review.domain";
 import type { Restaurant } from "../domain/restaurant.domain";
 import type { Review } from "../domain/review.domain";
-import { keepDraft, readDraft } from "../hooks/use-reviews";
 import { partTitleStyle } from "./part-title-style";
 import StarButtons from "./StarButtons";
 import Stars from "./Stars";
@@ -16,23 +17,27 @@ type Props = {
   isFirst: boolean;
   /** What the person who is signed in wrote before. */
   yours?: Review;
-  onPost: (author: Readonly<{ id: string; name: string }>, stars: number, text: string) => void;
 };
 
 /** Looks like a box to type in, with five stars. Both start a review. Asks people to sign in first. Later it shows their own review. */
-export default function WriteReview({ restaurant, isFirst, yours, onPost }: Props) {
+export default function WriteReview({ restaurant, isFirst, yours }: Props) {
   const { id, name } = restaurant;
   const account = useAccount();
   const errand = useErrand("review");
   const boxRef = useRef<HTMLDivElement>(null);
-  const [started, setStarted] = useState<Readonly<{ stars?: number }>>();
+  const [opened, setOpened] = useState<Readonly<{ stars?: number }>>();
+  /** What they chose in the window, for when their session ends before they post. */
+  const [chosenStars, setChosenStars] = useState<number>();
   const [news, setNews] = useState("");
-  // After signing in, it goes on with the stars they had tapped.
-  const opened = started ?? (account && errand);
+  // After signing in, it goes on with the stars they had tapped, and stays open if their session ends.
+  if (account && errand && !opened) setOpened({ stars: errand.stars });
+  const draftKey = `review/${id}/${account?.id}`;
+  const draft = opened && account && readDraft<NewReviewFields>(draftKey);
 
   function handleClose() {
     const stars = opened?.stars ?? 0;
-    setStarted(undefined);
+    setOpened(undefined);
+    setChosenStars(undefined);
     finishErrand();
     // Safari doesn't return to a button that was tapped. The words come first, then the stars. After
     // posting, only "Edit" is left.
@@ -58,7 +63,7 @@ export default function WriteReview({ restaurant, isFirst, yours, onPost }: Prop
               type="button"
               aria-haspopup="dialog"
               aria-label="Edit your review"
-              onClick={() => setStarted({ stars: yours.stars })}
+              onClick={() => setOpened({ stars: yours.stars })}
               className={lineButtonStyle}
             >
               <LuPencil aria-hidden="true" className="size-4 shrink-0" />
@@ -70,7 +75,7 @@ export default function WriteReview({ restaurant, isFirst, yours, onPost }: Prop
             <button
               type="button"
               aria-haspopup="dialog"
-              onClick={() => setStarted({})}
+              onClick={() => setOpened({})}
               className="flex w-full min-w-0 cursor-text items-center gap-4 rounded-md p-4 text-left md:flex-1 md:px-5"
             >
               {account ? (
@@ -86,7 +91,7 @@ export default function WriteReview({ restaurant, isFirst, yours, onPost }: Prop
               </span>
             </button>
             <div className="mx-4 border-t border-line pt-2 pb-3 md:mx-0 md:my-3 md:flex md:items-center md:border-t-0 md:border-l md:px-5 md:py-0">
-              <StarButtons onChoose={(stars) => setStarted({ stars })} />
+              <StarButtons onChoose={(stars) => setOpened({ stars })} />
             </div>
           </>
         )}
@@ -98,21 +103,25 @@ export default function WriteReview({ restaurant, isFirst, yours, onPost }: Prop
       {opened &&
         (account ? (
           <WriteReviewDialog
-            placeName={name}
-            firstStars={opened.stars}
-            firstText={readDraft(id, account.id) ?? yours?.text ?? ""}
-            onType={(text) => keepDraft(id, account.id, text)}
-            onPost={(stars, text) => {
-              onPost(account, stars, text);
-              setNews(yours ? "Your changes are in." : "Thanks! Your review is in.");
+            restaurant={restaurant}
+            isEditing={yours !== undefined}
+            firstStars={opened.stars ?? draft?.stars}
+            firstText={draft?.text ?? yours?.text ?? ""}
+            onType={(typed) => {
+              keepDraft(draftKey, typed);
+              setChosenStars(typed.stars);
+            }}
+            onPosted={(words) => {
+              forgetDraft(draftKey);
+              setNews(words);
             }}
             onClose={handleClose}
           />
         ) : (
           <SignInDialog
             title="Sign in to write a review"
-            reason={describeReason(opened.stars)}
-            errand={{ action: "review", stars: opened.stars }}
+            reason={describeReason(chosenStars ?? opened.stars)}
+            errand={{ action: "review", stars: chosenStars ?? opened.stars }}
             onClose={handleClose}
           />
         ))}

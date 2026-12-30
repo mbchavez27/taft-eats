@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { foodTypes } from "~/features/restaurants/domain/menu-item.domain";
 import { findNonsense, looksAutomated } from "~/features/restaurants/domain/real-answer.domain";
-import { sampleRestaurants } from "~/features/restaurants/mocks/restaurants";
+import samples from "../../../../../../server/seed/sample.json";
 
 describe("findNonsense", () => {
   it.each([
@@ -18,11 +18,11 @@ describe("findNonsense", () => {
   ])("accepts %j", (text) => expect(findNonsense(text)).toBeUndefined());
 
   it("accepts everything in the sample places", () => {
-    const words = sampleRestaurants.flatMap(({ name, cuisine, whereToLook, menu }) => [
+    const words = samples.restaurants.flatMap(({ name, cuisine, whereToLook, menu }) => [
       name,
       cuisine,
       ...(whereToLook ? [whereToLook] : []),
-      ...(menu ?? []).flatMap((group) => [group.name, ...group.items.map((item) => item.name)]),
+      ...menu.flatMap((group) => [group.name, ...group.items.map((item) => item.name)]),
     ]);
     expect([...words, ...foodTypes].filter((text) => findNonsense(text))).toEqual([]);
   });

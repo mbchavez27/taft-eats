@@ -15,21 +15,6 @@ export type Review = Readonly<{
 
 export type StarShare = Readonly<{ stars: number; count: number; percent: number }>;
 
-/** The reviews of one place, newest first. */
-export function reviewsOf(restaurantId: string, reviews: readonly Review[]): readonly Review[] {
-  return reviews
-    .filter((review) => review.restaurantId === restaurantId)
-    .sort((a, b) => b.date.localeCompare(a.date));
-}
-
-/** What one person wrote, newest first. The given reviews are in the order they were posted. */
-export function reviewsBy(authorId: string, posted: readonly Review[]): readonly Review[] {
-  return posted
-    .filter((review) => review.authorId === authorId)
-    .reverse()
-    .sort((a, b) => b.date.localeCompare(a.date));
-}
-
 /** Nothing without reviews. */
 export function averageStars(reviews: readonly Pick<Review, "stars">[]): number | undefined {
   if (reviews.length === 0) return undefined;

@@ -1,43 +1,51 @@
-import { useId, useState, type SubmitEvent } from "react";
-import { LuX } from "react-icons/lu";
+import { useEffect, useEffectEvent, useId, useState } from "react";
+import { LuSend, LuX } from "react-icons/lu";
 import { boxStyle } from "~/components/shared/box-style";
-import { solidButtonStyle, tallSandButtonStyle } from "~/components/shared/button-style";
+import BusyIcon from "~/components/shared/BusyIcon";
+import { solidButtonStyle, tallSandButtonStyle, tiltIconStyle } from "~/components/shared/button-style";
 import Field from "~/components/shared/Field";
+import FormProblem from "~/components/shared/FormProblem";
 import { closeButtonStyle, windowStyle } from "~/components/shared/window-style";
 import { useModal } from "~/hooks/use-modal";
-import { describeLength, readNewReview, type NewReviewMistakes } from "../domain/new-review.domain";
+import { useServerForm } from "~/hooks/use-server-form";
+import { describeLength, readNewReview, type NewReviewFields } from "../domain/new-review.domain";
+import { addressOfRestaurant } from "../domain/restaurant-page.domain";
+import type { Restaurant } from "../domain/restaurant.domain";
 import { partTitleStyle } from "./part-title-style";
 import StarPicker from "./StarPicker";
 
 type Props = {
-  placeName: string;
+  restaurant: Pick<Restaurant, "id" | "name">;
+  isEditing: boolean;
   /** Absent when someone started with the words. */
   firstStars?: number;
   firstText: string;
-  onType: (text: string) => void;
-  onPost: (stars: number, text: string) => void;
+  onType: (typed: NewReviewFields) => void;
+  /** Once everyone can see it, with words that say so. */
+  onPosted: (news: string) => void;
   onClose: () => void;
 };
 
 /** The stars and a few words about a place. A click outside doesn't close it, because people are typing. */
-export default function WriteReviewDialog({ placeName, firstStars, firstText, onType, onPost, onClose }: Props) {
+export default function WriteReviewDialog({ restaurant, isEditing, firstStars, firstText, onType, onPosted, onClose }: Props) {
   const titleId = useId();
   const { dialogRef, close } = useModal();
   const [stars, setStars] = useState(firstStars);
   const [text, setText] = useState(firstText);
-  const [mistakes, setMistakes] = useState<NewReviewMistakes>({});
-
-  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault();
+  /** By the time it is posted, there always is one. */
+  const [news] = useState(isEditing ? "Your changes are in." : "Thanks! Your review is in.");
+  const { formRef, mistakes, problem, isBusy, isDone, handleSubmit, forgive } = useServerForm(`${addressOfRestaurant(restaurant.id)}/review`, () => {
     const result = readNewReview({ stars, text });
-    if (result.ok) {
-      onPost(result.stars, result.text);
-      close();
-      return;
-    }
-    setMistakes(result.mistakes);
-    event.currentTarget.querySelector<HTMLElement>(result.mistakes.stars ? "input" : "textarea")?.focus();
-  }
+    return result.ok ? {} : result.mistakes;
+  });
+  const finish = useEffectEvent(() => {
+    onPosted(news);
+    close();
+  });
+
+  useEffect(() => {
+    if (isDone) finish();
+  }, [isDone]);
 
   return (
     <dialog
@@ -51,19 +59,20 @@ export default function WriteReviewDialog({ placeName, firstStars, firstText, on
           <h2 id={titleId} className={partTitleStyle}>
             Your review
           </h2>
-          <p className="mt-0.5 text-[0.9375rem] wrap-break-word text-ink-soft">{placeName}</p>
+          <p className="mt-0.5 text-[0.9375rem] wrap-break-word text-ink-soft">{restaurant.name}</p>
         </div>
         <button type="button" aria-label="Close" onClick={close} className={closeButtonStyle}>
           <LuX aria-hidden="true" className="size-6" />
         </button>
       </div>
-      <form noValidate onSubmit={handleSubmit} className="space-y-6 px-5 pt-6 pb-8 md:px-8">
+      <form ref={formRef} noValidate method="post" onSubmit={handleSubmit} className="space-y-6 px-5 pt-6 pb-8 md:px-8">
         <StarPicker
           stars={stars}
           mistake={mistakes.stars}
           onChange={(choice) => {
             setStars(choice);
-            setMistakes({ text: mistakes.text });
+            onType({ stars: choice, text });
+            forgive("stars");
           }}
         />
         <Field label="What should other students know?" hint={describeLength(text) ?? "The food, the price or the wait."} mistake={mistakes.text}>
@@ -75,16 +84,20 @@ export default function WriteReviewDialog({ placeName, firstStars, firstText, on
               value={text}
               onChange={(event) => {
                 setText(event.target.value);
-                setMistakes({ stars: mistakes.stars });
-                onType(event.target.value);
+                forgive("text");
+                onType({ stars, text: event.target.value });
               }}
               className={`min-h-28 resize-y py-2.5 leading-relaxed ${boxStyle}`}
             />
           )}
         </Field>
+        <FormProblem isBusy={isBusy}>{problem}</FormProblem>
         <div>
           <div className="flex flex-wrap gap-3">
             <button type="submit" className={`cursor-pointer ${solidButtonStyle}`}>
+              <BusyIcon isBusy={isBusy}>
+                <LuSend aria-hidden="true" className={tiltIconStyle} />
+              </BusyIcon>
               Post review
             </button>
             <button type="button" onClick={close} className={`cursor-pointer ${tallSandButtonStyle}`}>

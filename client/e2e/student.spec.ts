@@ -1,15 +1,16 @@
-import { expect, signInThrough, test } from "./fixtures";
+import { expect, ownPlace, postReview, signUp, signUpThrough, test } from "./fixtures";
 
 test("a name on a review opens that person's page, without anything private", async ({ page }) => {
   await page.goto("/restaurants/kanto-kusina");
   await page.getByRole("article").getByRole("link", { name: "Ana R." }).first().click();
 
-  await expect(page).toHaveURL(/\/students\/ana-r$/);
+  await expect(page).toHaveURL(/\/students\/[0-9a-f-]{36}$/);
   await expect(page.getByRole("heading", { level: 1, name: "Ana R." })).toBeVisible();
   const main = page.getByRole("main");
   await expect(main.getByRole("region", { name: "About Ana" })).toContainText("Reviewing since");
   await expect(main.getByRole("region", { name: "Ana's reviews" })).toContainText("Kanto Kusina");
-  await expect(main.getByRole("region", { name: "Restaurants Ana added" })).toBeVisible();
+  // Nothing made up, and no empty lists.
+  await expect(main.getByRole("region", { name: /Ana added$/ })).toHaveCount(0);
   await expect(main.getByRole("button", { name: /Edit profile|Sign out/ })).toHaveCount(0);
   await expect(main).not.toContainText(/@|Signs in with/);
 });
@@ -31,12 +32,9 @@ test("the window with all reviews leads there too, and long lists open further",
 });
 
 test("your own name opens your account", async ({ page }) => {
-  await page.goto("/restaurants/kanto-kusina");
-  await signInThrough(page, "Give 4 stars");
-  const form = page.getByRole("dialog", { name: "Your review" });
-  await form.getByLabel("What should other students know?").fill("Ask for extra sauce.");
-  await form.getByRole("button", { name: "Post review" }).click();
-  await expect(form).toBeHidden();
+  await page.goto(ownPlace("tita-nena", "waffle-ward"));
+  await signUpThrough(page, "Give 4 stars", "Kai M.");
+  await postReview(page, "Ask for extra sauce.");
   await page.getByRole("article").getByRole("link", { name: "Kai M." }).first().click();
   await expect(page).toHaveURL(/\/account$/);
   await expect(page.getByRole("button", { name: "Edit profile" })).toBeVisible();
@@ -49,37 +47,32 @@ test("says so when nobody has that name", async ({ page }) => {
 });
 
 test("two people on one device have their own reviews, also with the same name", async ({ page }) => {
-  await page.goto("/restaurants/kanto-kusina");
-  await signInThrough(page, "Give 4 stars");
-  const form = page.getByRole("dialog", { name: "Your review" });
-  await form.getByLabel("What should other students know?").fill("Ask for extra sauce.");
-  await form.getByRole("button", { name: "Post review" }).click();
-  await expect(form).toBeHidden();
+  await page.goto(ownPlace("boba-bureau", "leaf-logic"));
+  await signUpThrough(page, "Give 4 stars", "Kai M.");
+  await postReview(page, "Ask for extra sauce.");
 
   await page.getByRole("article").getByRole("link", { name: "Kai M." }).first().click();
-  await page.getByRole("button", { name: "Sign out" }).click();
-  await page.getByRole("link", { name: "Kanto Kusina" }).first().click();
+  // Leaving before the answer would keep them signed in.
+  await Promise.all([page.waitForResponse(/sign-out/), page.getByRole("button", { name: "Sign out" }).click()]);
+  await page.goto(ownPlace("boba-bureau", "leaf-logic"));
   await page.getByRole("button", { name: "Give 2 stars" }).click();
   await page.getByRole("dialog", { name: "Sign in to write a review" }).getByRole("link", { name: "Sign up" }).click();
-  await page.getByLabel("Name").fill("Kai M.");
-  await page.getByLabel("Email").fill("other@gmail.com");
-  await page.getByLabel("Password", { exact: true }).fill("long enough");
-  await page.getByRole("main").getByRole("button", { name: "Sign up" }).click();
+  await signUp(page, "Kai M.");
 
   // Nothing of the first person is in the form.
+  const form = page.getByRole("dialog", { name: "Your review" });
   const words = form.getByLabel("What should other students know?");
   await expect(words).toHaveValue("");
   await words.fill("Too salty for me.");
   await form.getByRole("button", { name: "Post review" }).click();
   await expect(form).toBeHidden();
-  await expect(page.getByRole("button", { name: "See all 130" })).toBeVisible();
   const reviews = page.getByRole("article");
   await expect(reviews.nth(0)).toContainText("Too salty for me.");
   await expect(reviews.nth(1)).toContainText("Ask for extra sauce.");
 
   // The same name, but the page of the other one.
   await reviews.nth(1).getByRole("link", { name: "Kai M." }).click();
-  await expect(page).toHaveURL(/\/students\/student-1$/);
+  await expect(page).toHaveURL(/\/students\/[0-9a-f-]{36}$/);
   await expect(page.getByRole("region", { name: "Kai's reviews" })).toContainText("Ask for extra sauce.");
   await expect(page.getByRole("region", { name: "Kai's reviews" })).not.toContainText("Too salty for me.");
   await expect(page.getByRole("main")).not.toContainText(/@/);

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useRef, type MouseEvent, type ReactNode } from "react";
+import { lazy, Suspense, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { LuArrowLeft } from "react-icons/lu";
 import { useLocation, useNavigate } from "react-router";
 import PageLink from "~/components/shared/PageLink";
@@ -21,8 +21,6 @@ import { useCurrentSection } from "../hooks/use-current-section";
 import { useHasArrived } from "../hooks/use-has-arrived";
 import { useAccount } from "~/features/account";
 import { useIsBrowser } from "~/hooks/use-is-browser";
-import { useMenu } from "../hooks/use-menu";
-import { useReviews } from "../hooks/use-reviews";
 import { useRoute } from "../hooks/use-route";
 
 // The map library is large, so it stays out of the page's own code. Without it, a short message takes its place.
@@ -34,6 +32,7 @@ const sections = ["Menu", "Reviews", "Location"] as const;
 
 type Props = {
   restaurant: Restaurant;
+  /** Newest first. */
   reviews: readonly Review[];
   landmarks: readonly Landmark[];
   /** Every place, to find others close by. */
@@ -41,14 +40,15 @@ type Props = {
 };
 
 /** Everything about one place, using the full width of the screen. */
-export default function RestaurantPage({ restaurant, reviews: savedReviews, landmarks, restaurants }: Props) {
+export default function RestaurantPage({ restaurant, reviews, landmarks, restaurants }: Props) {
   const pageRef = useRef<HTMLDivElement>(null);
   const { current, choose } = useCurrentSection(pageRef, sections);
   const account = useAccount();
   const isBrowser = useIsBrowser();
   const hasArrived = useHasArrived(addressOfRestaurant(restaurant.id));
-  const { menu, addItem } = useMenu(restaurant);
-  const { rating, reviews, yours, post } = useReviews(restaurant, savedReviews, account?.id);
+  const { rating, menu = [] } = restaurant;
+  const yours = reviews.find(({ authorId }) => authorId === account?.id);
+  const [firstId] = useState(yours?.id);
   const { route, findMe } = useRoute(restaurant.location, hasArrived);
   const nearbyPlaces = placesNear(restaurant, restaurants);
 
@@ -62,21 +62,21 @@ export default function RestaurantPage({ restaurant, reviews: savedReviews, land
 
   return (
     <div ref={pageRef}>
-      <RestaurantHero restaurant={{ ...restaurant, rating }} backLink={<BackLink />} />
+      <RestaurantHero restaurant={restaurant} backLink={<BackLink />} />
       <div className="[view-transition-name:restaurant-body]">
         <SectionLinks sections={sections} current={current} onJump={jumpTo} />
         <PageSection title="Menu">
           <div className="space-y-10 md:space-y-12">
             <MenuPhotos photos={shownMenuPhotos(restaurant)} />
-            <MenuList key={restaurant.id} menu={menu} onAdd={restaurant.isClaimed ? undefined : addItem} />
+            <MenuList key={restaurant.id} restaurantId={restaurant.id} menu={menu} canAdd={!restaurant.isClaimed} />
           </div>
         </PageSection>
         <PageSection title="Reviews">
           <ReviewList
             rating={rating}
             reviews={reviews}
-            postedId={yours?.id}
-            writing={<WriteReview key={restaurant.id} restaurant={restaurant} isFirst={!rating} yours={yours} onPost={post} />}
+            postedId={yours?.id === firstId ? undefined : yours?.id}
+            writing={<WriteReview key={restaurant.id} restaurant={restaurant} isFirst={!rating} yours={yours} />}
           />
         </PageSection>
         <PageSection title="Location">

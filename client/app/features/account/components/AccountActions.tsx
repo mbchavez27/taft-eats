@@ -1,10 +1,9 @@
-import { useRef } from "react";
-import { flushSync } from "react-dom";
+import { useEffect, useEffectEvent, useRef } from "react";
 import { LuArrowRight, LuLogOut } from "react-icons/lu";
 import { useLocation } from "react-router";
 import { arrowIconStyle, lineButtonStyle, solidButtonStyle, tallSandButtonStyle, tiltIconStyle } from "~/components/shared/button-style";
 import PageLink from "~/components/shared/PageLink";
-import { signOut, useAccount } from "../hooks/use-account";
+import { useAccount } from "../hooks/use-account";
 import { useSignOut } from "../hooks/use-sign-out";
 
 type Props = { onChoose?: () => void };
@@ -15,18 +14,27 @@ export default function AccountActions({ onChoose }: Props) {
   const isOnAccount = useLocation().pathname === "/account";
   const boxRef = useRef<HTMLDivElement>(null);
 
-  const leaveAccount = useSignOut();
+  const signOut = useSignOut();
+  const isSigningOut = useRef(false);
+  const isSignedIn = account !== undefined;
 
   function handleSignOut() {
-    if (isOnAccount) {
-      onChoose?.();
-      return void leaveAccount();
-    }
-    flushSync(signOut);
+    if (isOnAccount) onChoose?.();
+    else isSigningOut.current = true;
+    void signOut();
+  }
+
+  const continueSignedOut = useEffectEvent(() => {
     // The button is gone, so continue at what took its place.
     boxRef.current?.querySelector("a")?.focus({ preventScroll: true });
     onChoose?.();
-  }
+  });
+
+  useEffect(() => {
+    if (isSignedIn || !isSigningOut.current) return;
+    isSigningOut.current = false;
+    continueSignedOut();
+  }, [isSignedIn]);
 
   return (
     <div ref={boxRef}>

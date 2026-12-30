@@ -1,0 +1,34 @@
+# The server and a database only for the browser tests. Apart from docker-compose.yml on purpose: it shares
+# no name, port, password or volume with it, and reads nothing from .env.
+name: taft-eats-test
+
+services:
+  server:
+    build: ./server
+    environment:
+      APP_ENV: test
+      DATABASE_URL: postgres://test:test@db:5432/taft_eats_test?sslmode=disable
+    # Only in memory, like the database. For the user that the server runs as.
+    tmpfs:
+      - /data/photos:uid=65532,gid=65532
+    ports:
+      - "127.0.0.1:8081:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: test
+      POSTGRES_DB: taft_eats_test
+      POSTGRES_PASSWORD: test
+    # Only in memory, so nothing is ever left behind.
+    tmpfs:
+      - /var/lib/postgresql
+    healthcheck:
+      # Through the network, which only opens once the first setup is done.
+      test: ["CMD", "pg_isready", "--host=127.0.0.1", "--username=test"]
+      interval: 1s
+      timeout: 3s
+      retries: 60

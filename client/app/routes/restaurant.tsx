@@ -1,16 +1,10 @@
 import { LuArrowRight } from "react-icons/lu";
-import { data, isRouteErrorResponse, Link } from "react-router";
-import { arrowIconStyle, solidButtonStyle } from "~/components/shared/button-style";
-import {
-  findAddedRestaurant,
-  findRestaurant,
-  RestaurantPage,
-  sampleLandmarks,
-  sampleRestaurants,
-  sampleReviews,
-  useRestaurant,
-  useRestaurants,
-} from "~/features/restaurants";
+import { isRouteErrorResponse, Link } from "react-router";
+import { arrowIconStyle, solidButtonStyle, tallSandButtonStyle } from "~/components/shared/button-style";
+import TryAgainButton from "~/components/shared/TryAgainButton";
+import { RestaurantPage, useRestaurant, useRestaurants, type Review, type SavedRestaurant } from "~/features/restaurants";
+import { readFromApi } from "~/lib/api.server";
+import { keepTrying } from "~/lib/connection";
 import type { Route } from "./+types/restaurant";
 
 /** Read by the root layout: the page covers the photo at the sides. */
@@ -25,20 +19,22 @@ export function meta({ loaderData }: Route.MetaArgs) {
   ];
 }
 
-export function loader({ params }: Route.LoaderArgs) {
-  const restaurant = findRestaurant(sampleRestaurants, params.restaurantId);
-  if (!restaurant) throw data(null, { status: 404 });
-  return { restaurant };
+export async function loader({ params }: Route.LoaderArgs) {
+  const address = `/restaurants/${encodeURIComponent(params.restaurantId)}` as const;
+  const [restaurant, reviews] = await Promise.all([
+    readFromApi<SavedRestaurant>(address),
+    readFromApi<readonly Review[]>(`${address}/reviews`),
+  ]);
+  return { restaurant, reviews };
 }
 
-/** Places added since the page was loaded are only in this browser tab. Remove once the backend saves them. */
-export async function clientLoader({ params, serverLoader }: Route.ClientLoaderArgs) {
-  const added = findAddedRestaurant(params.restaurantId);
-  return added ? { restaurant: added } : serverLoader();
+export function clientLoader({ request, serverLoader }: Route.ClientLoaderArgs) {
+  return keepTrying(() => serverLoader(), request.signal);
 }
 
-export default function Restaurant({ loaderData }: Route.ComponentProps) {
-  const restaurants = useRestaurants(sampleRestaurants);
+export default function Restaurant({ loaderData, matches }: Route.ComponentProps) {
+  const { restaurants: saved, landmarks } = matches[0].loaderData;
+  const restaurants = useRestaurants(saved);
   const restaurant = useRestaurant(loaderData.restaurant);
 
   return (
@@ -47,8 +43,8 @@ export default function Restaurant({ loaderData }: Route.ComponentProps) {
       <RestaurantPage
         key={restaurant.id}
         restaurant={restaurant}
-        reviews={sampleReviews}
-        landmarks={sampleLandmarks}
+        reviews={loaderData.reviews}
+        landmarks={landmarks}
         restaurants={restaurants}
       />
     </main>
@@ -66,13 +62,13 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
       <p className="mt-2 text-ink-soft">
         {isMissing ? "It may have closed, or the link may be wrong." : "Check your connection and try again."}
       </p>
-      <Link
-        to="/"
-        className={`mt-5 text-[0.9375rem] ${solidButtonStyle}`}
-      >
-        See all restaurants
-        <LuArrowRight aria-hidden="true" className={arrowIconStyle} />
-      </Link>
+      <div className="mt-5 flex flex-wrap gap-3">
+        {!isMissing && <TryAgainButton />}
+        <Link to="/" className={isMissing ? solidButtonStyle : tallSandButtonStyle}>
+          See all restaurants
+          <LuArrowRight aria-hidden="true" className={arrowIconStyle} />
+        </Link>
+      </div>
     </main>
   );
 }

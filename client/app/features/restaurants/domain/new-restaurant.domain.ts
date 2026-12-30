@@ -1,8 +1,10 @@
+import type { FormMistakes } from "~/lib/form-answer";
 import { metersBetween } from "./distance.domain";
 import { readHours, type HoursFields, type HoursMistakes } from "./new-hours.domain";
-import { isAroundTaft, minutesBetween, type Landmark } from "./landmark.domain";
+import { isAroundTaft, type Landmark } from "./landmark.domain";
 import { addToMenu, readNewItem, type NewItemMistakes } from "./menu-item.domain";
-import { formatPeso, type Location, type MenuGroup, type Photo, type SavedRestaurant } from "./restaurant.domain";
+import { readPickedPhotos, type PickedPhoto } from "./new-photo.domain";
+import { formatPeso, type Location, type MenuGroup, type SavedRestaurant } from "./restaurant.domain";
 import { findNonsense } from "./real-answer.domain";
 import { isSameName, readPrice, tidy, wrongPrice } from "./typed-text";
 
@@ -13,8 +15,8 @@ export const noBuilding = "none";
 export type NewRestaurantFields = Readonly<{
   name: string;
   cuisine: string;
-  photos: readonly Photo[];
-  menuPhotos: readonly Photo[];
+  photos: readonly PickedPhoto[];
+  menuPhotos: readonly PickedPhoto[];
   dishes: readonly Readonly<{ name: string; type: string; price: string }>[];
   cheapest: string;
   priciest: string;
@@ -27,8 +29,13 @@ export type NewRestaurantFields = Readonly<{
   pin?: Location;
 }>;
 
-/** A place, with who added it. */
-export type AddedRestaurant = Readonly<{ restaurant: SavedRestaurant; addedBy: string }>;
+/** What our server gets, which checks and tidies all of it again. */
+export type NewRestaurant = Omit<NewRestaurantFields, "photos" | "menuPhotos"> &
+  Readonly<{
+    /** By id. */
+    photos: readonly string[];
+    menuPhotos: readonly string[];
+  }>;
 
 /** What to fix, in words, by box. */
 export type NewRestaurantMistakes = Readonly<
@@ -40,10 +47,10 @@ export type NewRestaurantMistakes = Readonly<
 >;
 
 export type NewRestaurantResult =
-  | Readonly<{ ok: true; restaurant: SavedRestaurant }>
+  | Readonly<{ ok: true; restaurant: NewRestaurant }>
   | Readonly<{ ok: false; mistakes: NewRestaurantMistakes }>;
 
-type Around = Readonly<{ restaurants: readonly SavedRestaurant[]; landmarks: readonly Landmark[] }>;
+type Around = Readonly<{ restaurants: readonly Pick<SavedRestaurant, "name" | "landmarkId" | "location">[]; landmarks: readonly Landmark[] }>;
 
 /** Two doors closer than this, with one name, are the same place. */
 const sameSpotMeters = 100;
@@ -58,10 +65,11 @@ export function readNewRestaurant(fields: NewRestaurantFields, { restaurants, la
   const max = readPrice(fields.priciest);
   const week = readHours(fields.hours);
   const building = landmarks.find(({ id, kind }) => kind === "building" && id === fields.buildingId);
-  const { pin, photos } = fields;
-  const [firstMenuPhoto, ...otherMenuPhotos] = fields.menuPhotos;
+  const { pin } = fields;
+  const { photos, mistake: photosMistake } = readPickedPhotos(fields.photos, "Add at least one photo.");
+  const { photos: menuPhotos, mistake: menuPhotosMistake } = readPickedPhotos(fields.menuPhotos, "Add at least one picture of the menu.");
   const pinMistake = findPinMistake(pin, building, landmarks);
-  const { menu, mistakes: dishMistakes } = readDishes(fields.dishes);
+  const dishMistakes = findDishMistakes(fields.dishes);
   const nameMistake = name === "" ? "Enter the name of the place." : findNonsense(name);
   const cuisineMistake = typedCuisine === "" ? "Choose a kind of food, or name another one." : findNonsense(typedCuisine);
   const lookMistake = whereToLook === "" ? undefined : findNonsense(whereToLook);
@@ -77,8 +85,8 @@ export function readNewRestaurant(fields: NewRestaurantFields, { restaurants, la
     nameMistake ||
     twin ||
     cuisineMistake ||
-    photos.length === 0 ||
-    !firstMenuPhoto ||
+    photosMistake ||
+    menuPhotosMistake ||
     dishMistakes ||
     min === undefined ||
     max === undefined ||
@@ -95,8 +103,8 @@ export function readNewRestaurant(fields: NewRestaurantFields, { restaurants, la
         ...(nameMistake && { name: nameMistake }),
         ...(twin && { name: `${twin.name} is already here.` }),
         ...(cuisineMistake && { cuisine: cuisineMistake }),
-        ...(photos.length === 0 && { photos: "Add at least one photo." }),
-        ...(!firstMenuPhoto && { menuPhotos: "Add at least one picture of the menu." }),
+        ...(photosMistake && { photos: photosMistake }),
+        ...(menuPhotosMistake && { menuPhotos: menuPhotosMistake }),
         ...(dishMistakes && { dishes: dishMistakes }),
         ...(min === undefined && { cheapest: wrongPrice }),
         ...(max === undefined && { priciest: wrongPrice }),
@@ -109,26 +117,7 @@ export function readNewRestaurant(fields: NewRestaurantFields, { restaurants, la
     };
   }
 
-  const campus = landmarks.find(({ isCampus }) => isCampus);
-  return {
-    ok: true,
-    restaurant: {
-      id: freeId(name, restaurants),
-      name,
-      cuisine: restaurants.find((place) => isSameName(place.cuisine, typedCuisine))?.cuisine ?? typedCuisine,
-      price: { min, max },
-      walkMinutes: minutesBetween(campus?.location ?? pin, pin),
-      location: pin,
-      ...(whereToLook && { whereToLook }),
-      ...(building && { landmarkId: building.id }),
-      hours: week.hours,
-      isClaimed: false,
-      tags: [],
-      menu,
-      menuPhotos: [firstMenuPhoto, ...otherMenuPhotos],
-      photos,
-    },
-  };
+  return { ok: true, restaurant: { ...fields, photos, menuPhotos } };
 }
 
 function findPinMistake(pin: Location | undefined, building: Landmark | undefined, landmarks: readonly Landmark[]): string | undefined {
@@ -139,7 +128,7 @@ function findPinMistake(pin: Location | undefined, building: Landmark | undefine
 }
 
 /** Skips empty rows, but wants at least one dish. */
-function readDishes(rows: NewRestaurantFields["dishes"]): Readonly<{ menu: readonly MenuGroup[]; mistakes?: readonly (NewItemMistakes | undefined)[] }> {
+function findDishMistakes(rows: NewRestaurantFields["dishes"]): NewRestaurantMistakes["dishes"] {
   let menu: readonly MenuGroup[] = [];
   const mistakes = rows.map(({ name, type, price }) => {
     if (tidy(name) === "" && tidy(price) === "") return undefined;
@@ -148,23 +137,24 @@ function readDishes(rows: NewRestaurantFields["dishes"]): Readonly<{ menu: reado
     menu = addToMenu(menu, result.groupName, result.item);
     return undefined;
   });
-  if (mistakes.some((mistake) => mistake)) return { menu, mistakes };
-  if (menu.length > 0) return { menu };
+  if (mistakes.some((mistake) => mistake)) return mistakes;
+  if (menu.length > 0) return undefined;
   const missing = { name: "Add at least one dish.", price: wrongPrice };
-  return { menu, mistakes: [rows[0]?.type ? missing : { ...missing, groupName: "Choose a food type." }] };
+  return [rows[0]?.type ? missing : { ...missing, groupName: "Choose a food type." }];
 }
 
-/** "Kuya's Grill" becomes "kuyas-grill", or "kuyas-grill-2" when that is taken. */
-function freeId(name: string, restaurants: readonly SavedRestaurant[]): string {
-  const words = name
-    .normalize("NFD")
-    .replace(/[\p{M}'’]/gu, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
-  const base = words || "place";
-  const taken = new Set(restaurants.map(({ id }) => id));
-  let id = base;
-  for (let number = 2; taken.has(id); number++) id = `${base}-${number}`;
-  return id;
+/** What our server says is wrong, by part. It names a box inside a part "dishes.0.name" or "hours.byDay.2.opens". */
+export function partsOf(mistakes: FormMistakes): NewRestaurantMistakes {
+  const parts: Record<string, unknown> = {};
+  for (const [box, mistake] of Object.entries(mistakes)) {
+    const path = box.split(".");
+    const last = path.pop() ?? box;
+    let part = parts;
+    path.forEach((name, index) => {
+      const isList = /^\d+$/.test(path[index + 1] ?? last);
+      part = (part[name] ??= isList ? [] : {}) as Record<string, unknown>;
+    });
+    part[last] = mistake;
+  }
+  return parts;
 }

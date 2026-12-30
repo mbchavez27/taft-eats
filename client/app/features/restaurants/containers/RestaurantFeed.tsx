@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { LuArrowUpDown, LuX } from "react-icons/lu";
 import { lineButtonStyle } from "~/components/shared/button-style";
+import type { AddedRestaurant } from "~/lib/form-answer";
 import AddRestaurant from "../components/AddRestaurant";
 import FeaturedRow from "../components/FeaturedRow";
 import FeedSummaryLine from "../components/FeedSummaryLine";
@@ -26,11 +27,10 @@ import {
 } from "../domain/landmark.domain";
 import { filterRestaurants, hasActiveFilters, listCommonCuisines, listCommonTags, listCuisines, parseFilters } from "../domain/restaurant-filters.domain";
 import { parseSort, sortOptions, sortRestaurants } from "../domain/restaurant-sort.domain";
-import { summarizeFeed, type Restaurant, type SavedRestaurant } from "../domain/restaurant.domain";
+import { summarizeFeed, type Restaurant } from "../domain/restaurant.domain";
 import { useFilterParams } from "../hooks/use-filter-params";
 import { useIsSwitchingView } from "../hooks/use-is-switching-view";
 import { usePageTurn } from "../hooks/use-page-turn";
-import { addRestaurant } from "../hooks/use-restaurants";
 import { useRowScroll } from "../hooks/use-row-scroll";
 import { useVisitorLocation, type VisitorLocation } from "../hooks/use-visitor-location";
 
@@ -39,7 +39,7 @@ type Props = { restaurants: readonly Restaurant[]; landmarks: readonly Landmark[
 export default function RestaurantFeed({ restaurants, landmarks }: Props) {
   const filtersRef = useRef<HTMLDivElement>(null);
   const placesTitleRef = useRef<HTMLHeadingElement>(null);
-  const [added, setAdded] = useState<SavedRestaurant>();
+  const [added, setAdded] = useState<AddedRestaurant>();
   const cuisines = listCuisines(restaurants);
   const { params, changeParam, clearFilters } = useFilterParams();
   const shownLandmarks = landmarksWithFood(landmarks, restaurants);
@@ -60,11 +60,6 @@ export default function RestaurantFeed({ restaurants, landmarks }: Props) {
   const { visitor, ask } = useVisitorLocation();
   const featured = pickFeatured(restaurants, landmarks, landmark, visitor);
   const scroll = useRowScroll(isBrowsing ? featured.title : undefined);
-
-  function handleAdd(addedBy: string, restaurant: SavedRestaurant) {
-    addRestaurant(addedBy, restaurant);
-    setAdded(restaurant);
-  }
 
   function handleClear() {
     clearFilters();
@@ -159,7 +154,7 @@ export default function RestaurantFeed({ restaurants, landmarks }: Props) {
             )}
             {/* Phones have no room beside the title, so there these get their own line. */}
             <div className="-mr-1.5 flex basis-full flex-wrap items-center justify-between gap-x-5 sm:basis-auto lg:-mr-2">
-              <AddRestaurant restaurants={restaurants} landmarks={landmarks} onAdd={handleAdd} />
+              <AddRestaurant restaurants={restaurants} landmarks={landmarks} onAdded={setAdded} />
               {summary && (
                 <SelectMenu
                   label="Sort by"

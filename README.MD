@@ -15,31 +15,17 @@ One place any student around Taft can trust to answer "where do we eat?" in seco
 
 ## Run it
 
-```bash
-cd client
-npm install
-npm run dev
-```
-
-Then open http://localhost:5173
-
-Or run the real build in Docker, from the root folder:
+With [Docker](https://docs.docker.com/get-docker/) installed, from the root folder:
 
 ```bash
-docker compose up --build
+cp .env.example .env
+docker compose up --build --detach
+docker compose exec server /admin seed   # fills it with made-up places
 ```
 
-Then open http://localhost:3000. If something else uses that port, put `CLIENT_PORT=3001` in front.
+Then open http://localhost:3000
 
-## Check it
+## More
 
-```bash
-npm run typecheck   # types
-npm test            # rules, such as filters and prices
-npm run lint        # common mistakes in the code
-npm run unused      # leftover files, code and packages
-npm run test:e2e    # the real build, in phone and laptop browsers
-npm run size        # how heavy the site is, after test:e2e or a build
-```
-
-GitHub runs all of these on every push to `dev` and every pull request. It also looks for unsafe code and packages, and builds the Docker image.
+- [Working on the site](docs/development.md)
+- [Looking after the server](docs/server.md)

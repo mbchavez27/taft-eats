@@ -1,19 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { averageStars, formatReviewDate, happyPercent, reviewsBy, reviewsOf, starShares, viewReviews, type Review } from "~/features/restaurants/domain/review.domain";
-import { sampleRestaurants } from "~/features/restaurants/mocks/restaurants";
-import { sampleReviews } from "~/features/restaurants/mocks/reviews";
+import { averageStars, formatReviewDate, happyPercent, starShares, viewReviews, type Review } from "~/features/restaurants/domain/review.domain";
 
 function review(id: string, restaurantId: string, date: string): Review {
   return { id, restaurantId, authorId: "ana", author: "Ana R.", stars: 5, text: "Good.", date };
 }
-
-describe("reviewsOf", () => {
-  it("lists only that place, newest first", () => {
-    const reviews = [review("a", "x", "2026-10-01"), review("b", "y", "2026-12-01"), review("c", "x", "2026-11-01")];
-    expect(reviewsOf("x", reviews).map(({ id }) => id)).toEqual(["c", "a"]);
-    expect(reviews.map(({ id }) => id)).toEqual(["a", "b", "c"]);
-  });
-});
 
 describe("starShares", () => {
   it("goes from 5 stars to 1 with each part of the total", () => {
@@ -38,7 +28,7 @@ describe("happyPercent", () => {
 });
 
 describe("viewReviews", () => {
-  // Newest first, as `reviewsOf` gives them.
+  // Newest first, as the server gives them.
   const reviews = [
     { ...review("newest", "x", "2026-12-03"), stars: 3 },
     { ...review("middle", "x", "2026-12-02"), stars: 5 },
@@ -62,14 +52,6 @@ describe("viewReviews", () => {
   });
 });
 
-describe("reviewsBy", () => {
-  it("lists only what that person wrote, the last one first, also on the same day", () => {
-    const posted = [review("a", "x", "2026-11-01"), { ...review("b", "y", "2026-11-02"), authorId: "other-ana" }, review("c", "z", "2026-11-01"), review("d", "w", "2026-12-01")];
-    expect(reviewsBy("ana", posted).map(({ id }) => id)).toEqual(["d", "c", "a"]);
-    expect(posted.map(({ id }) => id)).toEqual(["a", "b", "c", "d"]);
-  });
-});
-
 describe("averageStars", () => {
   it("is the middle of all stars, or nothing without any", () => {
     expect(averageStars([{ stars: 5 }, { stars: 4 }])).toBe(4.5);
@@ -80,36 +62,5 @@ describe("averageStars", () => {
 describe("formatReviewDate", () => {
   it("reads as a short date", () => {
     expect(formatReviewDate("2026-11-05")).toBe("Nov 5, 2026");
-  });
-});
-
-describe("sample data", () => {
-  it("has star counts that match each rating", () => {
-    for (const { name, rating } of sampleRestaurants) {
-      if (!rating) continue;
-      const total = rating.starCounts.reduce((sum, count) => sum + count, 0);
-      const points = rating.starCounts.reduce((sum, count, index) => sum + count * (5 - index), 0);
-      expect(total, name).toBe(rating.reviewCount);
-      expect((points / total).toFixed(1), name).toBe(rating.average.toFixed(1));
-    }
-  });
-
-  it("has as many reviews of each number of stars as its rating says", () => {
-    for (const { id, rating } of sampleRestaurants) {
-      const reviews = reviewsOf(id, sampleReviews);
-      const counts = [5, 4, 3, 2, 1].map((stars) => reviews.filter((review) => review.stars === stars).length);
-      expect(counts, id).toEqual(rating?.starCounts ?? [0, 0, 0, 0, 0]);
-    }
-  });
-
-  it("gives every review its own id", () => {
-    expect(new Set(sampleReviews.map(({ id }) => id)).size).toBe(sampleReviews.length);
-  });
-
-  it("has reviews exactly where there is a rating, and a menu everywhere", () => {
-    for (const { id, rating, menu } of sampleRestaurants) {
-      expect(reviewsOf(id, sampleReviews).length > 0, id).toBe(rating !== undefined);
-      expect(menu?.flatMap((group) => group.items).length, id).toBeGreaterThanOrEqual(8);
-    }
   });
 });

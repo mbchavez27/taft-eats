@@ -8,6 +8,8 @@ export const styleGuardScript = "0";
 
 /** For every answer of our server. The host has to force HTTPS, and add `nosniff` to pictures and other files. */
 const headersForAll: Readonly<Record<string, string>> = {
+  // Pages say who is signed in, so nothing between us and the browser may keep a copy.
+  "Cache-Control": "private, no-cache",
   // Browsers must not guess what a file is.
   "X-Content-Type-Options": "nosniff",
   // Other sites only learn our name, not which page someone was on.

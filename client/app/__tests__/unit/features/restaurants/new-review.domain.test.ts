@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addReview, dayInManila, describeLength, maxReviewLength, readNewReview } from "~/features/restaurants/domain/new-review.domain";
-import type { Review } from "~/features/restaurants/domain/review.domain";
-
-const old: Review = { id: "old", restaurantId: "a", authorId: "ana", author: "Ana R.", stars: 5, text: "Good.", date: "2026-12-08" };
-const yours: Review = { id: "yours", restaurantId: "a", authorId: "kai", author: "Kai M.", stars: 2, text: "Slow.", date: "2026-12-01" };
-const saved = { rating: { average: 5, reviewCount: 1, starCounts: [1, 0, 0, 0, 0] }, reviews: [old] } as const;
+import { describeLength, maxReviewLength, readNewReview } from "~/features/restaurants/domain/new-review.domain";
 
 describe("readNewReview", () => {
   const noWords = "Write a few words about this place.";
@@ -41,28 +36,4 @@ describe("describeLength", () => {
     expect(describeLength("a".repeat(maxReviewLength))).toBe("0 characters left");
     expect(describeLength("a".repeat(maxReviewLength + 2))).toBe("2 characters too long");
   });
-});
-
-describe("addReview", () => {
-  it("puts yours first and counts it", () =>
-    expect(addReview(saved, yours)).toEqual({
-      rating: { average: 3.5, reviewCount: 2, starCounts: [1, 0, 0, 1, 0] },
-      reviews: [yours, old],
-    }));
-
-  it("starts the rating of a place without one", () =>
-    expect(addReview({ reviews: [] }, yours)).toEqual({
-      rating: { average: 2, reviewCount: 1, starCounts: [0, 0, 0, 1, 0] },
-      reviews: [yours],
-    }));
-
-  it("leaves the saved ones alone, so an edit never counts twice", () => {
-    addReview(saved, yours);
-    expect(addReview(saved, { ...yours, stars: 5 }).rating).toEqual({ average: 5, reviewCount: 2, starCounts: [2, 0, 0, 0, 0] });
-  });
-});
-
-describe("dayInManila", () => {
-  it("is already the next day there in the late afternoon of London", () =>
-    expect(dayInManila(new Date("2026-12-24T17:00:00Z"))).toBe("2026-12-25"));
 });

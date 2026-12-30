@@ -14,7 +14,7 @@ type Props = {
   rating: Restaurant["rating"];
   /** Newest first. */
   reviews: readonly Review[];
-  /** The one written since the page was loaded. It fades in. */
+  /** The one they just wrote. It fades in. */
   postedId?: string;
   /** The way to write one, between the rating and the reviews. */
   writing: ReactNode;
